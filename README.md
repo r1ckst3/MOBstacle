@@ -119,7 +119,7 @@ described in [SECURITY.md](SECURITY.md).
 
 - **Original game:** [BrowserQuest](https://github.com/mozilla/BrowserQuest) by
   [Little Workshop](http://www.littleworkshop.fr) (Franck Lecollinet, Guillaume Lecollinet) for Mozilla
-- **Music (CC0):** *Town Theme RPG* by cynicmusic, *Minstrel Dance* by RandomMind, *Happy Ukelele Island Surfing Theme* by Tarush Singhal, surf sounds by moto_harmony
+- **Music (CC0):** *Town Theme RPG* by cynicmusic, *Minstrel Dance* by RandomMind, *Happy Ukelele Island Surfing Theme* by Tarush Singhal, surf sounds by moto_harmony, desert wind by Sassaby, forest drums built from strokes by hadescolossus, crickets by LukaCafuka, owl by TheKingOfGeeks360, volcano by morganpurkis, lava by Fission9, cave drips by Sclolex
 - **Tavern piano:** played by Jan Rickert, for this game only
 - **Skeleton King music:** [Klaus Obermaier](https://www.youtube.com/watch?v=kNMqcd-H2gs), with his permission for
   this game only

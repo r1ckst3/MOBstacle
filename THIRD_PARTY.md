@@ -111,6 +111,21 @@ für Forks oder andere Projekte; wer das Repository weiterverwendet, muss die Da
 Bearbeitet: 37 Takte (71,0 s) ab Sekunde 8,39 als Schleife, erster Schlag überblendet, um 13,9 dB leiser
 (Lautheit wie die Dorfmusik), je 0,5 s Schleifenfortsetzung davor und danach, als MP3 (160 kbit/s) kodiert.
 
+| Datei | Titel | Urheber | Lizenz | Quelle |
+|---|---|---|---|---|
+| `client/audio/music/forest.mp3` | Trommeln im Wald, aus Einzelschlägen von „BASS BENDIR“ | hadescolossus (Schläge), Takt für Mobstacle gesetzt | CC0 1.0 | <https://freesound.org/s/696751/> |
+| `client/audio/music/desert.mp3` | Wind in the Mexican Desert (Ausschnitt) | Sassaby | CC0 1.0 | <https://freesound.org/s/827840/> |
+| `client/audio/music/forest-night.mp3` | Crickets at night in a forest | LukaCafuka | CC0 1.0 | <https://freesound.org/s/750874/> |
+| (in `forest-night.mp3`) | Barred Owl Hooting, Distant | TheKingOfGeeks360 | CC0 1.0 | <https://freesound.org/s/784609/> |
+| `client/audio/music/lavaland.mp3` | Volcano | morganpurkis | CC0 1.0 | <https://freesound.org/s/385098/> |
+| (in `lavaland.mp3`) | Lava Loop 1 und 2 | Fission9 | CC0 1.0 | <https://freesound.org/s/474849/>, <https://freesound.org/s/474850/> |
+| `client/audio/music/cave.mp3` | Water Dripping in Cave | Sclolex | CC0 1.0 | <https://freesound.org/s/177958/> |
+
+Lizenzangabe auf den Quellseiten geprüft am 29.12.2026 (publicdomain/zero). Bearbeitet: Trommeln mit 68 BPM über
+16 Takte neu gesetzt, mit Hall, 7 dB leiser als die Dorfmusik; Wind Sekunde 8 bis 66 als Schleife (5 s überblendet),
+tiefes Rumpeln gefiltert, 8 dB leiser als die Dorfmusik. Nachts: Grillen mit leiseren Trommeln und drei Eulenrufen.
+Lava: Grollen mit Blubbern, das Zischen ist selbst erzeugt. Höhle: Tropfen mit Echo auf leisem Rauschen. Je 0,5 s Schleifenfortsetzung davor und danach.
+
 ## Logo und Titelbild „Mobstacle“
 Das Bild mit dem Schriftzug „MOBstacle“ wurde im Auftrag des Projektinhabers mit KI erzeugt und von
 ihm bereitgestellt. Eine Lizenz zur Weitergabe ist dafür nicht angegeben. Der grüne Schleim des Bildes

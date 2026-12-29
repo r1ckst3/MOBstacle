@@ -50,6 +50,11 @@ client/audio/music/*
 !client/audio/music/beach.mp3
 !client/audio/music/surf.mp3
 !client/audio/music/king.mp3
+!client/audio/music/forest.mp3
+!client/audio/music/desert.mp3
+!client/audio/music/forest-night.mp3
+!client/audio/music/lavaland.mp3
+!client/audio/music/cave.mp3
 
 # Editoren, Betriebssystem, KI-Werkzeuge
 .vscode/

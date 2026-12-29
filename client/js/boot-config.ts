@@ -1,1 +1,1 @@
-window.MOBSTACLE_CLIENT_BUILD = '20261229-leiste-3';
+window.MOBSTACLE_CLIENT_BUILD = '20261229-waldklang-2';

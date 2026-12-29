@@ -15,7 +15,16 @@ const LOOPS = {village: {url: 'audio/music/village.mp3', start: 0.5, end: 97.515
     saloon: {url: 'audio/music/taverne.mp3', start: 0.5, end: 34.492},
     beach: {url: 'audio/music/beach.mp3', start: 0.5, end: 136.310612},
     // Thronsaal des Skelettkoenigs (Gebiet 'boss'): Klaus Obermaier, 37 Takte bei 125 BPM
-    boss: {url: 'audio/music/king.mp3', start: 0.5, end: 71.537958}};
+    boss: {url: 'audio/music/king.mp3', start: 0.5, end: 71.537958},
+    // Leise Klangkulisse im Norden: Trommeln im Wald (nachts mit Grillen und Eule), Wind im Oedland,
+    // Grollen im Lavagebiet, Tropfen in den Hoehlen
+    forest: {url: 'audio/music/forest.mp3', start: 0.5, end: 56.970590},
+    forestNight: {url: 'audio/music/forest-night.mp3', start: 0.5, end: 56.970590},
+    desert: {url: 'audio/music/desert.mp3', start: 0.5, end: 53.5},
+    lavaland: {url: 'audio/music/lavaland.mp3', start: 0.5, end: 46.5},
+    cave: {url: 'audio/music/cave.mp3', start: 0.5, end: 57.5}};
+// Diese blenden weich ein statt mit voller Lautstaerke zu beginnen.
+const SOFT = ['feast', 'forest', 'forestNight', 'desert', 'lavaland', 'cave'];
 // Brandung und Moewen am Suedmeer: bis SURF_FULL Felder vor dem Ufer voll, ab SURF_NONE still.
 const SURF = {url: 'audio/music/surf.mp3', start: 0.5, end: 54.506531}, SURF_FULL = 4, SURF_NONE = 12, SEA_DEPTH = 14;
 type Shore = {row: number; left: number; right: number; off: number[]};
@@ -26,7 +35,7 @@ function seaNearness(coast: Shore | null | undefined, at: GridPos | null | undef
     const distance = coast.row + (coast.off[at.gridX * 16 + 8] || 0) / 16 - at.gridY;
     return Math.max(0, Math.min(1, (SURF_NONE - distance) / (SURF_NONE - SURF_FULL)));
 }
-interface AudioGame {renderer: {mobile: boolean}; map?: {coast?: Shore | null} | null; player?: (GridPos & {isDead?: boolean}) | null}
+interface AudioGame {renderer: {mobile: boolean}; nightDark?: number; map?: {coast?: Shore | null} | null; player?: (GridPos & {isDead?: boolean}) | null}
 
 export interface AudioManager {
     enabled: boolean;
@@ -109,6 +118,8 @@ export interface AudioManager {
         },
 
         addArea: function(x, y, width, height, musicName) {
+            // Ab Spalte 112 liegen Innenraeume und Hoehlen: dort gibt es weder Wind noch Lava.
+            if((musicName === 'desert' || musicName === 'lavaland') && x >= 110) { return; }
             var area = new Area(x, y, width, height) as MusicArea;
             area.musicName = musicName;
             this.areas.push(area);
@@ -121,7 +132,9 @@ export interface AudioManager {
                 });
 
             if(area) {
-                music = { sound: this.getSound(area.musicName)!, name: area.musicName };
+                // nightDark setzt nightfx: 0 = Tag, 1 = tiefe Nacht
+                var name = area.musicName === 'forest' && (this.game.nightDark || 0) > 0.5 ? 'forestNight' : area.musicName;
+                music = { sound: this.getSound(name)!, name: name };
             }
             return music;
         },
@@ -164,8 +177,8 @@ export interface AudioManager {
 
                 if(music) {
                     if(!this.isCurrentMusic(music)) {
-                        // zum Fest und zurueck weich einblenden
-                        var blend = music.name === 'feast' || this.currentMusic?.name === 'feast';
+                        // zum Fest und zurueck sowie in die Klangkulisse weich einblenden
+                        var blend = SOFT.includes(music.name) || this.currentMusic?.name === 'feast';
                         if(this.currentMusic) {
                             this.fadeOutCurrentMusic();
                         }
