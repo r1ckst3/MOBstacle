@@ -637,7 +637,9 @@ function createAdminHandler(options: Options) {
 
         if(pathname === '/admin/api/login' && request.method === 'POST') {
             var NetGuard = require('../js/net-guard.cts') as import('../js/net-guard.cts').Api,
-                ip = NetGuard.netKey(requestIp(request)), rate = await checkLoginRate(ip, 8);
+                // Direkte Gegenstelle statt X-Forwarded-For: /admin kommt nie ueber den Proxy (Caddy sperrt es),
+                // und wer den Spielport direkt erreicht, kann den Kopf frei erfinden.
+                ip = NetGuard.netKey(request.socket.remoteAddress), rate = await checkLoginRate(ip, 8);
             if(!rate.allowed) {
                 json(response, 429, {error: 'Too many attempts. Please try again later.', retryAfter: rate.retryAfter});
                 return;
