@@ -145,7 +145,8 @@ export interface RendererGame {
     forEachVisibleTileIndex(callback: (index: number) => void, extra?: number): void;
 }
 type ShadowStamp = {stamp: number; col: number; row: number};
-type ShadowObject = {image: HTMLCanvasElement; x: number; y: number; w: number; h: number};
+type ShadowFoot = {x: number; y: number};
+type ShadowObject = {image: HTMLCanvasElement; x: number; y: number; w: number; h: number; foot: ShadowFoot};
 type NightShadow = {ux: number; uy: number; power: number; length: number};
 type Sun = {lean: number; length: number; alpha: number};
 
@@ -200,6 +201,7 @@ export interface Renderer {
     shapeTileset?: HTMLImageElement;
     shapeSize?: number;
     shapes: Record<string, HTMLCanvasElement>;
+    shapeFeet: Record<string, ShadowFoot>;
     shadeLayer?: HTMLCanvasElement;
 
     getWidth(): number;
@@ -2093,6 +2095,7 @@ export interface Renderer {
                 this.shapeTileset = this.tileset;
                 this.shapeSize = size;
                 this.shapes = Object.create(null);
+                this.shapeFeet = Object.create(null);
             }
             this.objectList = Object.keys(found).map(function(name) {
                 var cells = found[name]!, xs = cells.map(function(c) { return c[0]; }), ys = cells.map(function(c) { return c[1]; }),
@@ -2100,7 +2103,7 @@ export interface Renderer {
                     w = Math.max.apply(Math, xs) - x0 + 1, h = Math.max.apply(Math, ys) - y0 + 1,
                     combo = cells.map(function(c) { return (c[0] - x0) + ':' + (c[1] - y0) + ':' + c[2]; }).join(),
                     shape = self.shapes[combo], paint: CanvasRenderingContext2D;
-                if(shape) { return {image: shape, x: x0 * 16, y: y0 * 16, w: w * 16, h: h * 16}; }
+                if(shape) { return {image: shape, x: x0 * 16, y: y0 * 16, w: w * 16, h: h * 16, foot: self.shapeFeet[combo]!}; }
                 shape = self.shapes[combo] = document.createElement('canvas');
                 shape.width = w * size;
                 shape.height = h * size;
@@ -2113,7 +2116,28 @@ export interface Renderer {
                 paint.globalCompositeOperation = 'source-in';
                 paint.fillStyle = '#0a0a18';
                 paint.fillRect(0, 0, shape.width, shape.height);
-                return {image: shape, x: x0 * 16, y: y0 * 16, w: w * 16, h: h * 16};
+                // Fusspunkt am sichtbaren Bild: unter vielen Baeumen ist die Kachel leer, der Schatten hinge sonst in der Luft.
+                // Haeuser (ab 6x6 Kacheln) behalten die Blockkante.
+                var foot = self.shapeFeet[combo] = {x: w * 8, y: h * 16 - 3};
+                if((w < 6 || h < 6) && paint.getImageData) {
+                    var alpha = paint.getImageData(0, 0, shape.width, shape.height).data, px: number, py: number,
+                        low = -1, from = shape.width, to = -1;
+                    // von unten: die untersten 6 Kunstpixel bestimmen die Mitte des Stamms
+                    for(py = shape.height - 1; py >= 0 && (low < 0 || py > low - 6 * self.scale); py -= 1) {
+                        for(px = 0; px < shape.width; px += 1) {
+                            if(alpha[(py * shape.width + px) * 4 + 3]! > 127) {
+                                if(low < 0) { low = py; }
+                                from = Math.min(from, px);
+                                to = Math.max(to, px);
+                            }
+                        }
+                    }
+                    if(low >= 0) {
+                        foot.x = (from + to + 1) / 2 / self.scale;
+                        foot.y = (low + 1) / self.scale - 3;
+                    }
+                }
+                return {image: shape, x: x0 * 16, y: y0 * 16, w: w * 16, h: h * 16, foot: foot};
             });
             return this.objectList;
         },
@@ -2137,12 +2161,12 @@ export interface Renderer {
             left = camera.x;
             top = camera.y;
             objects.forEach(function(o) {
-                var footX = o.x + o.w / 2, footY = o.y + o.h - 3;
+                var footX = o.x + o.foot.x, footY = o.y + o.foot.y;
                 function cast(alpha: number, a: number, b: number, c: number, d: number) {
                     paint.save();
                     paint.translate((footX - left) * s, (footY - top) * s);
                     paint.transform(a, b, c, d, 0, 0);
-                    paint.drawImage(o.image, -o.w / 2 * s, -(o.h - 3) * s, o.w * s, o.h * s);
+                    paint.drawImage(o.image, -o.foot.x * s, -o.foot.y * s, o.w * s, o.h * s);
                     paint.restore();
                 }
                 // Gebaeude: immer nur ein kurzer Schatten hinter dem Haus, leicht vom Licht weg.

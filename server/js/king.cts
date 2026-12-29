@@ -11,13 +11,14 @@ var Messages = require('./message.cts') as import('./message.cts').Api,
 var SIZE = 2.6,
     PAUSE_MS = 5000,
     ATTACKS: AttackName[] = ['comet', 'spin', 'trample'],
-    GRAB_MS = 2200,      // langsames Buecken: so lange kann man weglaufen
+    GRAB_MS = 1100,      // Buecken: so lange kann man weglaufen
     HOLD_MS = 2000,      // hochheben bis zum Fressen
     GRAB_PAUSE_MS = 9000,
     TRAMPLE_MS = 900,
     STEP_MS = 100,       // im Bewegungstakt (60 ms) also 120 ms je Feld
     FLAT_MS = 1100,
     FLUNG_MS = 900,
+    SPIN_REACH = 4,
     BLOCK_MS = 3500,      // Schild oben: von vorn prallt alles ab, seitlich und von hinten nicht
     BLOCK_PAUSE_MS = 9000,
     COMET_MS = 1800,
@@ -33,9 +34,10 @@ function setup(mob: Mob) {
     mob.size = SIZE;
 }
 
-function victims(world: World, x: number, y: number, radius: number, now: number) {
+// untouchable: auch wer gerade unverwundbar ist (Fuchskostuem); Ankunftsschutz und Unsichtbarkeit gelten weiter.
+function victims(world: World, x: number, y: number, radius: number, now: number, untouchable?: boolean) {
     return Object.keys(world.players).map(function(id: string) { return world.players[id]!; }).filter(function(player: Player) {
-        return player && !player.isDead && reach(player, x, y) <= radius && now >= (player.spawnProtectedUntil || 0) && now >= (player.invulnerableUntil || 0) && now >= (player.invisibleUntil || 0);
+        return player && !player.isDead && reach(player, x, y) <= radius && now >= (player.spawnProtectedUntil || 0) && (untouchable || now >= (player.invulnerableUntil || 0)) && now >= (player.invisibleUntil || 0);
     });
 }
 
@@ -196,8 +198,11 @@ function resolve(world: World, king: Mob, now: number) {
             world.fires.push({x: spot.x, y: spot.y, until: now + FIRE_MS, next: now + 1000, level: king.weaponLevel});
         });
     } else if(attack.name === 'spin') {
-        victims(world, king.x, king.y, 3, now).forEach(function(player: Player) {
-            hurt(world, player, Formulas.boss(Formulas.dmg(king.weaponLevel + 1, player.armorLevel), player), now);
+        // Der Wirbel reisst auch Unverwundbare mit, nur ohne Schaden.
+        victims(world, king.x, king.y, SPIN_REACH, now, true).forEach(function(player: Player) {
+            if(now >= (player.invulnerableUntil || 0)) {
+                hurt(world, player, Formulas.boss(Formulas.dmg(king.weaponLevel + 1, player.armorLevel), player), now);
+            }
             if(!player.isDead) { (require('./giant.cts') as import('./giant.cts').Api).knockback(world, king, player, FLUNG_MS); }
         });
     } else if(attack.name === 'trample') {
