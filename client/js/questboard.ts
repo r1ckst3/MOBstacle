@@ -21,9 +21,15 @@ import type {JournalEntry} from '../../shared/js/protocol.js';
         });
     }
 
+    function mark(open: boolean) {
+        var button = document.getElementById('bq-journalbutton');
+        if(button) { button.classList.toggle('active', open); }
+    }
+
     function close() {
         var panel = document.getElementById('bq-quests');
         if(panel) { panel.classList.remove('open'); }
+        mark(false);
     }
 
     function ensurePanel() {
@@ -64,7 +70,9 @@ import type {JournalEntry} from '../../shared/js/protocol.js';
 
     function toggle() {
         var panel = ensurePanel();
-        if(panel.classList.toggle('open')) { fill(panel); }
+        var open = panel.classList.toggle('open');
+        mark(open);
+        if(open) { fill(panel); }
     }
 
     function ensureButton() {
@@ -72,6 +80,9 @@ import type {JournalEntry} from '../../shared/js/protocol.js';
         if(button) { return button; }
         button = element('button');
         button.id = 'bq-journalbutton';
+        button.className = 'barbutton';
+        button.title = 'Aufgaben';
+        button.setAttribute('aria-label', 'Aufgaben');
         (button as HTMLButtonElement).type = 'button';
         shield(button);
         button.addEventListener('click', function() { button!.blur(); toggle(); });
@@ -79,14 +90,14 @@ import type {JournalEntry} from '../../shared/js/protocol.js';
             var target = event.target as HTMLElement | null;
             if(event.code === 'KeyJ' && !event.repeat && !(target && /^(INPUT|TEXTAREA)$/.test(target.tagName))) { toggle(); }
         });
-        document.body.appendChild(button);
+        (document.getElementById('barbuttons') || document.body).prepend(button);
         return button;
     }
 
     function render(list: JournalEntry[]) {
         entries = list;
         var button = ensureButton(), panel = document.getElementById('bq-quests');
-        button.replaceChildren(element('span', '', 'Aufgaben'), element('b', '', String(list.length)));
+        button.replaceChildren.apply(button, list.length ? [element('b', '', String(list.length))] : []);
         button.classList.toggle('ready', list.some(function(entry) { return entry[5] === 1; }));
         if(panel && panel.classList.contains('open')) { fill(panel); }
     }

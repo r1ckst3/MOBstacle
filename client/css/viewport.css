@@ -99,7 +99,7 @@ body.game #barbuttons { position: absolute; right: 4px; top: 2px; display: flex;
 body.game #barbuttons .barbutton { position: relative; left: auto; top: 0; }
 body.game #playercount {
     display: var(--bq-playercount-display, block);
-    left: auto; right: 128px; top: 10px; width: 90px; font-size: 12px;
+    left: auto; right: 158px; top: 10px; width: 90px; font-size: 12px;
 }
 body.game #chatbox { visibility: hidden; pointer-events: none; }
 body.game #chatbox.active { visibility: visible; pointer-events: auto; bottom: 46px; }

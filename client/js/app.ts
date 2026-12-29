@@ -1,4 +1,5 @@
 import Class from './lib/class.js';
+import PlayerList from './playerlist.js';
 import Storage from './storage.js';
 import type Config from './config.js';
 
@@ -9,6 +10,7 @@ export interface PointerPosition {clientX?: number; clientY?: number; pageX?: nu
 
 // Was die Oberflaeche vom Spiel braucht (game.js).
 export interface AppGame {
+    client?: Parameters<typeof PlayerList.toggle>[0];
     started: boolean;
     map: {isLoaded?: boolean} | null;
     player: {frog?: unknown; getWeaponName(): string | null; getSpriteName(): string} | null;
@@ -456,6 +458,7 @@ export interface App {
         },
 
         hideWindows: function() {
+            PlayerList.close();
             if(hasClass(byId('achievements'), 'active')) {
                 this.toggleAchievements();
                 byId('achievementsbutton').classList.remove('active');
@@ -646,7 +649,7 @@ export interface App {
         },
 
         togglePopulationInfo: function() {
-            byId('population').classList.toggle('visible');
+            PlayerList.toggle(this.game && this.game.client);
         },
 
         animateParchment: function(origin, destination) {

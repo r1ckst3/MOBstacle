@@ -241,7 +241,6 @@ body.game #instructions ul li { display: flow-root; }
 }
 @media (max-width: 1000px), (max-height: 500px) {
     body.game:has(#instructions.active) #bq-fullscreen,
-    body.game:has(#instructions.active) #bq-gfx-button,
-    body.game:has(#instructions.active) #bq-journalbutton { display: none !important; }
+    body.game:has(#instructions.active) #bq-gfx-button { display: none !important; }
 }
 #instructions .bq-help-columns > .bq-help-note { flex-basis: 100%; }

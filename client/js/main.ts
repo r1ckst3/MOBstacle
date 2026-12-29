@@ -1,10 +1,12 @@
 import App from './app.js';
+import PlayerList from './playerlist.js';
 import Controls from './controls.js';
 import Reconnect from './reconnect.js';
 import Chess from './chessui.js';
 import Memory from './memoryui.js';
 import Blackjack from './bjui.js';
 import Poker from './pokerui.js';
+import Bar from './barui.js';
 import Arena from './arenaui.js';
 import WakeLock from './wakelock.js';
 import Queue from './queue.js';
@@ -341,30 +343,10 @@ var DayCycle = window.BQDayCycle;
                 byId('hitpoints').classList.toggle('invincible');
             });
 
-            game.onNbPlayersChange(function(worldPlayers, totalPlayers) {
-                var setWorldPlayersString = function(string: string) {
-                        setText('#instance-population span:nth-child(2)', string);
-                        setText('#playercount span:nth-child(2)', string);
-                    },
-                    setTotalPlayersString = function(string: string) {
-                        setText('#world-population span:nth-child(2)', string);
-                    };
-
+            game.onNbPlayersChange(function(worldPlayers) {
                 setText('#playercount span.count', worldPlayers);
-
-                setText('#instance-population span', worldPlayers);
-                if(worldPlayers == 1) {
-                    setWorldPlayersString("Spieler");
-                } else {
-                    setWorldPlayersString("Spieler");
-                }
-
-                setText('#world-population span', totalPlayers);
-                if(totalPlayers == 1) {
-                    setTotalPlayersString("Spieler");
-                } else {
-                    setTotalPlayersString("Spieler");
-                }
+                // Kommt oder geht jemand, zeigt die offene Liste es gleich.
+                PlayerList.refresh();
             });
 
             game.onAchievementUnlock(function(id, name, description) {
@@ -379,7 +361,7 @@ var DayCycle = window.BQDayCycle;
 
             function interactAtPointer(event: PointerPosition) {
                 app.setMouseCoordinates(event);
-                if(Memory.tap(game) || Chess.tap(game) || Poker.tap(game) || Blackjack.tap(game) || Arena.tap(game)) { return; }
+                if(Memory.tap(game) || Chess.tap(game) || Poker.tap(game) || Blackjack.tap(game) || Bar.tap(game) || Arena.tap(game)) { return; }
                 if(!game.castAtTap()) { game.click(); }
             }
             if(window.PointerEvent) {
@@ -399,7 +381,7 @@ var DayCycle = window.BQDayCycle;
                        (event.sourceCapabilities &&
                         event.sourceCapabilities.firesTouchEvents)) { return; }
                     app.setMouseCoordinates(event);
-                    if(Memory.tap(game) || Chess.tap(game) || Poker.tap(game) || Blackjack.tap(game) || Arena.tap(game)) { return; }
+                    if(Memory.tap(game) || Chess.tap(game) || Poker.tap(game) || Blackjack.tap(game) || Bar.tap(game) || Arena.tap(game)) { return; }
                     if(!game.attackAtCursor()) { game.click(); }
                 });
             }

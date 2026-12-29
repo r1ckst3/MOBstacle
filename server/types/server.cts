@@ -35,6 +35,7 @@ export interface PlayerClass extends Omit<CharacterClass, 'init' | 'destroy' | '
     muteReason: string;
     chatAllowed?: (cost: number) => unknown;
     whoAllowed?: (cost: number) => unknown;
+    playersAllowed?: (cost: number) => unknown;
     guest?: boolean;
     device?: string | null;
     nextHitAt?: number;

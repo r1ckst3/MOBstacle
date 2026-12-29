@@ -34,10 +34,10 @@ body.death #bq-quests{display:none}
 #bq-quests .bq-quest-card.ready .bq-quest-state{color:#ffd75e;font-weight:bold}
 #bq-quests .bq-quest-small{min-width:44px;min-height:36px;padding:4px 12px}
 @media(max-width:520px){#bq-quests .bq-quest-list{grid-template-columns:minmax(0,1fr)}}
-#bq-journalbutton{display:none;position:fixed;right:8px;top:8px;z-index:150;gap:6px;align-items:center;min-height:32px;padding:3px 10px;font:bold 13px Arial,sans-serif;background:rgba(42,32,23,.88);color:#f0dfbd;border:2px solid #82613a;border-radius:6px;cursor:pointer;touch-action:manipulation}
-body.game #bq-journalbutton{display:flex}
-body.death #bq-journalbutton{display:none}
-/* Oben rechts sitzt der Vollbildknopf: die Aufgaben darunter */
-body:has(#bq-fullscreen) #bq-journalbutton{top:calc(max(8px, env(safe-area-inset-top)) + 40px);right:max(8px, env(safe-area-inset-right))}
-#bq-journalbutton b{color:#f6c86d}
-#bq-journalbutton.ready{border-color:#ffd75e;box-shadow:0 0 8px #ffd75e}
+#bq-journalbutton{display:none}
+body.game #barbuttons #bq-journalbutton{display:block;border:0;padding:0;cursor:pointer;touch-action:manipulation;background:url('../img/common/journalbutton.png') 0 0 / 400% 100% no-repeat;image-rendering:pixelated}
+body.game #barbuttons #bq-journalbutton:hover{background-position:33.333% 0}
+body.game #barbuttons #bq-journalbutton.active{background-position:66.667% 0}
+body.game #barbuttons #bq-journalbutton.ready{background-position:100% 0}
+/* Zahl der Aufgaben als kleine Marke an der Ecke */
+#bq-journalbutton b{position:absolute;top:-4px;right:-2px;min-width:13px;height:13px;border-radius:7px;background:#29282b;border:1px solid #82613a;color:#f6c86d;font:bold 10px/13px Arial,sans-serif;text-align:center;pointer-events:none}

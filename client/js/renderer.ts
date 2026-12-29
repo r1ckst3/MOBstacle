@@ -1351,7 +1351,7 @@ export interface Renderer {
             var image = this.saloonImage;
             if(!image) {
                 image = this.saloonImage = new Image();
-                image.src = 'img/common/saloon.png?v=3';
+                image.src = 'img/common/saloon.png?v=4';
             }
             return image.width ? image : null;
         },
@@ -1370,6 +1370,14 @@ export interface Renderer {
                 if(Math.floor(now / 260) % 2) { part = set!.sprites['pianist2']!; }
             }
             if(name === 'dealer' && now % 2600 < 500) { part = set!.sprites['dealer2']!; }
+            if(name === 'pk_dealer' && (now + 1300) % 2600 < 500) { part = set!.sprites['pk_dealer2']!; }
+            // der Wirt steht mittig hinter der Theke und poliert Glaeser
+            if(name === 'barkeeper') {
+                x += 8;
+                if(now % 3000 < 900 && Math.floor(now / 150) % 2) { part = set!.sprites['barkeeper2']!; }
+            }
+            // ab und zu ein Schluck
+            if(name === 'guest_left' && now % 5200 < 900) { part = set!.sprites['guest_left2']!; }
             this.context.drawImage(image, part[0], part[1], part[2], part[3], x * s, y * s, part[2] * s, part[3] * s);
             // Noten steigen vom Klavier auf
             if(name === 'piano') {

@@ -79,6 +79,8 @@
 /storyui.js.map
 /questboard.js
 /questboard.js.map
+/playerlist.js
+/playerlist.js.map
 /map.js
 /map.js.map
 /audio.js
@@ -101,11 +103,13 @@
 /chessui.js.map
 /memoryui.js
 /memoryui.js.map
+/barui.js
 /bjui.js
 /arenaui.js
 /arenaui.js.map
 /arenaart.js
 /arenaart.js.map
+/barui.js.map
 /bjui.js.map
 /pokerui.js
 /pokerui.js.map

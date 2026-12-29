@@ -63,12 +63,14 @@ export interface GameClient {
     receiveBlink(data: ServerMessage<'BLINK'>): void;
     receiveEffect(data: ServerMessage<'EFFECT'>): void;
     receiveCrown(data: ServerMessage<'CROWN'>): void;
+    receivePlayers(data: ServerMessage<'PLAYERS'>): void;
     receiveFeast(data: ServerMessage<'FEAST'>): void;
     receiveQuestSpots(data: ServerMessage<'QUESTSPOTS'>): void;
     receiveQuestBoard?(data: ServerMessage<'QUESTBOARD'>): void;
     receiveChess?(data: ServerMessage<'CHESS'>): void;
     receiveMemory?(data: ServerMessage<'MEMORY'>): void;
     receiveBlackjack?(data: ServerMessage<'BLACKJACK'>): void;
+    receiveBar?(data: ServerMessage<'BAR'>): void;
     receivePoker?(data: ServerMessage<'POKER'>): void;
     receiveArena?(data: ServerMessage<'ARENA'>): void;
     receiveSail(data: ServerMessage<'SAIL'>): void;
@@ -193,6 +195,7 @@ export interface GameClient {
     sendOpen(chest: {id: Id}): void;
     sendCheck(id: Id): void;
     sendSail(): void;
+    sendPlayers(): void;
     sendCauldron(): void;
     onCauldron(callback: GameClient['cauldron_callback']): void;
     sendProgressImport(values: ClientMessages['PROGRESS']): void;
@@ -258,6 +261,7 @@ export interface GameClient {
             this.handlers[Types.Messages.FROG] = this.receiveFrog;
             this.handlers[Types.Messages.CROWN] = this.receiveCrown;
             this.handlers[Types.Messages.SAIL] = this.receiveSail;
+            this.handlers[Types.Messages.PLAYERS] = this.receivePlayers;
             this.handlers[Types.Messages.CAULDRON] = this.receiveCauldron;
             this.handlers[Types.Messages.FEAST] = this.receiveFeast;
             this.handlers[Types.Messages.QUESTSPOTS] = this.receiveQuestSpots;
@@ -269,6 +273,7 @@ export interface GameClient {
             this.handlers[Types.Messages.MEMORY] = this.receiveMemory;
             // Black Jack, siehe bjui.js
             this.handlers[Types.Messages.BLACKJACK] = this.receiveBlackjack;
+            this.handlers[Types.Messages.BAR] = this.receiveBar;
             // Poker, siehe pokerui.js
             this.handlers[Types.Messages.POKER] = this.receivePoker;
             // Kellerarena, siehe arenaui.js
@@ -736,6 +741,10 @@ export interface GameClient {
 
         onCauldron: function(callback) {
             this.cauldron_callback = callback;
+        },
+
+        sendPlayers: function() {
+            this.sendMessage([Types.Messages.PLAYERS]);
         },
 
         sendSail: function() {

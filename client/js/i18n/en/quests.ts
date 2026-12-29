@@ -2,6 +2,7 @@
 const quests: Record<string, string> = {
     // Journal
     'Aufgabenjournal': 'Quest journal',
+    'Spieler in der Welt': 'Players in the world', 'Name': 'Name', 'Stärke': 'Strength', 'Errungenschaften': 'Achievements', 'Kronenträger': 'Crown bearer', 'du': 'you',
     'Schließen': 'Close',
     'Keine Aufgaben. Sprich Figuren mit Ausrufezeichen an.': 'No quests. Talk to characters with an exclamation mark.',
     'Erledigt! Hol dir die Belohnung.': 'Done! Go and claim your reward.',

@@ -321,7 +321,7 @@ function tableAt(current: Game, pos: Spot): Table | null {
         const [, x, y] = table;
         // Tisch (drei Felder) und seine Stuehle
         const hit = (pos.y === y && pos.x >= x && pos.x <= x + 2) ||
-            home.items.some(([name, i, j]) => name === 'pk_seat' && i === pos.x && j === pos.y);
+            home.items.some(([name, i, j]) => (name === 'pk_seat' || name === 'pk_dealer') && i === pos.x && j === pos.y);
         if(hit) { return {x: x + 1, y, home}; }
     }
     return null;

@@ -126,7 +126,9 @@ Types = {
         MEMORY: 69,
         BLACKJACK: 70,
         POKER: 71,
-        ARENA: 72
+        ARENA: 72,
+        BAR: 73,
+        PLAYERS: 74
     } satisfies MessageIds,
 
     Entities: {

@@ -60,6 +60,8 @@ export type MessageIds = {
     readonly BLACKJACK: 70;
     readonly POKER: 71;
     readonly ARENA: 72;
+    readonly BAR: 73;
+    readonly PLAYERS: 74;
 };
 
 /** `StoryProtocol` (storyprotocol.cts). */
@@ -164,6 +166,8 @@ export interface BlackjackSeat {
     /** Gewinn oder Verlust der Runde in Gold. */
     gain: number;
 }
+/** Theke der Taverne: Stand nach dem Oeffnen oder einem Kauf. */
+export type BarView = {gold: number; price: number; result: 'open' | 'red' | 'healed' | 'blue' | 'poor' | 'fullred' | 'fullblue'};
 export type BlackjackView =
     | {kind: 'table'; table: string; names: string[]; seats: number}
     | {kind: 'up'}
@@ -205,7 +209,11 @@ export type PokerView =
 export type ProgressCounters = [rats: number, skeletons: number, kills: number, damage: number, revives: number];
 
 /** Inhalt der Nachrichten vom Server an den Client. */
+/** Name, Staerke (Waffe + Ruestung), Krone, man selbst, Erfolge. */
+export type PlayerListEntry = [name: string, strength: number, crown: Flag, self: Flag, achievements: number[]];
+
 export interface ServerMessages {
+    PLAYERS: [list: PlayerListEntry[]];
     WELCOME: [id: Id, name: string, x: number, y: number, hp: number];
     SPAWN: SpawnState;
     DESPAWN: [id: Id];
@@ -258,6 +266,7 @@ export interface ServerMessages {
     BLACKJACK: [view: BlackjackView];
     POKER: [view: PokerView];
     ARENA: [view: ArenaView];
+    BAR: [view: BarView];
     /** Trank aus dem Hexenkessel angenommen. */
     CAULDRON: [];
     /** Je Fundstelle drei Zahlen: x, y, Bild. */
@@ -267,6 +276,7 @@ export interface ServerMessages {
 
 /** Inhalt der Nachrichten vom Client an den Server, so wie `format.cts` sie durchlaesst. */
 export interface ClientMessages {
+    PLAYERS: [];
     HELLO: [name: string, armor: number, weapon: number, pin?: string];
     MOVE: [x: number, y: number];
     LOOTMOVE: [x: number, y: number, item: Id];
@@ -290,6 +300,7 @@ export interface ClientMessages {
     BLACKJACK: [action: string, value: string];
     /** sit (Feld "x,y"), leave, vote, fold, check, call, raise (Gesamteinsatz), allin, chat. */
     POKER: [action: string, value: string];
+    BAR: [action: string, value: string];
     /** bet ("id:seite:einsatz") oder look. */
     ARENA: [action: string, value: string];
     CAULDRON: [];

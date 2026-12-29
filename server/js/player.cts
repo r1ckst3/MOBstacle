@@ -220,6 +220,11 @@ module.exports = Player = Character.extend<PlayerClass>({
             else if(message[0] === Types.Messages.SAIL) {
                 (require('./voyage.cts') as import('./voyage.cts').Api).depart(self.server, self);
             }
+            else if(message[0] === Types.Messages.PLAYERS) {
+                if((self.playersAllowed || (self.playersAllowed = (require('./net-guard.cts') as import('./net-guard.cts').Api).bucket(2, 5)))(1)) {
+                    self.send((require('./playerlist.cts') as import('./playerlist.cts').Api).message(self.server, self));
+                }
+            }
             else if(message[0] === Types.Messages.CAULDRON) {
                 (require('./witch.cts') as import('./witch.cts').Api).drink(self.server, self);
             }
@@ -231,6 +236,9 @@ module.exports = Player = Character.extend<PlayerClass>({
             }
             else if(message[0] === Types.Messages.BLACKJACK) {
                 (require('./blackjack.cts') as import('./blackjack.cts').Api).handle(self.server, self, message[1], message[2]);
+            }
+            else if(message[0] === Types.Messages.BAR) {
+                (require('./bar.cts') as import('./bar.cts').Api).handle(self.server, self, message[1], message[2]);
             }
             else if(message[0] === Types.Messages.POKER) {
                 (require('./poker.cts') as import('./poker.cts').Api).handle(self.server, self, message[1], message[2]);

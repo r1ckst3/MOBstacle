@@ -1,0 +1,6 @@
+/* Theke der Taverne: Aussehen der Schriftrolle aus blackjack.css/scroll.css */
+#bq-bar {position:fixed;top:0;right:0;bottom:0;left:0;z-index:40000;display:flex;overflow:auto;background:rgba(20,14,10,.6);font-family:'GraphicPixel',monospace;font-size:16px;line-height:1.4;text-align:center;user-select:none;-webkit-user-select:none;}
+#bq-bar * {box-sizing:border-box;}
+#bq-bar .bq-bj-panel {width:min(560px,96vw);}
+#bq-bar .bq-bj-head {padding:0;}
+@media screen and (max-height: 500px) { #bq-bar {font-size:13px;line-height:1.25;} }

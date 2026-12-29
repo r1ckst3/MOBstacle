@@ -5,6 +5,16 @@ const tables: Record<string, string> = {
     'Wirklich aufgeben?': 'Really resign?', 'Senden': 'Send', 'Nachricht …': 'Message …', 'Du': 'You',
     'Hier wird gerade gespielt.': 'A game is in progress here.',
 
+    // Theke der Taverne
+    'Taverne': 'Tavern', 'Was darf es sein?': 'What can I get you?',
+    'Roter Trank · 10 Gold': 'Red potion · 10 gold', 'Blauer Trank · 10 Gold': 'Blue potion · 10 gold',
+    'Ein roter Trank für deinen Vorrat.': 'A red potion for your supply.',
+    'Gleich getrunken: du fühlst dich besser.': 'Drunk on the spot: you feel better.',
+    'Ein blauer Trank: deine Magie füllt sich.': 'A blue potion: your magic is filling up.',
+    'Dafür reicht dein Gold nicht.': "You don't have enough gold for that.",
+    'Mehr rote Tränke kannst du nicht tragen.': "You can't carry any more red potions.",
+    'Deine Magie ist schon voll.': 'Your magic is already full.',
+
     // Schach
     'Schach': 'Chess', 'Schachbrett': 'Chessboard', 'Schachmatt': 'Checkmate', 'Patt': 'Stalemate',
     'Dreimal dieselbe Stellung': 'Threefold repetition', '50-Züge-Regel': '50-move rule',

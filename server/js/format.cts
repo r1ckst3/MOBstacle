@@ -29,6 +29,7 @@ var FormatChecker = cls.Class.extend({
         this.formats[Types.Messages.CHECK] = ['n'];
         this.formats[Types.Messages.CAST] = ['n', 'n'];
         this.formats[Types.Messages.SAIL] = [];
+        this.formats[Types.Messages.PLAYERS] = [];
         this.formats[Types.Messages.CAULDRON] = [];
         this.formats[Types.Messages.CHESS] = ['s', 's'];
         this.textLimits[Types.Messages.CHESS] = 240;
@@ -38,6 +39,7 @@ var FormatChecker = cls.Class.extend({
         this.formats[Types.Messages.POKER] = ['s', 's'];
         this.textLimits[Types.Messages.POKER] = 240;
         this.formats[Types.Messages.ARENA] = ['s', 's'];
+        this.formats[Types.Messages.BAR] = ['s', 's'];
         this.formats[Types.Messages.NPC_INTERACT] = ['n'];
         this.formats[StoryProtocol.STORY_CHOICE_SELECT] = ['s', 's', 'n'];
     },

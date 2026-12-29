@@ -1,0 +1,49 @@
+/* Spielerliste auf der Schriftrolle (img/common/scroll.png) */
+#population { display: none; position: fixed; inset: 0; z-index: 160; pointer-events: auto; }
+#population.visible { display: flex; align-items: center; justify-content: center; }
+#population :is(div, ol, li, span, b, i, h2) { background-color: transparent; margin: 0; padding: 0; text-shadow: none; }
+#population .bq-players-sheet {
+    box-sizing: border-box; width: min(720px, calc(100vw - 8px)); max-height: calc(100% - 90px);
+    display: flex; flex-direction: column; padding: 4px 8px; color: #373737; font: 15px/1.3 'GraphicPixel', sans-serif;
+    border-style: solid; border-color: transparent; border-width: var(--bq-edge) var(--bq-roll);
+    border-image: url('../img/common/scroll.png') 26 76 fill / var(--bq-edge) var(--bq-roll) stretch;
+    image-rendering: pixelated; -webkit-text-stroke: .4px currentColor;
+}
+#population h2 { font: inherit; font-size: 20px; text-align: center; color: #8a2a22; margin-bottom: 6px; }
+#population .bq-players-head, #population li {
+    display: grid; grid-template-columns: minmax(0, 11em) 4em minmax(0, 1fr); gap: 8px; align-items: center; text-align: left;
+}
+#population .bq-players-head { font-size: 12px; color: #6b4a12; border-bottom: 2px solid #8a7a56; padding: 0 4px 2px; }
+#population ol { list-style: none; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; min-height: 0; }
+#population li { min-height: 28px; padding: 1px 4px; border-bottom: 1px solid rgba(138, 122, 86, .4); color: #373737; }
+#population li.self { background-color: rgba(214, 160, 40, .35); }
+#population .bq-player-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+#population .bq-player-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+#population .bq-player-name b { font-size: 11px; color: #8a2a22; }
+#population .bq-player-crown { flex: none; width: 22px; height: 18px; background: url('../img/common/crown.png') 0 0 / 100% 100% no-repeat; }
+#population .bq-player-strength { color: inherit; text-align: center; }
+/* Die Muenzen teilen sich die Breite: je mehr es sind, desto staerker ueberlappen sie. */
+#population .bq-player-medals { display: flex; min-width: 0; height: 22px; padding-right: 4px; }
+#population .bq-medal { position: relative; flex: 0 1 22px; min-width: 0; height: 22px; }
+#population .bq-medal:last-child { flex-shrink: 0; flex-basis: 20px; }
+#population .bq-medal i { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; background-repeat: no-repeat; image-rendering: pixelated; }
+@media (max-width: 600px) {
+    #population .bq-players-sheet { font-size: 13px; padding: 2px 0; }
+    #population .bq-players-head, #population li { grid-template-columns: minmax(0, 7em) 3.8em minmax(0, 1fr); gap: 4px; }
+}
+
+/* Handy: die Spielerzahl steht als Schild rechts ueber der Leiste, sonst waere die Liste nicht erreichbar */
+@media (max-width: 700px) {
+    body.game #playercount {
+        display: block; top: auto; bottom: 100%; right: 4px; width: auto; margin-bottom: 4px; padding: 0 8px; line-height: 26px;
+        background: rgba(27, 26, 31, .85); border: 2px solid #55535c; border-radius: 6px; z-index: 22;
+    }
+    body.game #playercount span { display: inline; }
+    body.game:has(#chatbox.active) #playercount { display: none; }
+}
+/* Schmal und hochkant: fuenf Knoepfe ohne Luecken, damit die Ruestung frei bleibt */
+@media (max-width: 500px) {
+    body.game #barbuttons { gap: 0; right: 0; }
+}
+
+@media (min-width: 701px) { body.game #playercount { background: #29282b; } }
