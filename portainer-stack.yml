@@ -18,7 +18,6 @@ services:
     ports:
       - "8765:8000"
     environment:
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       TZ: Europe/Berlin
       BQ_NIGHTLY: "1"
       DB_PASSWORD: ${DB_PASSWORD}

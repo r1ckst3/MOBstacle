@@ -77,7 +77,6 @@ docker compose -p browserquest -f portainer-stack.yml -f compose.local.yml up -d
 | `DB_PASSWORD` | ja | Passwort für PostgreSQL |
 | `ADMIN_PASSWORD` | empfohlen | Passwort des Kontos `admin`, mindestens 10 Zeichen. Fehlt es oder ist es kürzer, wird eines erzeugt und ins Server-Log geschrieben. |
 | `REDIS_PASSWORD` | nein | Passwort für Redis (nur im Docker-Netz erreichbar) |
-| `ANTHROPIC_API_KEY` | nein | die Claude-API schreibt neue Tagesaufgaben. **Die Nutzung rechnet Anthropic ab.** |
 | `BQ_BIND` | nein | `127.0.0.1` beschränkt das Spiel auf diesen Rechner; sonst ist es im Heimnetz erreichbar |
 
 - **Aktualisieren:** `git pull`, dann den Befehl `docker compose ... up -d --build` erneut ausführen. Spielstände

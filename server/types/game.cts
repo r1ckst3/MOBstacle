@@ -252,7 +252,7 @@ export interface World {
     fallen?: Set<string>;
     frogs?: Set<string>;
     caveVisitors?: Dict<number>;
-    // Zwischenspeicher der Aufgaben (daily/quests.cts) und des Tagesabenteuers.
+    // Zwischenspeicher der Aufgaben (daily/quests.cts) und der Tagesvariation.
     questReach?: Set<number>;
     questArt?: Pick<ClientMapData, 'width' | 'height' | 'high' | 'data'> | null;
     questHigh?: Set<number>;

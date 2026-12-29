@@ -85,7 +85,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
         });
 
         this.onPlayerEnter(function(player) {
-            (require('../daily/daily.cts') as import('../daily/daily.cts').Api).onEnter(self, player).catch(function(e: Error) { log.error(e.message); });
+            (require('../daily/daily.cts') as import('../daily/daily.cts').Api).onEnter(self);
             log.info(player.name + " has joined "+ self.id + " from " + (player.connection?.source || 'unknown'));
 
             if(!player.hasEnteredGame) {

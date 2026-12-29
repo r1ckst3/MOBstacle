@@ -13,8 +13,8 @@ const BASE: {[mob: string]: {hp: number; weapon: number}} = {};
 MOBS.concat('boss').forEach(m => { if(Properties[m]) BASE[m] = Object.assign({}, Properties[m]); });
 const WEAPON = {fire:'🔥', ice:'❄️', poison:'☠️', lifesteal:'🩸'}, ARMOR = {spikes:'🌵', frost:'❄️', thorns_fire:'🔥'};
 
-type State = {day: string; level: number; story: string; zones: {mob: string; amount: number}[]; players: {[key: string]: Record_}};
-let state: State = {day:'', level:1, story:'', zones:[], players:{}};
+type State = {level: number; players: {[key: string]: Record_}};
+let state: State = {level:1, players:{}};
 try { state = Object.assign(state, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch(e) {}
 const save = () => {
     try {
@@ -31,7 +31,6 @@ const save = () => {
 const say = (world: World, player: Player, entity: Entity, text: string) => world.pushToPlayer(player, new Messages.Chat(entity, text));
 // Wirkung direkt an der Figur zeigen.
 const show = (world: World, entity: Entity, effect: keyof typeof Types.Effects, ms: number) => world.pushToAdjacentGroups(entity.group, new Messages.Effect(entity, Types.Effects[effect], ms));
-const clamp = (v: unknown, a: number, b: number, d: number) => Number.isFinite(+(v as number)) ? Math.min(b, Math.max(a, +(v as number))) : d;
 
 // Die Geraete-Signatur je Cookie nur einmal pruefen: die Ticks fragen mehrmals je Sekunde.
 const deviceIds = new WeakMap<Player, {cookie: string | undefined; id: string | null}>();
@@ -153,36 +152,12 @@ function apply(world: World) {
     world.forEachMob(mob => {
         if(!mob.hasTarget() && mob.hasFullHealth()) mob.refreshStats();
     });
-    zones.apply(world, state.zones, today());
-}
-async function generate() {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST', signal: AbortSignal.timeout(30000),
-        headers: {'content-type':'application/json', 'x-api-key':process.env.ANTHROPIC_API_KEY!, 'anthropic-version':'2023-06-01'},
-        body: JSON.stringify({model: process.env.BQ_MODEL || 'claude-haiku-5-5', max_tokens: 800, messages: [{role:'user', content:
-            'Write the story in German. Daily adventure for a small fantasy co-op game, difficulty ' + state.level + '/10. Previous story: "' + state.story +
-            '". Reply with JSON only: {"story": "max 200 characters", "zones": [8 to 14 of {"mob": one of ' + zones.ORDER.join('|') +
-            ', "amount": number 1 to 1.5}]}. Easier mobs come first in the list.'}]})
-    });
-    if(!res.ok) throw new Error('API ' + res.status);
-    const text: string = ((await res.json()) as {content: {text?: string}[]}).content.map((c: {text?: string}) => c.text || '').join('');
-    const out: {story?: unknown; zones?: {mob: string; amount: unknown}[]} = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-    const planned = (out.zones || []).filter(z => zones.ORDER.includes(z.mob)).map(z => ({mob:z.mob, amount:clamp(z.amount, 1, 1.5, 1)}));
-    if(!planned.length || typeof out.story !== 'string') throw new Error('bad reply');
-    return {story: out.story.slice(0, 200), zones: planned};
+    zones.apply(world, today());
 }
 const today = () => new Date().toLocaleDateString('sv-SE');
-let pending: Promise<unknown> | null = null;
-async function onEnter(world: World, player: Player) {
+function onEnter(world: World) {
     const day = today();
-    if(process.env.ANTHROPIC_API_KEY && state.day !== day && !pending) {
-        pending = generate().then(n => { Object.assign(state, n, {day}); save(); })
-            .catch(e => console.error('daily generation failed, keeping last world:', e.message))
-            .finally(() => { pending = null; });
-    }
-    if(pending) await pending;
     if(world.dailyApplied !== day) { world.dailyApplied = day; apply(world); }
-    if(state.story) say(world, player, player, state.story);
 }
 const api = {spiked: (player: Player) => magic(player, 'a') === 'spikes', freeze, enchant, onEnter, onHit, onHurt, onTalk: quests.talk, tick: quests.tick, quests: quests, _state: state};
 module.exports = api;

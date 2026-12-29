@@ -76,7 +76,6 @@ Open <http://localhost:8765>. The admin area is at `/admin` (user `admin`).
 | `DB_PASSWORD` | yes | PostgreSQL password |
 | `ADMIN_PASSWORD` | recommended | password of the `admin` account, at least 10 characters. If missing or shorter, one is generated and printed to the server log. |
 | `REDIS_PASSWORD` | no | password for Redis (only reachable inside the Docker network) |
-| `ANTHROPIC_API_KEY` | no | lets the Claude API write new daily quests. **Usage is billed by Anthropic.** |
 | `BQ_BIND` | no | `127.0.0.1` limits the game to this computer; by default it is reachable in your local network |
 
 - **Update:** `git pull`, then run the `docker compose ... up -d --build` command again. Player progress lives in

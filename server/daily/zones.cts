@@ -14,13 +14,11 @@ const strength = (name: string) => Properties[name]!.hp + Properties[name]!.weap
 const ORDER = ['bat', 'snake', 'ogre', 'spectre', 'eye', 'wizard', 'deathknight'].sort((a, b) => strength(a) - strength(b));
 const rank = (name: string) => ORDER.indexOf(name);
 
-function pickZones(planned: (Zone | null | undefined)[] | null | undefined, day: string | number): Zone[] {
-    const usable = (planned || []).filter((zone): zone is Zone => Boolean(zone) && rank(zone!.mob) >= 0);
-    const zones = usable.length >= 3 ? usable : Array.from({length: 10}, (_, i) => {
+function pickZones(day: string | number): Zone[] {
+    return Array.from({length: 10}, (_, i) => {
         const bytes = crypto.createHash('sha256').update('zone' + day + ':' + i).digest();
         return {mob: ORDER[bytes[0]! % ORDER.length]!, amount: 1 + bytes[1]! / 512};
-    });
-    return zones.slice().sort((a, b) => rank(a.mob) - rank(b.mob));
+    }).sort((a, b) => rank(a.mob) - rank(b.mob));
 }
 
 function northernGroups(world: World) {
@@ -66,8 +64,8 @@ function removeExtras(world: World) {
     world.zoneExtras = [];
 }
 
-function apply(world: World, planned: Zone[] | null | undefined, day: string | number) {
-    const groups = northernGroups(world), zones = pickZones(planned, day);
+function apply(world: World, day: string | number) {
+    const groups = northernGroups(world), zones = pickZones(day);
     let extraId = 750000000 + (world.zoneExtraCount || 0);
     removeExtras(world);
     groups.forEach((group, index) => {
@@ -92,6 +90,6 @@ function apply(world: World, planned: Zone[] | null | undefined, day: string | n
     return {groups: groups.length, extras: world.zoneExtras!.length};
 }
 
-const api = {apply, pickZones, ORDER};
+const api = {apply};
 module.exports = api;
 export type Api = typeof api;
