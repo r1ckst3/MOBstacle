@@ -1,0 +1,43 @@
+#story-tracker{position:absolute;z-index:12;right:14px;top:14px;width:270px;max-height:46%;overflow:auto;background:rgba(25,20,14,.91);border:2px solid #6b5030;border-radius:6px;color:#f0dfbd;font:12px/1.35 Arial,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.45);padding:9px;display:none;pointer-events:auto}
+#story-tracker .story-head{font-weight:bold;color:#f6c86d;margin-bottom:5px}
+#story-tracker .story-mission{padding:6px 0;border-top:1px solid rgba(226,190,126,.18)}
+#story-tracker .story-mission:first-child{border-top:0}
+#story-tracker .story-title{font-weight:bold;color:#fff0c9}
+#story-tracker .story-objective{margin-top:3px;color:#d9c59f}
+#story-tracker .story-progress{margin-top:3px;color:#a9e09c}
+#story-tracker .story-choice-box{margin-top:7px;padding-top:7px;border-top:1px solid #70573a}
+#story-tracker .story-choice-title{font-weight:bold;color:#f6c86d;margin-bottom:5px}
+#story-tracker button{display:block;width:100%;text-align:left;margin:4px 0;padding:6px 7px;background:#3a2b1d;color:#f7e8c8;border:1px solid #82613a;border-radius:4px;cursor:pointer}
+#story-tracker button:hover{background:#513a23}
+#story-tracker button:disabled{opacity:.55;cursor:default}
+#story-tracker .story-narrative{margin-top:7px;padding-top:7px;border-top:1px solid #70573a;color:#f5e2bd}
+#story-tracker .story-narrative p{margin:3px 0}
+@media(max-width:700px){#story-tracker{right:7px;top:7px;width:230px;max-height:38%;font-size:11px}}
+
+/* Aufgabenwahl beim Zauberer */
+#bq-quests{position:fixed;left:0;top:0;right:0;bottom:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(8,6,4,.55);font:14px/1.3 Arial,sans-serif;touch-action:manipulation}
+#bq-quests.open{display:flex}
+body.death #bq-quests{display:none}
+#bq-quests .bq-quest-box{box-sizing:border-box;width:600px;max-width:96%;max-height:94%;overflow:auto;padding:10px;background:#2a2017;border:3px solid #82613a;border-radius:8px;color:#f0dfbd;text-align:left;box-shadow:0 4px 18px rgba(0,0,0,.6);touch-action:pan-y}
+#bq-quests .bq-quest-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:bold;font-size:16px;color:#f6c86d;margin-bottom:6px}
+#bq-quests .bq-quest-note{color:#a9e09c;margin-bottom:6px}
+#bq-quests .bq-quest-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bq-quests button{font:inherit;background:#3a2b1d;color:#f7e8c8;border:2px solid #82613a;border-radius:5px;cursor:pointer;touch-action:manipulation}
+#bq-quests button:hover,#bq-quests button:focus{background:#513a23}
+#bq-quests .bq-quest-card{display:flex;flex-direction:column;text-align:left;padding:7px 9px;background:#3a2b1d;border:2px solid #82613a;border-radius:5px}
+#bq-quests .bq-quest-card.ready{border-color:#e0b04a}
+#bq-quests .bq-quest-title{font-weight:bold;color:#fff0c9}
+#bq-quests .bq-quest-from{font-size:12px;color:#f6c86d}
+#bq-quests .bq-quest-text{margin:3px 0;font-size:12px;color:#d9c59f}
+#bq-quests .bq-quest-reward{font-size:12px;color:#a9e09c}
+#bq-quests .bq-quest-state{font-size:12px;color:#f0dfbd;margin-top:2px}
+#bq-quests .bq-quest-card.ready .bq-quest-state{color:#ffd75e;font-weight:bold}
+#bq-quests .bq-quest-small{min-width:44px;min-height:36px;padding:4px 12px}
+@media(max-width:520px){#bq-quests .bq-quest-list{grid-template-columns:minmax(0,1fr)}}
+#bq-journalbutton{display:none;position:fixed;right:8px;top:8px;z-index:150;gap:6px;align-items:center;min-height:32px;padding:3px 10px;font:bold 13px Arial,sans-serif;background:rgba(42,32,23,.88);color:#f0dfbd;border:2px solid #82613a;border-radius:6px;cursor:pointer;touch-action:manipulation}
+body.game #bq-journalbutton{display:flex}
+body.death #bq-journalbutton{display:none}
+/* Oben rechts sitzt der Vollbildknopf: die Aufgaben darunter */
+body:has(#bq-fullscreen) #bq-journalbutton{top:calc(max(8px, env(safe-area-inset-top)) + 40px);right:max(8px, env(safe-area-inset-right))}
+#bq-journalbutton b{color:#f6c86d}
+#bq-journalbutton.ready{border-color:#ffd75e;box-shadow:0 0 8px #ffd75e}

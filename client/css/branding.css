@@ -1,0 +1,51 @@
+/* Mobstacle: Logo (Bild des Projektinhabers mit Monsterschar, 1120x463) auf dem Startbildschirm.
+   Die Hoehe richtet sich nach dem Platz, den das Pergament darunter uebrig laesst; es beginnt immer unter dem Logo.
+   --mob-below = Hoehe unter dem Logo (Pergament, Fusszeile, Abstaende). Nach main.css und viewport.css laden. */
+body {
+    --mob-below: 590px;
+    --mob-max: 360px;
+    --mob-width: calc(70vw - 236px); /* rechts davon haengt der Mozilla-Reiter */
+    --mob-h: max(60px, min(var(--mob-max), calc(100vh - var(--mob-below)), calc(var(--mob-width) * 463 / 1120)));
+    --mob-parchment: max(calc(var(--mob-h) + 12px), calc(55vh - 273px));
+}
+#intro #logo {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: max(6px, calc(var(--mob-parchment) - var(--mob-h) - 6px));
+    margin: 0;
+    transform: translateX(-50%);
+    width: calc(var(--mob-h) * 1120 / 463);
+    height: var(--mob-h);
+    background: url('../img/common/mobstacle-logo.png?v=mob2') center / contain no-repeat;
+    image-rendering: auto;
+}
+body.game #intro #logo { display: none; }
+body.intro #parchment { top: var(--mob-parchment); margin-top: 0; }
+body.intro footer { bottom: 6px; }
+
+@media screen and (max-width: 1500px), screen and (max-height: 870px) {
+    body {
+        --mob-below: 404px;
+        --mob-max: 320px;
+        --mob-parchment: max(calc(var(--mob-h) + 12px), calc(55vh - 182px));
+    }
+}
+@media screen and (max-width: 1000px) {
+    body {
+        --mob-below: 226px;
+        --mob-max: 240px;
+        --mob-parchment: max(calc(var(--mob-h) + 12px), calc(50vh - 91px));
+    }
+}
+/* Schmal: das Pergament ist so hoch wie sein Inhalt und steht direkt unter dem Logo. */
+@media screen and (max-width: 800px) {
+    body {
+        --mob-below: 250px;
+        --mob-max: 220px;
+        --mob-width: 94vw;
+        --mob-top: max(6px, 2vh);
+        --mob-parchment: calc(var(--mob-top) + var(--mob-h) + 8px);
+    }
+    #intro #logo { top: var(--mob-top); }
+}

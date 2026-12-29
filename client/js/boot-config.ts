@@ -1,0 +1,1 @@
+window.MOBSTACLE_CLIENT_BUILD = '20261229-kipost-1';

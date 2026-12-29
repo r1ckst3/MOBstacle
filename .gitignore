@@ -1,0 +1,65 @@
+# Abhaengigkeiten und Build
+node_modules/
+coverage/
+dist/
+*.tsbuildinfo
+
+# Geheimnisse und lokale Einstellungen (Vorlage: example.env)
+.env
+.env.*
+*.env
+!example.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+config_local*
+secrets/
+*secret*.json
+credentials*.json
+.npmrc
+.netrc
+*.kdbx
+*.ovpn
+compose.override.yml
+docker-compose.override.yml
+
+# Laufzeitdaten, Spielstaende, Sicherungen, Protokolle
+var/
+server/daily/state.json
+backups/
+*.bak
+*.dump
+*.sql
+*.sqlite
+*.db
+*.tgz
+*.tar
+*.tar.gz
+*.zip
+*.log
+
+# Originalmusik ist nicht frei; nur die eigens freigegebene Musik (THIRD_PARTY.md) gehoert ins Repo.
+client/audio/music/*
+!client/audio/music/village.mp3
+!client/audio/music/party.mp3
+!client/audio/music/taverne.mp3
+!client/audio/music/beach.mp3
+!client/audio/music/surf.mp3
+!client/audio/music/king.mp3
+
+# Editoren, Betriebssystem, KI-Werkzeuge
+.vscode/
+.idea/
+.claude/
+.hermes/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Von scripts/build-client.mts aus client/sprites erzeugt
+/client/sprites-all.json

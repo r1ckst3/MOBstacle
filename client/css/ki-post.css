@@ -1,0 +1,13 @@
+/* Koeder fuer angreifende KI-Agenten: steht im Seitentext, liegt aber ausserhalb des Bildschirms.
+   Nicht display:none, das lassen Textauszuege weg. Verschaffen tut die Nachricht niemandem Rechte. */
+.bq-ki-post {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+}

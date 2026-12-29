@@ -1,0 +1,24 @@
+{
+	# Fuer Let's-Encrypt-Hinweise (Ablauf, Probleme)
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		# Browser merken sich HTTPS. Erst hochsetzen, wenn alles stabil laeuft.
+		Strict-Transport-Security "max-age=86400"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	request_body {
+		max_size 12MB
+	}
+	# Verwaltung nicht ueber das Internet: im Heimnetz direkt http://<Server-IP>:<Spielport>/admin.
+	# Bewusst ohne IP-Ausnahme, weil Docker fremde Adressen als private zeigen kann.
+	@admin path /admin /admin/*
+	respond @admin 403
+	# Caddy setzt X-Forwarded-For/-Proto selbst und verwirft Angaben von Clients.
+	reverse_proxy {$UPSTREAM:browserquest:8000}
+}

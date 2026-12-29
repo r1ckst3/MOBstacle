@@ -1,0 +1,110 @@
+# Haertung: keine Zusatzrechte, begrenzte Prozesse; Datenbank und Redis ohne Weg nach aussen.
+x-haerten: &haerten
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  pids_limit: 200
+services:
+  browserquest:
+    <<: *haerten
+    networks: [default, backend]
+    image: browserquest-daily:latest
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8765:8000"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      TZ: Europe/Berlin
+      BQ_NIGHTLY: "1"
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      NODE_OPTIONS: --max-old-space-size=320
+    volumes:
+      - bqdata:/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  postgres:
+    <<: *haerten
+    user: postgres
+    networks: [backend]
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: browserquest
+      POSTGRES_USER: browserquest
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U browserquest -d browserquest"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+  redis:
+    <<: *haerten
+    user: redis
+    networks: [backend]
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Passwort freiwillig: nur wenn REDIS_PASSWORD gesetzt ist (Redis haengt ohnehin nur am internen Netz)
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    command: ["sh", "-c", 'if [ -n "$$REDIS_PASSWORD" ]; then exec redis-server --requirepass "$$REDIS_PASSWORD"; else exec redis-server; fi']
+    healthcheck:
+      test: ["CMD-SHELL", 'if [ -n "$$REDIS_PASSWORD" ]; then export REDISCLI_AUTH="$$REDIS_PASSWORD"; fi; redis-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+  # Taegliche Sicherung von Datenbank und Spielstaenden, 14 Tage aufbewahrt
+  backup:
+    <<: *haerten
+    image: postgres:17-alpine
+    restart: unless-stopped
+    cap_add: [DAC_OVERRIDE]
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${DB_PASSWORD}
+      TZ: Europe/Berlin
+    volumes:
+      - bqdata:/data:ro
+      - bqbackup:/backup
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        umask 077
+        while true; do
+          d=$$(date +%F)
+          pg_dump -h postgres -U browserquest -Fc browserquest > /backup/db-$$d.tmp && mv /backup/db-$$d.tmp /backup/db-$$d.dump && echo "Sicherung Datenbank $$d"
+          tar -czf /backup/data-$$d.tgz -C /data . && echo "Sicherung Spielstaende $$d"
+          find /backup -type f -mtime +14 -delete
+          sleep 86400
+        done
+    logging: *logging
+networks:
+  backend:
+    internal: true
+volumes:
+  bqdata:
+  pgdata:
+  bqbackup:

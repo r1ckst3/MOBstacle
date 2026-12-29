@@ -1,0 +1,10 @@
+/* Spielerzahl auf dem Startbildschirm und Warteschlange */
+#parchment .bq-population {margin:8px 0 0;min-height:1.3em;line-height:1.3;font-size:1em;color:#373737;text-shadow:none;-webkit-text-stroke:0.4px currentColor;}
+#parchment .bq-population.full {color:#a8221c;}
+#bq-queue {position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;text-align:center;background:#14100c;color:#fff;font-family:'GraphicPixel',sans-serif;font-size:20px;line-height:1.4;}
+#bq-queue[hidden] {display:none;}
+#bq-queue h2 {font-weight:normal;font-size:1.5em;color:#fce045;}
+#bq-queue h2, #bq-queue p {margin:0;font-family:'GraphicPixel',sans-serif;}
+#bq-queue p {font-size:20px;line-height:1.4;}
+#bq-queue p#bq-queue-place {font-size:36px;}
+#bq-queue button {font:inherit;color:#fff;background:#5a4632;border:2px solid #b2af9b;border-radius:6px;padding:8px 24px;cursor:pointer;}

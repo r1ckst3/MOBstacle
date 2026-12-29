@@ -1,0 +1,101 @@
+:is(#bq-chess,#bq-memory) {position:fixed;top:0;right:0;bottom:0;left:0;z-index:40000;display:none;align-items:center;justify-content:center;background:rgba(20,14,10,.82);color:#f4ead2;font-family:'GraphicPixel',monospace;font-size:18px;line-height:1.3;touch-action:manipulation;--bq-vh:100vh;overflow:auto;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
+:is(#bq-chess,#bq-memory).open {display:flex;}
+:is(#bq-chess,#bq-memory) * {box-sizing:border-box;}
+.bq-chess-card {background:#3a2a1e;border:4px solid #b9794a;border-radius:6px;padding:20px 24px;max-width:min(440px,92vw);text-align:center;}
+.bq-chess-title {color:#fce045;font-size:1.3em;margin-bottom:10px;}
+.bq-chess-text {margin-bottom:14px;}
+.bq-chess-row {display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.bq-chess-button {font:inherit;color:#fff;background:#6f4526;border:3px solid #d9a066;border-radius:4px;padding:8px 16px;min-height:40px;cursor:pointer;}
+.bq-chess-button:hover {background:#8a5a32;}
+.bq-chess-card {margin:auto;}
+.bq-chess-main {display:flex;gap:14px;margin:auto;--bq-board:min(calc(var(--bq-vh) * .94), calc(100vw - 300px));}
+.bq-chess-wrap {position:relative;width:var(--bq-board);height:var(--bq-board);flex:none;}
+.bq-chess-board {display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border:4px solid #5e341f;}
+.bq-chess-square {position:relative;display:block;margin:0;padding:0;border:0;border-radius:0;min-width:0;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.bq-chess-square.light {background:#e8d3a2;}
+.bq-chess-square.dark {background:#9a6a44;}
+.bq-chess-square.last {box-shadow:inset 0 0 0 100px rgba(255,214,64,.38);}
+.bq-chess-square.check {background:#d4473c;}
+.bq-chess-square.selected {background:#3f9b4a;}
+.bq-chess-square.target {background:#83d36f;box-shadow:inset 0 0 0 3px #1f6f2c;}
+.bq-chess-square.target.dark {background:#5fb552;}
+.bq-chess-piece {position:absolute;top:2%;left:2%;width:96%;height:96%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;pointer-events:none;}
+.bq-chess-side {display:flex;flex-direction:column;gap:8px;width:min(340px, calc(100vw - var(--bq-board) - 30px));height:var(--bq-board);min-height:0;}
+.bq-chess-player {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#3a2a1e;border:3px solid #5e341f;border-radius:4px;}
+.bq-chess-player.running {border-color:#fce045;}
+.bq-chess-name {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.bq-chess-clock {font-size:1.6em;}
+.bq-chess-player.low .bq-chess-clock {color:#ff7a6a;}
+.bq-chess-status {text-align:center;color:#fce045;}
+.bq-chess-status.result {font-size:1.2em;}
+.bq-chess-chat {flex:1;min-height:40px;overflow-y:auto;background:#1d140e;border:3px solid #5e341f;border-radius:4px;padding:6px 8px;text-align:left;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;}
+.bq-chess-chat b {color:#d9a066;font-weight:normal;}
+.bq-chess-form {display:flex;gap:6px;margin:0;}
+.bq-chess-input {flex:1;min-width:0;font:inherit;color:#2b1d14;background:#f4ead2;border:3px solid #d9a066;border-radius:4px;padding:4px 8px;user-select:text;-webkit-user-select:text;}
+.bq-chess-resign {background:#7d2826;}
+.bq-chess-resign:hover {background:#a0342f;}
+.bq-chess-promotion {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(320px,90%);padding:12px;background:#3a2a1e;border:4px solid #fce045;border-radius:6px;}
+.bq-chess-promotion .bq-chess-text {width:100%;text-align:center;margin:0;}
+.bq-chess-choice {position:relative;width:60px;height:60px;padding:0;background:#c9a574;}
+.bq-chess-choice:hover {background:#e8d3a2;}
+
+@media screen and (max-height: 500px) {
+    :is(#bq-chess,#bq-memory) {font-size:13px;}
+    .bq-chess-side {gap:4px;}
+    .bq-chess-player {padding:2px 8px;}
+    .bq-chess-button {padding:4px 10px;min-height:32px;}
+    .bq-chess-input {padding:2px 6px;}
+}
+
+/* Hochkant und schmal: Uhr des Gegners, Brett ueber die ganze Breite, darunter Status, eigene Uhr, Chat, Aufgeben. */
+@media screen and (orientation: portrait), screen and (max-width: 600px) {
+    :is(#bq-chess,#bq-memory) {font-size:16px;}
+    :is(#bq-chess,#bq-memory) .bq-chess-main {flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;min-height:min-content;--bq-board:max(160px, min(calc(100vw - 8px), calc(var(--bq-vh) - 250px)));}
+    .bq-chess-side {display:contents;}
+    .bq-chess-side > * {width:min(100% - 8px, max(var(--bq-board), 320px));flex:none;}
+    .bq-chess-wrap {order:2;}
+    .bq-chess-them {order:1;}
+    .bq-chess-status {order:3;}
+    .bq-chess-me {order:4;}
+    .bq-chess-side > .bq-chess-chat {order:5;flex:1 1 0;min-height:44px;max-height:160px;}
+    .bq-chess-form {order:6;}
+    .bq-chess-resign, .bq-chess-close {order:7;}
+    .bq-chess-player {padding:2px 10px;}
+    .bq-chess-clock {font-size:1.5em;}
+    .bq-chess-input {padding:4px 8px;}
+    .bq-chess-button {padding:4px 12px;min-height:38px;}
+}
+
+/* Handytastatur offen (Eingabe hat den Fokus): Aufgeben weicht, das Brett gibt Hoehe ab. */
+@media screen and (pointer: coarse) {
+    .bq-chess-input {font-size:16px;}
+    .bq-chess-main:has(.bq-chess-form:focus-within) .bq-chess-resign {display:none;}
+}
+@media screen and (pointer: coarse) and (orientation: portrait), screen and (pointer: coarse) and (max-width: 600px) {
+    :is(#bq-chess,#bq-memory) .bq-chess-main:has(.bq-chess-form:focus-within) {--bq-board:max(120px, min(calc(100vw - 8px), calc(var(--bq-vh) - 184px)));gap:2px;}
+    :is(#bq-chess,#bq-memory) .bq-chess-main:has(.bq-chess-form:focus-within) .bq-chess-chat {min-height:30px;padding:2px 8px;}
+}
+
+/* Memory: dieselbe Fensteraufteilung; die Karten sind quadratisch, auf jedem Geraet 6 x 5, damit beide Spieler dieselbe Lage sehen. */
+.bq-memory-main {--bq-card:min(calc(var(--bq-vh) * .94 / 5), calc((100vw - 300px) / 6));--bq-board:calc(var(--bq-card) * 6);}
+.bq-memory-main .bq-chess-wrap, .bq-memory-main .bq-chess-side {height:calc(var(--bq-card) * 5);}
+.bq-memory-board {display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);gap:4px;width:100%;height:100%;}
+.bq-memory-card {position:relative;display:block;margin:0;padding:0;min-width:0;min-height:0;font:inherit;border:3px solid #d9a066;border-radius:6px;background:#7d2826 repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.08) 6px 12px);-webkit-tap-highlight-color:transparent;}
+.bq-memory-board.mine .bq-memory-card:not(.shown) {cursor:pointer;border-color:#fce045;}
+.bq-memory-board.mine .bq-memory-card:not(.shown):hover {filter:brightness(1.25);}
+.bq-memory-back {color:#f4ead2;font-size:calc(var(--bq-card) * .45);}
+.bq-memory-card.shown {background:#e8d3a2;border-color:#5e341f;}
+.bq-memory-card.open {background:#fff6d8;border-color:#fce045;}
+.bq-memory-card.mine {background:#a9dc8f;border-color:#2f7a3a;}
+.bq-memory-card.theirs {background:#e8a597;border-color:#8f2f28;}
+.bq-memory-face {position:absolute;top:4%;left:4%;width:92%;height:92%;image-rendering:crisp-edges;image-rendering:pixelated;pointer-events:none;}
+
+@media screen and (orientation: portrait), screen and (max-width: 600px) {
+    #bq-memory .bq-memory-main {--bq-card:max(44px, min(calc((100vw - 8px) / 6), calc((var(--bq-vh) - 250px) / 5)));--bq-board:calc(var(--bq-card) * 6);}
+    #bq-memory .bq-memory-main .bq-chess-wrap {height:calc(var(--bq-card) * 5);}
+    #bq-memory .bq-memory-main .bq-chess-side {height:auto;}
+    .bq-memory-board {gap:3px;}
+}
+@media screen and (pointer: coarse) and (orientation: portrait), screen and (pointer: coarse) and (max-width: 600px) {
+    #bq-memory .bq-memory-main:has(.bq-chess-form:focus-within) {--bq-card:max(24px, min(calc((100vw - 8px) / 6), calc((var(--bq-vh) - 184px) / 5)));}
+}

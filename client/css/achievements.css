@@ -1,0 +1,409 @@
+#achievements-wrapper {overflow:hidden;}
+#achievements ul:first-child {margin-left:0;}
+#lists {transition:0.5s left ease-in-out;position:relative;}
+#achievements-count {float:right;color:#fff;}
+#achievements-count div {display:inline-block;}
+#achievement-notification .coin {transition:0.2s opacity linear;}
+
+@media screen and (min-width: 1501px) {
+    .coin {width:72px;height:78px;}
+    .achievement1 .coin {background-position:0 -666px;}
+    .achievement2 .coin {background-position:-72px -666px;}
+    .achievement3 .coin {background-position:-144px -666px;}
+    .achievement4 .coin {background-position:-216px -666px;}
+    .achievement5 .coin {background-position:-288px -666px;}
+    .achievement6 .coin {background-position:-360px -666px;}
+    .achievement7 .coin {background-position:-432px -666px;}
+    .achievement8 .coin {background-position:-504px -666px;}
+    .achievement9 .coin {background-position:-576px -666px;}
+    .achievement10 .coin {background-position:-648px -666px;}
+    .achievement11 .coin {background-position:-720px -666px;}
+    .achievement12 .coin {background-position:-792px -666px;}
+    .achievement13 .coin {background-position:-864px -666px;}
+    .achievement14 .coin {background-position:-936px -666px;}
+    .achievement15 .coin {background-position:-1008px -666px;}
+    .achievement16 .coin {background-position:-1080px -666px;}
+    .achievement17 .coin {background-position:-1152px -666px;}
+    .achievement18 .coin {background-position:-648px -822px;}
+    .achievement19 .coin {background-position:-720px -822px;}
+    .achievement20 .coin {background-position:-792px -822px;}
+
+    #achievements-wrapper {height:387px;width:1116px;margin:60px 0 30px 60px;}
+    #achievements ul {float:left;margin-left:60px;}
+    #achievements nav {height:66px;width:202px;margin:0 auto;}
+    #previous, #next {height:66px;width:102px;display:inline-block;}
+    .page1 #previous, .upscaled .page1 #previous {background-position:0px -846px;}
+    .page9 #next, .upscaled .page9 #next {background-position:-99px -846px;}
+    #previous, .upscaled #previous {background-position:-201px -846px;}
+    #previous:active, .upscaled #previous:active {background-position:-402px -846px;}
+    #next, .upscaled #next {margin-left:-15px;background-position:-300px -846px;}
+    #next:active, .upscaled #next:active {background-position:-501px -846px;}
+
+    .page1 #previous:hover, .page1 #previous:active {background-position:0px -846px;}
+    .page9 #next:hover, .page9 #next:active {background-position:-99px -846px}
+
+    #lists {width:6000px;}
+    #achievements.page1 #lists {left:0;}
+    #achievements.page2 #lists {left:-1176px;}
+    #achievements.page3 #lists {left:-2352px;}
+    #achievements.page4 #lists {left:-3528px;}
+
+    #achievements-count {margin:18px 72px 0 0;}
+
+    #achievements, #achievements li, #achievements .coin, #achievement-notification, #achievement-notification .coin, #coinsparks, #previous, #next {background-size:1248px;}
+    #achievements {height:588px;width:1248px;margin-left:-624px;margin-top:-324px;font-size:30px;}
+    #achievements li, .upscaled #achievements li {height:78px;width:1116px;background-position:0 -588px;margin:15px 0;}
+    #achievements li .coin {margin-right:45px;}
+    #achievements li span {padding-top:27px;}
+
+    #achievement-notification, .upscaled #achievement-notification {width:648px;bottom:66px;height:0;margin-left:-324px;background-position:0 -744px;}
+    #achievement-notification.active {height:102px;}
+    #achievement-notification .coin {position:absolute;top:-60px;left:50%;margin-left:-36px;opacity:0;}
+    #achievement-notification.active .coin {opacity:1;}
+    #achievement-notification.active #coinsparks, .upscaled #achievement-notification.active #coinsparks {height:78px;width:72px;animation:coinsparks3 0.8s steps(6, end) 7;}
+    #achievement-notification .title {color:#fce045;font-size:20px;margin:27px 0 9px 0;}
+    #achievement-notification .name {color:#eee;font-size:30px;margin:9px 0;}
+}
+
+@media screen and (max-width: 1500px) {
+    .coin {width:48px;height:52px;}
+    .achievement1 .coin {background-position:0 -444px;}
+    .achievement2 .coin {background-position:-48px -444px;}
+    .achievement3 .coin {background-position:-96px -444px;}
+    .achievement4 .coin {background-position:-144px -444px;}
+    .achievement5 .coin {background-position:-192px -444px;}
+    .achievement6 .coin {background-position:-240px -444px;}
+    .achievement7 .coin {background-position:-288px -444px;}
+    .achievement8 .coin {background-position:-336px -444px;}
+    .achievement9 .coin {background-position:-384px -444px;}
+    .achievement10 .coin {background-position:-432px -444px;}
+    .achievement11 .coin {background-position:-480px -444px;}
+    .achievement12 .coin {background-position:-528px -444px;}
+    .achievement13 .coin {background-position:-576px -444px;}
+    .achievement14 .coin {background-position:-624px -444px;}
+    .achievement15 .coin {background-position:-672px -444px;}
+    .achievement16 .coin {background-position:-720px -444px;}
+    .achievement17 .coin {background-position:-768px -444px;}
+    .achievement18 .coin {background-position:-432px -548px;}
+    .achievement19 .coin {background-position:-480px -548px;}
+    .achievement20 .coin {background-position:-528px -548px;}
+
+    #achievements-wrapper {height:258px;width:744px;margin:40px 0 20px 40px;}
+    #achievements ul {float:left;margin-left:40px;}
+    #achievements nav {height:44px;width:134px;margin:0 auto;}
+    #previous, #next {height:44px;width:68px;display:inline-block;}
+    .page1 #previous, .upscaled .page1 #previous {background-position:0px -564px;}
+    .page9 #next, .upscaled .page9 #next {background-position:-66px -564px;}
+    #previous, .upscaled #previous {background-position:-134px -564px;}
+    #previous:active, .upscaled #previous:active {background-position:-268px -564px;}
+    #next, .upscaled #next {margin-left:-10px;background-position:-200px -564px;}
+    #next:active, .upscaled #next:active {background-position:-334px -564px;}
+
+    .page1 #previous:hover, .page1 #previous:active {background-position:0px -564px;}
+    .page9 #next:hover, .page9 #next:active {background-position:-66px -564px}
+
+    #lists {width:4000px;}
+    #achievements.page1 #lists {left:0;}
+    #achievements.page2 #lists {left:-784px;}
+    #achievements.page3 #lists {left:-1568px;}
+    #achievements.page4 #lists {left:-2352px;}
+
+    #achievements-count {margin:12px 48px 0 0;}
+
+    #achievements, #achievements li, #achievements .coin, #achievement-notification, #achievement-notification .coin, #coinsparks, .upscaled #coinsparks, #previous, #next {background-size:832px;}
+    #achievements {height:392px;width:832px;margin-left:-416px;margin-top:-216px;font-size:20px;}
+    #achievements li, .upscaled #achievements li {height:52px;width:744px;background-position:0 -392px;margin:10px 0;}
+    #achievements li .coin {margin-right:30px;}
+    #achievements li span {padding-top:18px;}
+
+    #achievement-notification, .upscaled #achievement-notification {width:432px;bottom:44px;height:0;margin-left:-216px;background-position:0 -496px;}
+    #achievement-notification.active {height:68px;}
+    #achievement-notification .coin {position:absolute;top:-40px;left:50%;margin-left:-24px;opacity:0;}
+    #achievement-notification.active .coin {opacity:1;}
+    #achievement-notification.active #coinsparks, .upscaled #achievement-notification.active #coinsparks {height:52px;width:48px;animation:coinsparks2 0.8s steps(6, end) 7;}
+    #achievement-notification .title {color:#fce045;font-size:14px;margin:18px 0 6px 0;}
+    #achievement-notification .name {color:#eee;font-size:20px;margin:6px 0;}
+}
+
+@media screen and (max-height: 850px) {
+    .coin {width:48px;height:52px;}
+    .achievement1 .coin {background-position:0 -444px;}
+    .achievement2 .coin {background-position:-48px -444px;}
+    .achievement3 .coin {background-position:-96px -444px;}
+    .achievement4 .coin {background-position:-144px -444px;}
+    .achievement5 .coin {background-position:-192px -444px;}
+    .achievement6 .coin {background-position:-240px -444px;}
+    .achievement7 .coin {background-position:-288px -444px;}
+    .achievement8 .coin {background-position:-336px -444px;}
+    .achievement9 .coin {background-position:-384px -444px;}
+    .achievement10 .coin {background-position:-432px -444px;}
+    .achievement11 .coin {background-position:-480px -444px;}
+    .achievement12 .coin {background-position:-528px -444px;}
+    .achievement13 .coin {background-position:-576px -444px;}
+    .achievement14 .coin {background-position:-624px -444px;}
+    .achievement15 .coin {background-position:-672px -444px;}
+    .achievement16 .coin {background-position:-720px -444px;}
+    .achievement17 .coin {background-position:-768px -444px;}
+    .achievement18 .coin {background-position:-432px -548px;}
+    .achievement19 .coin {background-position:-480px -548px;}
+    .achievement20 .coin {background-position:-528px -548px;}
+
+    #achievements-wrapper {height:258px;width:744px;margin:40px 0 20px 40px;}
+    #achievements ul {float:left;margin-left:40px;}
+    #achievements nav {height:44px;width:135px;margin:0 auto;}
+    #previous, #next {height:44px;width:68px;display:inline-block;}
+    .page1 #previous, .upscaled .page1 #previous {background-position:0px -564px;}
+    .page9 #next, .upscaled .page9 #next {background-position:-66px -564px;}
+    #previous, .upscaled #previous {background-position:-134px -564px;}
+    #previous:active, .upscaled #previous:active {background-position:-268px -564px;}
+    #next, .upscaled #next {margin-left:-10px;background-position:-200px -564px;}
+    #next:active, .upscaled #next:active {background-position:-334px -564px;}
+
+    .page1 #previous:hover, .page1 #previous:active {background-position:0px -564px;}
+    .page9 #next:hover, .page9 #next:active {background-position:-66px -564px}
+
+    #lists {width:4000px;}
+    #achievements.page1 #lists {left:0;}
+    #achievements.page2 #lists {left:-784px;}
+    #achievements.page3 #lists {left:-1568px;}
+    #achievements.page4 #lists {left:-2352px;}
+
+    #achievements-count {margin:12px 48px 0 0;}
+
+    #achievements, #achievements li, #achievements .coin, #achievement-notification, #achievement-notification .coin, #coinsparks, .upscaled #coinsparks, #previous, #next {background-size:832px;}
+    #achievements {height:392px;width:832px;margin-left:-416px;margin-top:-216px;font-size:20px;}
+    #achievements li, .upscaled #achievements li {height:52px;width:744px;background-position:0 -392px;margin:10px 0;}
+    #achievements li .coin {margin-right:30px;}
+    #achievements li span {padding-top:18px;}
+
+    #achievement-notification, .upscaled #achievement-notification {width:432px;bottom:44px;height:0;margin-left:-216px;background-position:0 -496px;}
+    #achievement-notification.active {height:68px;}
+    #achievement-notification .coin {position:absolute;top:-40px;left:50%;margin-left:-24px;opacity:0;}
+    #achievement-notification.active .coin {opacity:1;}
+    #achievement-notification.active #coinsparks, .upscaled #achievement-notification.active #coinsparks {height:52px;width:48px;animation:coinsparks2 0.8s steps(6, end) 7;}
+    #achievement-notification .title {color:#fce045;font-size:14px;margin:18px 0 6px 0;}
+    #achievement-notification .name {color:#eee;font-size:20px;margin:6px 0;}
+}
+
+@media screen and (max-width: 1000px) {
+    .coin {width:24px;height:26px;}
+    .achievement1 .coin {background-position:0 -222px;}
+    .achievement2 .coin {background-position:-24px -222px;}
+    .achievement3 .coin {background-position:-48px -222px;}
+    .achievement4 .coin {background-position:-72px -222px;}
+    .achievement5 .coin {background-position:-96px -222px;}
+    .achievement6 .coin {background-position:-120px -222px;}
+    .achievement7 .coin {background-position:-144px -222px;}
+    .achievement8 .coin {background-position:-168px -222px;}
+    .achievement9 .coin {background-position:-192px -222px;}
+    .achievement10 .coin {background-position:-216px -222px;}
+    .achievement11 .coin {background-position:-240px -222px;}
+    .achievement12 .coin {background-position:-264px -222px;}
+    .achievement13 .coin {background-position:-288px -222px;}
+    .achievement14 .coin {background-position:-312px -222px;}
+    .achievement15 .coin {background-position:-336px -222px;}
+    .achievement16 .coin {background-position:-360px -222px;}
+    .achievement17 .coin {background-position:-384px -222px;}
+    .achievement18 .coin {background-position:-216px -274px;}
+    .achievement19 .coin {background-position:-240px -274px;}
+    .achievement20 .coin {background-position:-264px -274px;}
+
+    #achievements-wrapper {height:129px;width:372px;margin:20px 0 10px 20px;}
+    #achievements ul {float:left;margin-left:20px;}
+    #achievements nav {height:22px;width:68px;margin:0 auto;}
+    #previous, #next {height:22px;width:34px;display:inline-block;}
+    .page1 #previous, .upscaled .page1 #previous {background-position:0px -282px;}
+    .page9 #next, .upscaled .page9 #next {background-position:-33px -282px;}
+    #previous, .upscaled #previous {background-position:-67px -282px;}
+    #previous:active, .upscaled #previous:active {background-position:-134px -282px;}
+    #next, .upscaled #next {margin-left:-5px;background-position:-100px -282px;}
+    #next:active, .upscaled #next:active {background-position:-167px -282px;}
+
+    .page1 #previous:hover, .page1 #previous:active {background-position:0px -282px;}
+    .page9 #next:hover, .page9 #next:active {background-position:-33px -282px}
+
+    #lists {width:2000px;transition:none;}
+    #achievements.page1 #lists {left:0;}
+    #achievements.page2 #lists {left:-392px;}
+    #achievements.page3 #lists {left:-784px;}
+    #achievements.page4 #lists {left:-1176px;}
+
+    #achievements-count {margin:6px 24px 0 0;}
+
+    #achievements, #achievements li, #achievements .coin, #achievement-notification, #achievement-notification .coin, #coinsparks, #previous, #next {background-size:416px;}
+    /* Handys laden per body.upscaled das doppelt grosse Blatt (main.css, Kurzform "background"):
+       dieselbe Spezifitaet noetig, sonst werden Fenster und Pfeile falsch ausgeschnitten. */
+    .upscaled #achievements, .upscaled #achievements li, .upscaled #achievement-notification, .upscaled #coinsparks, .upscaled #previous, .upscaled #next {background-size:416px;}
+    #achievements {height:196px;width:416px;margin-left:-208px;margin-top:-108px;font-size:10px;}
+    #achievements li, .upscaled #achievements li {height:26px;width:372px;background-position:0 -196px;margin:5px 0;}
+    #achievements li .coin {margin-right:15px;}
+    #achievements li span {padding-top:9px;}
+
+    #achievement-notification, .upscaled #achievement-notification {width:216px;bottom:22px;height:0;margin-left:-108px;background-position:0 -248px;}
+    #achievement-notification.active {height:34px;}
+    #achievement-notification .coin {position:absolute;top:-20px;left:50%;margin-left:-12px;opacity:0;}
+    #achievement-notification.active .coin {opacity:1;}
+    #achievement-notification.active #coinsparks, .upscaled #achievement-notification.active #coinsparks {height:26px;width:24px;animation:coinsparks1 0.8s steps(6, end) 7;}
+    #achievement-notification .title {color:#fce045;font-size:10px;margin:9px 0 3px 0;}
+    #achievement-notification .name {color:#eee;font-size:10px;margin:3px 0;}
+}
+
+@media screen and (max-width: 600px) {
+    #achievement-notification .coin {width:48px;height:52px;}
+    #achievement-notification.achievement1 .coin {background-position:0 -444px;}
+    #achievement-notification.achievement2 .coin {background-position:-48px -444px;}
+    #achievement-notification.achievement3 .coin {background-position:-96px -444px;}
+    #achievement-notification.achievement4 .coin {background-position:-144px -444px;}
+    #achievement-notification.achievement5 .coin {background-position:-192px -444px;}
+    #achievement-notification.achievement6 .coin {background-position:-240px -444px;}
+    #achievement-notification.achievement7 .coin {background-position:-288px -444px;}
+    #achievement-notification.achievement8 .coin {background-position:-336px -444px;}
+    #achievement-notification.achievement9 .coin {background-position:-384px -444px;}
+    #achievement-notification.achievement10 .coin {background-position:-432px -444px;}
+    #achievement-notification.achievement11 .coin {background-position:-480px -444px;}
+    #achievement-notification.achievement12 .coin {background-position:-528px -444px;}
+    #achievement-notification.achievement13 .coin {background-position:-576px -444px;}
+    #achievement-notification.achievement14 .coin {background-position:-624px -444px;}
+    #achievement-notification.achievement15 .coin {background-position:-672px -444px;}
+    #achievement-notification.achievement16 .coin {background-position:-720px -444px;}
+    #achievement-notification.achievement17 .coin {background-position:-768px -444px;}
+    #achievement-notification.achievement18 .coin {background-position:-432px -548px;}
+    #achievement-notification.achievement19 .coin {background-position:-480px -548px;}
+    #achievement-notification.achievement20 .coin {background-position:-528px -548px;}
+
+    #achievements nav {height:22px;width:68px;margin:0 auto;}
+    #previous, #next {height:22px;width:34px;display:inline-block;}
+    .page1 #previous, .upscaled .page1 #previous {background-position:0px -282px;}
+    .page9 #next, .upscaled .page9 #next {background-position:-33px -282px;}
+    #previous, .upscaled #previous {background-position:-67px -282px;}
+    #previous:active, .upscaled #previous:active {background-position:-134px -282px;}
+    #next, .upscaled #next {margin-left:-5px;background-position:-100px -282px;}
+    #next:active, .upscaled #next:active {background-position:-167px -282px;}
+
+    .page1 #previous:hover, .page1 #previous:active {background-position:0px -282px;}
+    .page9 #next:hover, .page9 #next:active {background-position:-33px -282px}
+
+    #lists {width:2000px;transition:none;}
+    #achievements.page1 #lists {left:0;}
+    #achievements.page2 #lists {left:-392px;}
+    #achievements.page3 #lists {left:-784px;}
+    #achievements.page4 #lists {left:-1176px;}
+
+    #achievements-count {margin:6px 24px 0 0;}
+
+    #achievement-notification, #achievement-notification .coin, #coinsparks {background-size:832px;}
+    .upscaled #achievement-notification {background-size:832px;}
+    #achievement-notification, .upscaled #achievement-notification {width:432px;bottom:34px;height:0;margin-left:-216px;background-position:0 -496px;}
+    #achievement-notification.active {height:68px;}
+    #achievement-notification .coin {position:absolute;top:-40px;left:50%;margin-left:-24px;opacity:0;}
+    #achievement-notification.active .coin {opacity:1;}
+    #achievement-notification.active #coinsparks {display:none;}
+    #achievement-notification .title {color:#fce045;font-size:14px;margin:18px 0 6px 0;}
+    #achievement-notification .name {color:#eee;font-size:20px;margin:6px 0;}
+
+}
+#lists{width:11000px !important}
+@media screen and (min-width: 1501px) {
+    #achievements.page5 #lists {left:-4704px;}
+    #achievements.page6 #lists {left:-5880px;}
+    #achievements.page7 #lists {left:-7056px;}
+    #achievements.page8 #lists {left:-8232px;}
+    #achievements.page9 #lists {left:-9408px;}
+}
+@media screen and (max-width: 1500px) {
+    #achievements.page5 #lists {left:-3136px;}
+    #achievements.page6 #lists {left:-3920px;}
+    #achievements.page7 #lists {left:-4704px;}
+    #achievements.page8 #lists {left:-5488px;}
+    #achievements.page9 #lists {left:-6272px;}
+}
+@media screen and (max-height: 850px) {
+    #achievements.page5 #lists {left:-3136px;}
+    #achievements.page6 #lists {left:-3920px;}
+    #achievements.page7 #lists {left:-4704px;}
+    #achievements.page8 #lists {left:-5488px;}
+    #achievements.page9 #lists {left:-6272px;}
+}
+@media screen and (max-width: 1000px) {
+    #achievements.page5 #lists {left:-1568px;}
+    #achievements.page6 #lists {left:-1960px;}
+    #achievements.page7 #lists {left:-2352px;}
+    #achievements.page8 #lists {left:-2744px;}
+    #achievements.page9 #lists {left:-3136px;}
+}
+/* Erfolge 21 bis 31: unterste Zeile im Blatt (tools/make-medals.cts) */
+@media screen and (min-width: 1501px) {
+    .achievement21 .coin {background-position:0 -912px;}
+    .achievement22 .coin {background-position:-72px -912px;}
+    .achievement23 .coin {background-position:-144px -912px;}
+    .achievement24 .coin {background-position:-216px -912px;}
+    .achievement25 .coin {background-position:-288px -912px;}
+    .achievement26 .coin {background-position:-360px -912px;}
+    .achievement27 .coin {background-position:-432px -912px;}
+    .achievement28 .coin {background-position:-504px -912px;}
+    .achievement29 .coin {background-position:-576px -912px;}
+    .achievement30 .coin {background-position:-648px -912px;}
+    .achievement31 .coin {background-position:-720px -912px;}
+    .achievement32 .coin {background-position:-792px -912px;}
+    .achievement33 .coin {background-position:-864px -912px;}
+}
+@media screen and (max-width: 1500px) {
+    .achievement21 .coin {background-position:0 -608px;}
+    .achievement22 .coin {background-position:-48px -608px;}
+    .achievement23 .coin {background-position:-96px -608px;}
+    .achievement24 .coin {background-position:-144px -608px;}
+    .achievement25 .coin {background-position:-192px -608px;}
+    .achievement26 .coin {background-position:-240px -608px;}
+    .achievement27 .coin {background-position:-288px -608px;}
+    .achievement28 .coin {background-position:-336px -608px;}
+    .achievement29 .coin {background-position:-384px -608px;}
+    .achievement30 .coin {background-position:-432px -608px;}
+    .achievement31 .coin {background-position:-480px -608px;}
+    .achievement32 .coin {background-position:-528px -608px;}
+    .achievement33 .coin {background-position:-576px -608px;}
+}
+@media screen and (max-height: 850px) {
+    .achievement21 .coin {background-position:0 -608px;}
+    .achievement22 .coin {background-position:-48px -608px;}
+    .achievement23 .coin {background-position:-96px -608px;}
+    .achievement24 .coin {background-position:-144px -608px;}
+    .achievement25 .coin {background-position:-192px -608px;}
+    .achievement26 .coin {background-position:-240px -608px;}
+    .achievement27 .coin {background-position:-288px -608px;}
+    .achievement28 .coin {background-position:-336px -608px;}
+    .achievement29 .coin {background-position:-384px -608px;}
+    .achievement30 .coin {background-position:-432px -608px;}
+    .achievement31 .coin {background-position:-480px -608px;}
+    .achievement32 .coin {background-position:-528px -608px;}
+    .achievement33 .coin {background-position:-576px -608px;}
+}
+@media screen and (max-width: 1000px) {
+    .achievement21 .coin {background-position:0 -304px;}
+    .achievement22 .coin {background-position:-24px -304px;}
+    .achievement23 .coin {background-position:-48px -304px;}
+    .achievement24 .coin {background-position:-72px -304px;}
+    .achievement25 .coin {background-position:-96px -304px;}
+    .achievement26 .coin {background-position:-120px -304px;}
+    .achievement27 .coin {background-position:-144px -304px;}
+    .achievement28 .coin {background-position:-168px -304px;}
+    .achievement29 .coin {background-position:-192px -304px;}
+    .achievement30 .coin {background-position:-216px -304px;}
+    .achievement31 .coin {background-position:-240px -304px;}
+    .achievement32 .coin {background-position:-264px -304px;}
+    .achievement33 .coin {background-position:-288px -304px;}
+}
+@media screen and (max-width: 600px) {
+    #achievement-notification.achievement21 .coin {background-position:0 -608px;}
+    #achievement-notification.achievement22 .coin {background-position:-48px -608px;}
+    #achievement-notification.achievement23 .coin {background-position:-96px -608px;}
+    #achievement-notification.achievement24 .coin {background-position:-144px -608px;}
+    #achievement-notification.achievement25 .coin {background-position:-192px -608px;}
+    #achievement-notification.achievement26 .coin {background-position:-240px -608px;}
+    #achievement-notification.achievement27 .coin {background-position:-288px -608px;}
+    #achievement-notification.achievement28 .coin {background-position:-336px -608px;}
+    #achievement-notification.achievement29 .coin {background-position:-384px -608px;}
+    #achievement-notification.achievement30 .coin {background-position:-432px -608px;}
+    #achievement-notification.achievement31 .coin {background-position:-480px -608px;}
+    #achievement-notification.achievement32 .coin {background-position:-528px -608px;}
+    #achievement-notification.achievement33 .coin {background-position:-576px -608px;}
+}

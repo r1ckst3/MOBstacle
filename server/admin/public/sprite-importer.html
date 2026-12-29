@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobstacle · Sprite importer</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#191611;color:#f3e6d0;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:#eac18a}button,input,select{font:inherit}button{cursor:pointer;background:#735029;color:white;border:1px solid #aa7c47;border-radius:7px;padding:10px 14px}button:disabled{opacity:.5;cursor:not-allowed}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#2b241a;border-bottom:1px solid #5d4a31;padding:14px 24px}
+header strong{font-size:18px}main{max-width:1200px;margin:25px auto;padding:0 18px}.layout{display:grid;grid-template-columns:minmax(290px,380px) 1fr;gap:20px}
+.panel{background:#251f18;border:1px solid #50412e;border-radius:12px;padding:20px}h1{font-size:23px;margin:0 0 12px}h2{font-size:18px;margin:0 0 12px}
+p,.hint{font-size:14px;color:#cfbea4;line-height:1.5}label{display:block;font-size:13px;font-weight:700;margin:15px 0 5px}input,select{display:block;width:100%;padding:10px;background:#15130e;color:#f3e6d0;border:1px solid #746146;border-radius:7px}
+.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}.box{background:#15130e;border:1px solid #4c4031;border-radius:9px;padding:15px;margin-bottom:14px}
+canvas{display:block;max-width:100%;border:1px solid #86734d;background:repeating-conic-gradient(#40382c 0% 25%,#211e19 0% 50%) 50%/16px 16px;image-rendering:pixelated}
+.preview{overflow:auto;max-height:550px;display:flex;justify-content:center}.mini{min-height:115px;display:flex;justify-content:center;align-items:center}
+#framePreview{max-width:180px;max-height:180px;object-fit:contain}#message{white-space:pre-wrap;padding:12px 14px;border-radius:6px;min-height:45px;background:#30291f;color:#f6d6aa}
+#list{display:grid;gap:8px}.item{display:flex;align-items:center;gap:12px;background:#352b20;padding:9px;border-radius:7px}.item img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;background:#17130f;border:1px solid #594936}
+.item small{display:block;color:#c5b197;word-break:break-all}footer{font-size:12px;color:#bdab8e;margin:20px 0 35px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}header{padding:12px}main{margin:14px auto}}
+</style>
+</head>
+<body>
+<header><strong>Mobstacle · Sprite importer</strong><a href="/admin/world-editor">World Editor</a><a href="/admin/story-editor">Stories</a></header>
+<main>
+<h1>Spritesheet import</h1>
+<p>Import PNGs, configure animations per direction and test the frames before publishing. The art stays private and does not replace the original game sprites.</p>
+<div class="layout">
+<section class="panel">
+<h2>1 · Choose PNG</h2>
+<form id="form">
+<label for="spriteFile">PNG file (2 MiB at most)</label>
+<input type="file" id="spriteFile" accept=".png,image/png" required>
+<label for="spriteLabel">Art name</label><input id="spriteLabel" maxlength="80" placeholder="E.g. Forest warrior" required>
+<div class="row">
+<div><label for="frameWidth">Frame width</label><input id="frameWidth" type="number" value="32" min="1" max="1024" step="1" required></div>
+<div><label for="frameHeight">Frame height</label><input id="frameHeight" type="number" value="32" min="1" max="1024" step="1" required></div>
+</div>
+<p class="hint">The frame size is free; it only has to divide the image dimensions exactly. Use 8-bit RGB/RGBA or indexed PNG without interlacing. After importing, select the art in the list to configure animations and directions.</p>
+<button id="submit" type="submit" disabled>Validate and import PNG</button>
+</form>
+<div id="message" role="status">Choose a spritesheet to start.</div>
+</section>
+<section class="panel">
+<h2>2 · Inspect frames</h2>
+<div id="dimensions" class="hint">No image selected.</div>
+<div class="box preview"><canvas id="sheet" width="400" height="200" aria-label="Spritesheet preview"></canvas></div>
+<div class="box mini"><canvas id="framePreview" width="96" height="96" aria-label="Selected frame"></canvas></div>
+<div id="frameInfo" class="hint">Click a frame of the sheet to inspect it.</div>
+
+<h2>3 · Animations per direction</h2>
+<p class="hint">Select an imported PNG. Use a row, a start column and a number of consecutive frames for each animation. Configure idle_down to set the resting state.</p>
+<div class="box" id="animationEditor">
+<div class="row"><div><label for="animAction">Action</label><select id="animAction"><option value="idle">Idle</option><option value="walk">Walk</option><option value="atk">Attack</option><option value="death">Die</option></select></div>
+<div><label for="animDirection">Direction</label><select id="animDirection"><option value="down">Down</option><option value="up">Up</option><option value="right">Right</option><option value="left">Left</option></select></div></div>
+<div class="row"><div><label for="animRow">Row (0+)</label><input id="animRow" type="number" min="0" step="1" value="0"></div><div><label for="animStart">Start column</label><input id="animStart" type="number" min="0" step="1" value="0"></div></div>
+<div class="row"><div><label for="animLength">Number of frames</label><input id="animLength" type="number" min="1" step="1" value="1"></div><div><label for="animFps">Frames per second</label><input id="animFps" type="number" min="1" max="60" step="1" value="6"></div></div>
+<label><input id="animFlip" type="checkbox" style="display:inline;width:auto"> Mirror horizontally</label>
+<div class="row"><button id="animAdd" type="button">Set animation</button><button id="animRemove" type="button">Remove selection</button></div>
+<div id="animList" class="hint" aria-live="polite">No sprite selected.</div>
+<div class="row"><div><label for="offsetX">Offset X</label><input type="number" id="offsetX" value="0" step="1"></div><div><label for="offsetY">Offset Y</label><input type="number" id="offsetY" value="0" step="1"></div></div>
+<div class="row"><button id="animSave" type="button" disabled>Save animations</button><button id="animPlay" type="button" disabled>Play preview</button></div><button id="publishSprite" type="button" disabled>Publish sprite for use on NPCs/mobs</button>
+<div id="animStatus" class="hint">Save and select a PNG first. Private preview, does not change gameplay.</div>
+</div>
+<h2>Imported art</h2><button id="refresh" type="button">Refresh list</button>
+<div id="list"><p class="hint">Loading...</p></div>
+</section>
+</div>
+<footer>Sprites stay in the private data folder of the server and get no public URL. The preview requires an admin sign-in.</footer>
+</main>
+<script src="/admin/sprite-importer.js"></script>
+</body>
+</html>

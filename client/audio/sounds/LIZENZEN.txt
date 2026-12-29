@@ -1,0 +1,2 @@
+fireball, hit1, hit2: "80 CC0 RPG SFX"; bolt: gemischt aus "100 CC0 SFX"; icecast, ice: "Ice spells";
+swing: "20 Sword Sound Effects" (StarNinjas); drink: "Bottle & drink sounds" (qubodup). Alle CC0, opengameart.org.

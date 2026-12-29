@@ -1,0 +1,7 @@
+{
+    "port": 8000,
+    "debug_level": "info",
+    "nb_players_per_world": 42,
+    "nb_worlds": 1,
+    "map_filepath": "./server/maps/world_server.json"
+}

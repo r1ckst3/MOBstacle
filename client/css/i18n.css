@@ -1,0 +1,48 @@
+/* Sprachumschalter im Pergament der Startseite, nur solange dort gewaehlt wird. */
+#bq-lang { display: none; }
+body.intro #parchment:is(.admin-login, .loadcharacter, .confirmation) #bq-lang {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: absolute;
+    left: 3%;
+    bottom: 9%;
+    z-index: 1001;   /* ueber den Artikeln (1000), auch den unsichtbaren */
+}
+#bq-lang button {
+    font: inherit;
+    font-size: 20px;
+    line-height: 1.2;
+    min-width: 6em;
+    padding: 4px 8px;
+    border: 2px solid #9a7646;
+    border-radius: 5px;
+    background: rgba(255, 248, 218, .94);
+    color: #49351e;
+    cursor: pointer;
+}
+#bq-lang button[aria-pressed="true"] { background: #a93a32; border-color: #5e1f1a; color: #fff; }
+
+/* wie die Pergamentstufen in main.css */
+@media screen and (max-width: 1500px), screen and (max-height: 870px) {
+    #bq-lang button { font-size: 14px; }
+}
+@media screen and (max-width: 1000px) {
+    body.intro #parchment:is(.admin-login, .loadcharacter, .confirmation) #bq-lang { gap: 3px; left: 2%; bottom: 8px; }
+    #bq-lang button { font-size: 10px; border-width: 1px; padding: 3px 4px; min-height: 24px; }
+}
+/* schmal: im Fluss, oben im Pergament und damit unter dem Logo */
+@media screen and (max-width: 800px) {
+    body.intro #parchment:is(.admin-login, .loadcharacter, .confirmation) #bq-lang {
+        flex-direction: row;
+        justify-content: center;
+        position: relative;
+        left: 0;
+        bottom: 0;
+        margin: 0 0 8px;
+    }
+    #bq-lang button { font-size: 14px; min-height: 32px; }
+}
+
+/* Text, den nur das Stylesheet schreibt */
+html[data-lang="en"] .error #background::after { content: 'No connection to the server. Please reload.'; }

@@ -1,0 +1,68 @@
+/* Pokertisch: Knoepfe, Karten und Regelrolle kommen aus blackjack.css */
+#bq-pk {position:fixed;top:0;right:0;bottom:0;left:0;z-index:40000;display:none;overflow:auto;background:rgba(20,14,10,.82);color:#f4ead2;font-family:'GraphicPixel',monospace;font-size:15px;line-height:1.35;text-align:center;}
+#bq-pk.open {display:flex;}
+#bq-pk * {box-sizing:border-box;}
+.bq-pk-panel {margin:auto;display:flex;flex-direction:row;align-items:stretch;gap:10px;width:min(1040px,calc(100vw - 8px));padding:10px;background:#1f4d30;border:5px solid #8a5230;border-radius:10px;}
+.bq-pk-notice .bq-pk-panel {width:min(460px,92vw);padding:18px;}
+.bq-pk-main {flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;user-select:none;-webkit-user-select:none;}
+.bq-pk-head {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;width:100%;}
+.bq-pk-seats {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;}
+.bq-pk-seat {position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:118px;padding:4px 2px;background:#2f6b45;border:3px solid #173a24;border-radius:6px;}
+.bq-pk-seat.empty {opacity:.45;justify-content:center;}
+.bq-pk-seat.folded {opacity:.6;}
+.bq-pk-seat.me {border-color:#d9a066;}
+.bq-pk-seat.turn {border-color:#fce045;background:#3d8a5a;}
+.bq-pk-seat.won {border-color:#fce045;box-shadow:0 0 8px #fce045;}
+.bq-pk-name {max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.bq-pk-chips {font-size:.85em;}
+.bq-pk-dealer {position:absolute;top:1px;right:2px;padding:0 3px;background:#fffaf0;color:#1d1a22;border-radius:50%;font-size:.75em;}
+.bq-pk-rank {font-size:.75em;color:#fce045;}
+#bq-pk .bq-bj-card {width:30px;height:44px;gap:2px;}
+#bq-pk .bq-bj-card b {font-size:15px;}
+#bq-pk canvas.bq-bj-suit {position:static;flex:none;width:14px;height:14px;image-rendering:pixelated;}
+#bq-pk .bq-bj-hand {min-height:44px;}
+.bq-pk-board {display:flex;flex-direction:column;align-items:center;gap:2px;}
+.bq-pk-slot {display:inline-block;width:30px;height:44px;border:2px dashed #173a24;border-radius:4px;}
+.bq-pk-pot {color:#f1d27a;}
+.bq-pk-mine {color:#fce045;}
+.bq-pk-outcome {display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;padding:4px 10px;background:#173a24;border:3px solid #fce045;border-radius:6px;}
+/* das Spiel faerbt div grau */
+.bq-pk-outcome > div:not([class]) {color:#f4ead2;}
+.bq-pk-winner {color:#fce045;}
+.bq-pk-winner ~ .bq-pk-winner {margin-top:6px;}
+#bq-pk .chosen {border-color:#fce045;background:#8a5a32;}
+.bq-pk-amount,.bq-pk-input {font:inherit;font-size:16px;min-height:40px;padding:4px 8px;color:#1d1a22;background:#fffaf0;border:3px solid #d9a066;border-radius:4px;}
+.bq-pk-amount {width:6.5em;}
+.bq-pk-amount,.bq-pk-input {user-select:text;-webkit-user-select:text;}
+.bq-pk-chat {flex:0 0 250px;display:flex;flex-direction:column;gap:6px;min-width:0;}
+.bq-pk-log {flex:1 1 0;min-height:90px;overflow-y:auto;overscroll-behavior:contain;padding:6px;background:#173a24;border-radius:6px;text-align:left;overflow-wrap:anywhere;touch-action:pan-y;}
+.bq-pk-form {display:flex;gap:6px;margin:0;}
+.bq-pk-input {flex:1 1 0;min-width:0;}
+
+/* Handy hochkant: Chat unter dem Tisch */
+@media screen and (max-width: 700px) {
+    .bq-pk-panel {flex-direction:column;gap:6px;padding:5px;font-size:13px;}
+    .bq-pk-main {flex:none;gap:5px;}
+    .bq-pk-seats {gap:3px;}
+    .bq-pk-seat {min-height:104px;padding:3px 1px;font-size:11px;}
+    #bq-pk .bq-bj-card {width:26px;height:38px;}
+    #bq-pk .bq-bj-hand {gap:2px;}
+    .bq-pk-chat {flex:none;}
+    .bq-pk-log {flex:none;height:80px;min-height:0;}
+    #bq-pk .bq-bj-button {padding:4px 9px;}
+}
+/* Handy quer: alles niedriger, Chat daneben */
+@media screen and (max-height: 500px) {
+    #bq-pk {font-size:12px;line-height:1.2;}
+    .bq-pk-main {gap:3px;}
+    .bq-pk-panel {padding:4px;}
+    .bq-pk-seat {min-height:0;padding:2px 1px;gap:1px;}
+    #bq-pk .bq-bj-card {width:24px;height:34px;gap:1px;}
+    #bq-pk .bq-bj-hand {min-height:34px;}
+    .bq-pk-slot {width:24px;height:34px;}
+    #bq-pk .bq-bj-button {padding:2px 8px;min-height:30px;}
+    .bq-pk-amount {min-height:30px;padding:1px 4px;}
+    .bq-pk-chat {flex-basis:190px;}
+}
+/* "Schliessen" bleibt unten stehen und darf den Regeltext nicht durchscheinen lassen */
+#bq-pk .bq-bj-close-rules {box-shadow:0 0 0 8px #dbd9c6;}

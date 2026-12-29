@@ -1,0 +1,247 @@
+/* Nichts auf der Seite markierbar (iPhone: blaue Anfasser, Lupe, "Kopieren"-Menue); Eingabefelder bleiben normal. */
+html {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
+img, canvas {
+    -webkit-user-drag: none;
+}
+
+#bq-joystick {
+    display: none;
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    width: clamp(78px, 22vh, 112px);
+    height: clamp(78px, 22vh, 112px);
+    border: 2px solid rgba(244, 211, 135, .82);
+    border-radius: 50%;
+    background: rgba(23, 18, 32, .55);
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.3), 0 3px 9px rgba(0,0,0,.26);
+    opacity: .88;
+    z-index: 130;
+    box-sizing: border-box;
+    pointer-events: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+body.game.started:not(.death) #bq-joystick.is-active {
+    display: block;
+}
+#bq-joystick .bq-joystick-thumb {
+    width: 44%;
+    height: 44%;
+    position: absolute;
+    top: 28%;
+    left: 28%;
+    background: rgba(232, 182, 110, .92);
+    border: 2px solid rgba(255, 234, 181, .92);
+    border-radius: 50%;
+    box-sizing: border-box;
+    pointer-events: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,.3);
+}
+
+@media (pointer: coarse), (any-pointer: coarse) {
+    body.game #foreground { touch-action: none; }
+}
+body.game.started:has(#chatbox.active) #bq-joystick,
+body.game.started:has(#instructions.active) #bq-joystick,
+body.game.started:has(#achievements.active) #bq-joystick {
+    display: none;
+}
+
+#bq-attack-button {
+    display: none;
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(60px, calc(env(safe-area-inset-bottom) + 50px), calc(var(--bq-hud-height, 0px) + 8px));
+    width: clamp(62px, 17vw, 76px);
+    height: clamp(62px, 17vw, 76px);
+    z-index: 135;
+    box-sizing: border-box;
+    border: 3px solid #dfc280;
+    border-radius: 50%;
+    color: #fff5ce;
+    background: radial-gradient(circle at 35% 30%, #a24838, #512322 72%);
+    box-shadow: 0 4px 0 #291b20, 0 6px 14px rgba(0,0,0,.44);
+    font: 700 17px/1 sans-serif;
+    text-shadow: 1px 2px #3b1412;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+#bq-attack-button:active { transform: translateY(2px); box-shadow: 0 2px 0 #291b20; }
+#bq-attack-button:focus-visible { outline: 3px solid #fff5ce; outline-offset: 3px; }
+@media (pointer: coarse), (any-pointer: coarse) {
+    body.game.started:not(.death) #bq-attack-button { display: block; }
+}
+body.game.started:has(#chatbox.active) #bq-attack-button,
+body.game.started:has(#instructions.active) #bq-attack-button,
+body.game.started:has(#achievements.active) #bq-attack-button {
+    display: none;
+}
+
+/* Lebens- und Magieleiste uebereinander, beide im Rahmen der Originalgrafik */
+body.game #healthbar, body.game #bq-manabar { width: 204px; height: 26px; left: 0; transform: scaleY(.64); transform-origin: 0 0; }
+body.game #healthbar { top: 1px; }
+body.game #hitpoints { top: 2px; transform: scaleY(.64); transform-origin: 0 0; }
+#bq-manabar { display: none; position: absolute; top: 18px; z-index: 20; image-rendering: pixelated;
+    background: url('../img/2/barsheet.png') 0 -34px / 960px no-repeat; }
+body.game.started #bq-manabar { display: block; }
+#bq-manapoints { position: absolute; left: 22px; top: 2px; height: 22px; width: 0; max-width: 180px;
+    background: linear-gradient(#8fd0ff 0 4px, #2f7fe0 4px 13px, #1d55a8 13px); transition: width .3s ease; }
+/* Herz und Tropfen unverzerrt ueber dem Symbol des Rahmens (Stauchung der Leiste wird zurueckgerechnet) */
+body.game #healthbar::before, #bq-manabar::before { content: ''; position: absolute; left: 2px; top: 0; width: 20px; height: 17px;
+    transform: scaleY(1.5625); transform-origin: 0 0; border-radius: 3px; }
+body.game #healthbar::before { background: #2b2a30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath fill='%237a1620' d='M1 1h4v1h1V1h4v1h1v4h-1v1H9v1H8v1H7v1H4V9H3V8H2V7H1V6H0V2h1z'/%3E%3Cpath fill='%23e23b3b' d='M2 2h2v1h1v1h1V3h1V2h2v1h1v2H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V3h1z'/%3E%3Cpath fill='%23ffb0b0' d='M2 3h2v1H3v1H2z'/%3E%3C/svg%3E") center / contain no-repeat; }
+#bq-manabar::before { background: #2b2a30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23163a78' d='M4 0h1v1h1v2h1v1h1v4H7v1H6v1H3V9H2V8H1V4h1V3h1V1h1z'/%3E%3Cpath fill='%233f9bf0' d='M4 2h1v1h1v2h1v3H6v1H3V8H2V5h1V3h1z'/%3E%3Cpath fill='%23d8f0ff' d='M3 5h1v2H3z'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Zauberknopf links neben ATK */
+#bq-magic-button { display: none; position: fixed; box-sizing: border-box; z-index: 135;
+    right: calc(max(16px, env(safe-area-inset-right)) + clamp(62px, 17vw, 76px) + 12px);
+    bottom: max(60px, calc(env(safe-area-inset-bottom) + 50px), calc(var(--bq-hud-height, 0px) + 8px));
+    width: clamp(62px, 17vw, 76px); height: clamp(62px, 17vw, 76px);
+    border: 3px solid #dfc280; border-radius: 50%; color: #fff5ce; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #3f7fc4, #172a57 72%);
+    box-shadow: 0 4px 0 #291b20, 0 6px 14px rgba(0,0,0,.44);
+    font: 700 17px/1 sans-serif; text-shadow: 1px 2px #0d1a3a; touch-action: manipulation;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#bq-magic-button:active { transform: translateY(2px); box-shadow: 0 2px 0 #291b20; }
+@media (pointer: coarse), (any-pointer: coarse) {
+    body.game.started:not(.death) #bq-magic-button { display: block; }
+}
+body.game.started:has(#chatbox.active) #bq-magic-button,
+body.game.started:has(#instructions.active) #bq-magic-button,
+body.game.started:has(#achievements.active) #bq-magic-button { display: none; }
+
+/* Nachtebene ueber der Spielwelt */
+#bq-night-fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: auto; }
+
+/* Die alte Revive-Grafik (Goldrahmen), nur mit deutscher Schrift */
+body #death #respawn.button { width: 250px; height: 102px; margin: 24px auto 0; cursor: pointer;
+    background: url('../img/3/button-revive.png') 0 0 / 200% 100% no-repeat; image-rendering: pixelated;
+    color: #f7b2a8; font: 19px/110px 'GraphicPixel', sans-serif; text-transform: uppercase; white-space: nowrap;
+    text-shadow: -1px -1px #7d1d20, 1px 1px #7d1d20, 1px -1px #7d1d20, -1px 1px #7d1d20; }
+body #death #respawn.button:active { background-position: 100% 0; }
+@media (max-height: 500px), (max-width: 700px) {
+    body #death #respawn.button { width: 196px; height: 80px; margin-top: 8px; font-size: 15px; line-height: 86px; }
+}
+
+/* Vorrat an Heiltraenken auf den Feldern in der Leistenmitte */
+#bq-potions { display: none; position: absolute; left: 335px; top: 3px; gap: 1px; z-index: 22; }
+body.game.started #bq-potions { display: flex; }
+#bq-potions i { width: 30px; height: 30px; box-sizing: border-box; border: 2px solid #55535c; border-radius: 6px; background: rgba(27,26,31,.75); }
+#bq-potions i.full { border-color: #dfc280; background: rgba(27,26,31,.75) url('../img/2/item-flask.png') 0 0 / 600% 100%; image-rendering: pixelated; }
+@media (max-width: 1000px), (max-height: 500px) {
+    #bq-potions { left: 300px; }
+    #bq-potions i { width: 22px; height: 22px; margin-top: 4px; }
+}
+
+/* Goldstand links vor der Spielerzahl (die Leistenmitte gehoert den Meldungen);
+   bei schmaler Leiste darueber, rechts neben dem Schmuck */
+body.game #bar-container { container-type: inline-size; }
+#bq-gold { display: none; position: absolute; right: 230px; top: 2px; height: 30px; align-items: center; gap: 2px; z-index: 22;
+    padding: 0 8px 0 0; box-sizing: border-box; border: 2px solid #55535c; border-radius: 6px; background: rgba(27,26,31,.85);
+    color: #ffe08a; font: 700 15px/1 sans-serif; text-shadow: 1px 1px #3a2400; }
+body.game.started #bq-gold { display: flex; }
+#bq-gold i { width: 32px; height: 32px; background: url('../img/2/item-gold.png') 0 0 / 600% 100%; image-rendering: pixelated; }
+@container (max-width: 759px) {
+    #bq-gold { right: auto; left: 190px; top: auto; bottom: 100%; margin-bottom: 4px; }
+    body.game.started:has(#chatbox.active) #bq-gold { display: none; }
+}
+
+/* Schmale Leiste (Handy hochkant): in der Mitte laegen die Traenke ueber den Knoepfen, also darueber */
+@container (max-width: 559px) {
+    #bq-potions { left: 138px; top: auto; bottom: 100%; margin-bottom: 4px; }
+    #bq-potions i { margin-top: 0; }
+    body.game.started #bar-container #bq-gold { left: 260px; }
+    body.game.started:has(#chatbox.active) #bq-potions { display: none; }
+}
+
+/* Getragener Schmuck ueber den Leisten links */
+#bq-jewels { display: none; position: absolute; left: 2px; bottom: 100%; margin-bottom: 4px; gap: 3px; z-index: 22; }
+body.game.started #bq-jewels { display: flex; }
+#bq-jewels i { width: 28px; height: 28px; box-sizing: content-box; border: 2px solid #dfc280; border-radius: 6px; image-rendering: pixelated;
+    background: rgba(27,26,31,.75) 0 0 / 600% 100% no-repeat; }
+@media (max-width: 1000px), (max-height: 500px) { #bq-jewels i { width: 20px; height: 20px; } }
+
+/* Gefundener Zauber zwischen Schwert und Ruestung */
+#bq-spell { display: none; position: absolute; left: 242px; top: 2px; width: 30px; height: 30px; box-sizing: border-box; border: 2px solid #55535c;
+    border-radius: 6px; background: rgba(27,26,31,.75) 0 0 / 600% 100% no-repeat; image-rendering: pixelated; z-index: 22; }
+body.game.started #bq-spell { display: block; }
+body.game #armor { left: 276px; }
+
+/* Aufbruch zur naechsten Insel */
+#bq-sail { display: none; position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); max-width: 90%; padding: 12px 18px; z-index: 40;
+    font-family: inherit; font-size: 16px; color: #fff; background: #8a2f22; border: 3px solid #f2b417; border-radius: 8px; cursor: pointer; }
+
+/* Am Handy wird durch Antippen des Gegners gezaubert. */
+#bq-magic-button, body.game.started:not(.death) #bq-magic-button { display: none; }
+
+/* Schmuckliste unter der Ruestung */
+#bq-equipment-jewels { list-style: none; margin: 6px 0; padding: 0; text-align: left; }
+#bq-equipment-jewels li { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+#bq-equipment-jewels i { width: 24px; height: 24px; background: 0 0 / 600% 100% no-repeat; image-rendering: pixelated; }
+
+/* langes Halten zum Laufen: kein Menue und keine Lupe */
+#foreground { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* Hilfefenster: keine Rollbalken */
+body.game #instructions { overflow-x: hidden; }
+body.game #instructions h1 { margin: 3% 0 0; }
+body.game #instructions ul { margin: 2% 6% 0 0; padding-left: 0; font-size: 12px; line-height: 1.25; }
+body.game #instructions ul li { margin: 4px 0; overflow-wrap: break-word; }
+body.game #instructions p { margin-top: 4px; }
+
+/* Verbindungsfehler auf Deutsch (das alte Bild traegt englischen Text) */
+.error #background { background: #000; }
+.error #background::after { content: 'Keine Verbindung zum Server. Bitte neu laden.'; position: absolute; top: 46%; left: 0; right: 0;
+    text-align: center; color: #e8d9a8; font-family: 'GraphicPixel'; font-size: 18px; }
+body.game #achievements { overflow-x: hidden; }
+
+/* Hilfe: nur die passende Steuerung zeigen; bei Maus und Touch (oder unklar) beide nebeneinander */
+body.game #instructions ul li { display: flow-root; }
+#instructions .bq-help-columns { display: flex; flex-wrap: wrap; gap: 6px 24px; overflow: hidden; }
+#instructions .bq-help-columns > div { flex: 1 1 210px; }
+@media not all and (any-pointer: coarse) {
+    #instructions .bq-help-touch, #instructions .bq-help-columns b { display: none; }
+}
+@media (pointer: coarse) and (hover: none) {
+    #instructions .bq-help-pc, #instructions .bq-help-columns b { display: none; }
+    #instructions li:nth-child(1) > .icon, #instructions li:nth-child(2) > .icon { display: none; }
+}
+@media (min-width: 1500px) and (min-height: 800px) {
+    body.game #instructions ul { font-size: 17px; }
+}
+/* Handy: die kleine Schriftrolle ist zu niedrig, darum als Blatt ueber den ganzen Bildschirm */
+@media (max-width: 1000px), (max-height: 500px) {
+    body.game #instructions { position: fixed; top: 8px; left: 8px; right: 8px; bottom: 8px; margin: 0; width: auto; height: auto;
+        max-width: none; max-height: none; padding: 0 16px 8px; background: #dcd9c4; border: 3px solid #373737; border-radius: 10px; }
+    body.game #instructions h1 { margin: 12px 0 0; }
+    body.game #instructions ul { margin: 10px 0 0; font-size: 13px; line-height: 1.35; }
+    body.game #instructions ul li { margin: 10px 0; }
+    body.game #instructions p { margin-top: 12px; }
+}
+@media (max-width: 1000px), (max-height: 500px) {
+    body.game #instructions .close { top: 6px; right: 6px; left: auto; margin: 0; }
+    #instructions .bq-help-columns div > div { margin-bottom: 4px; }
+}
+@media (max-width: 1000px), (max-height: 500px) {
+    body.game:has(#instructions.active) #bq-fullscreen,
+    body.game:has(#instructions.active) #bq-gfx-button,
+    body.game:has(#instructions.active) #bq-journalbutton { display: none !important; }
+}
+#instructions .bq-help-columns > .bq-help-note { flex-basis: 100%; }

@@ -1,0 +1,229 @@
+body.game #container {
+    position: absolute;
+    height: auto;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%) scale(var(--bq-viewport-scale, 1));
+    transform-origin: center center;
+}
+
+body.game #container,
+body.game #canvas canvas {
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+body.game footer {
+    display: none;
+}
+
+body.game #canvasborder { background: #241f1b; box-shadow: inset 0 0 0 3px #80613a; }
+body.game #canvas { position: relative; overflow: hidden; }
+body.game #canvas canvas { max-width: none; }
+body.game #instructions, body.game #achievements {
+    max-width: 100%;
+    max-height: 90%;
+    overflow: auto;
+    box-sizing: border-box;
+}
+body.game #chatbox { max-width: 94%; margin-left: 0; transform: translateX(-50%); }
+body.game { overscroll-behavior: none; }
+
+@media (max-width: 800px) and (orientation: portrait) {
+    #portrait { display: none; }
+    body.game #container { display: block; }
+    body.intro #parchment { display: block; }
+    body.game.death #parchment { display: block; }
+    body.game.death #parchment {
+        max-width: 96vw;
+        margin-left: 0;
+        transform: translateX(-50%);
+    }
+}
+/* Vom Home-Bildschirm (viewport-fit=cover): Notch und Home-Balken aussparen. */
+#bq-safe-area {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    right: env(safe-area-inset-right, 0px);
+    bottom: env(safe-area-inset-bottom, 0px);
+    left: env(safe-area-inset-left, 0px);
+    visibility: hidden;
+    pointer-events: none;
+}
+body.game #container {
+    left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
+    top: calc(50% + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
+}
+#bq-fullscreen {
+    display: none;
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    z-index: 120;
+    padding: 8px 12px;
+    border: 1px solid #b99559;
+    border-radius: 6px;
+    background: rgba(25, 24, 28, .85);
+    color: #f5e6bb;
+    font: 13px sans-serif;
+    cursor: pointer;
+}
+body.game #bq-fullscreen { display: block; }
+
+body.game #bar-container {
+    height: 34px;
+    top: -2px;
+    background-color: #29282b;
+    background-image: url('../img/2/barsheet.png'),
+        repeating-linear-gradient(180deg, #35343a 0, #35343a 2px, #29282b 2px, #29282b 5px);
+    background-repeat: no-repeat, repeat;
+    background-position: 0 -96px, 0 0;
+    background-size: 960px auto, auto;
+    image-rendering: pixelated;
+}
+body.game #healthbar {
+    background-image: url('../img/2/barsheet.png');
+    background-size: 960px;
+    background-position: 0 -34px;
+    width: 204px; height: 26px; left: 0; top: 6px;
+}
+body.game #hitpoints { left: 22px; top: 8px; height: 22px; }
+body.game #weapon, body.game #armor {
+    width: 32px; height: 32px; top: 2px;
+    background-size: 192px; background-position: -64px;
+}
+body.game #weapon { left: 208px; }
+body.game #armor { left: 242px; }
+body.game #barbuttons { position: absolute; right: 4px; top: 2px; display: flex; gap: 2px; }
+body.game #barbuttons .barbutton { position: relative; left: auto; top: 0; }
+body.game #playercount {
+    display: var(--bq-playercount-display, block);
+    left: auto; right: 128px; top: 10px; width: 90px; font-size: 12px;
+}
+body.game #chatbox { visibility: hidden; pointer-events: none; }
+body.game #chatbox.active { visibility: visible; pointer-events: auto; bottom: 46px; }
+/* PC: rechts neben den Schmuckfeldern (Amulett und vier Ringe, bis 184px) bleiben, sonst mittig */
+@media (pointer: fine) and (min-width: 801px) {
+    body.game #chatbox.active { max-width: min(94%, calc(100% - 200px)); left: max(50%, calc(192px + min(394px, 50% - 100px))); }
+}
+@media (pointer: fine) and (min-width: 1501px) and (min-height: 871px) {
+    body.game #chatbox.active { left: max(50%, calc(192px + min(591px, 50% - 100px))); }
+}
+body.game #barbuttons .barbutton {
+    width: 28px; height: 30px;
+    background-image: url('../img/2/barsheet.png'); background-size: 960px;
+}
+body.game #chatbutton { background-position: -204px -34px; }
+body.game #chatbutton:hover { background-position: -232px -34px; }
+body.game #chatbutton.active { background-position: -260px -34px; }
+body.game #achievementsbutton { background-position: -288px -34px; }
+body.game #achievementsbutton:hover, body.game #achievementsbutton.blink { background-position: -316px -34px; }
+body.game #achievementsbutton.active { background-position: -344px -34px; }
+body.game #helpbutton { background-position: -372px -34px; }
+body.game #helpbutton:hover { background-position: -400px -34px; }
+body.game #helpbutton.active { background-position: -428px -34px; }
+body.game #mutebutton { background-position: -456px -34px; }
+body.game #mutebutton:hover { background-position: -484px -34px; }
+body.game #mutebutton.active { background-position: -512px -34px; }
+
+body.game #weapon, body.game #armor {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+    background-repeat: no-repeat;
+    background-color: transparent;
+}
+body.game #weapon:hover, body.game #armor:hover,
+body.game #weapon:focus-visible, body.game #armor:focus-visible {
+    outline: 2px solid #f5d27e;
+    outline-offset: -2px;
+}
+body.game #bq-equipment-panel[hidden] { display: none !important; }
+body.game #bq-equipment-panel {
+    display: block;
+    position: absolute;
+    left: 208px;
+    bottom: 43px;
+    z-index: 140;
+    box-sizing: border-box;
+    width: 250px;
+    max-width: calc(100% - 215px);
+    min-width: 175px;
+    padding: 12px 30px 10px 12px;
+    border: 2px solid #ad9362;
+    border-radius: 4px;
+    background: rgba(28, 26, 24, .97);
+    color: #f5eed8;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .65);
+    font: 14px/1.4 sans-serif;
+    white-space: normal;
+}
+body.game #bq-equipment-panel p { margin: 6px 0 0; }
+body.game #bq-equipment-panel .bq-equipment-hint { color: #c6c2b4; font-size: 12px; }
+body.game #bq-equipment-close {
+    position: absolute; right: 5px; top: 4px;
+    width: 24px; height: 24px;
+    padding: 0; border: 0; background: transparent;
+    color: #fff; font-size: 22px; line-height: 24px;
+    cursor: pointer;
+}
+@media (max-width: 560px) {
+    body.game #bq-equipment-panel {
+        left: 6px;
+        max-width: min(270px, calc(100% - 12px));
+    }
+}
+
+/* Mitwirkende auf dem Pergament: MOBstacle steht ueber der Ueberschrift, alles fliesst ohne negative Raender. */
+#credits .creator a { color: #1d5fae; }
+@media screen and (min-width: 1001px) and (min-height: 501px) {
+    body #parchment #credits .creator { padding-top: 24px; color: #373737; font-size: 16px; line-height: 18px; }
+    body #parchment #credits h1 { margin: 12px 0 0; line-height: 26px; }
+    body #parchment #credits h1 span.title { max-width: 380px; margin: 0; top: 0; vertical-align: middle; }
+    body #parchment #credits h1 :is(.left-ornament, .right-ornament) { top: 0; vertical-align: middle; }
+    body #parchment #credits #authors { display: flow-root; margin-top: 12px; }
+    body #parchment #credits #seb { margin-top: 14px; }
+}
+@media screen and (min-width: 1501px) and (min-height: 871px) {
+    body #parchment #credits .creator { padding-top: 40px; font-size: 25px; line-height: 28px; }
+    body #parchment #credits h1 { margin-top: 22px; line-height: 39px; }
+    body #parchment #credits h1 span.title { max-width: 560px; }
+    body #parchment #credits #authors { margin-top: 24px; }
+    body #parchment #credits #seb { margin-top: 24px; }
+}
+
+/* Mitwirkende und Ueber das Spiel: auf kleinen Bildschirmen als scrollbares Blatt ueber der ganzen Seite,
+   weil das kleine Pergament den Text nicht fasst. Die Links dafuer stehen in der Fusszeile. */
+#credits-link #toggle-about { display: none; }
+@media screen and (max-width: 1000px), screen and (max-height: 500px) {
+    #credits-link #toggle-about { display: inline-block; }
+    body.intro footer { display: block; font-size: 14px; bottom: max(6px, env(safe-area-inset-bottom)); z-index: 1100; }
+    body.intro footer #credits-link span { padding: 10px 8px; }
+    /* Das Pergament ist verschoben (transform): sonst bliebe das feste Blatt in ihm eingesperrt. */
+    body #parchment:is(.credits, .about), body:is(.credits, .about) #parchment { transform: none; z-index: 3000; animation: none; }
+    body #parchment #credits, body #parchment #about {
+        display: block; visibility: hidden; position: fixed; box-sizing: border-box;
+        top: 0; left: 0; right: 0; bottom: 0; width: auto; height: auto; margin: 0;
+        padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+        overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+        background: #dbd9c6; color: #373737; font-size: 15px; line-height: 1.4; z-index: 3000;
+    }
+    body #parchment.credits #credits, body.credits #parchment #credits,
+    body #parchment.about #about, body.about #parchment #about { visibility: visible; opacity: 1; pointer-events: auto; }
+    body #parchment :is(#credits, #about) h1 { margin: 0 0 12px; font-size: 18px; }
+    body #parchment :is(#credits, #about) h1 span.title { display: inline; position: static; margin: 0; max-width: none; line-height: 1.4; }
+    body #parchment :is(#credits, #about) :is(.left-ornament, .right-ornament, .avatar, #note) { display: none; }
+    body #parchment #credits h1 a { font-size: inherit; color: #1d5fae; }
+    body #parchment #credits .creator { margin: 0 0 14px; font-size: 15px; }
+    body #parchment #credits .creator a { display: inline-block; padding: 6px 2px; }
+    body #parchment #credits #authors { margin: 0 0 12px; }
+    body #parchment #credits #authors > div { float: none; position: static; width: auto; height: auto; margin: 0 0 10px; padding: 0; color: #373737; text-align: center; text-shadow: none; }
+    body #parchment #credits #authors a { display: block; color: #1d5fae; text-shadow: none; -webkit-text-stroke: 0; }
+    body #parchment #credits #seb { width: auto; margin: 0; font-size: 15px; }
+    body #parchment #credits #seb a { color: #1d5fae; }
+    body #parchment #about .about-text { overflow: visible; margin: 0; font-size: 15px; line-height: 1.4; }
+    body #parchment :is(#close-credits, #close-about) { margin: 18px auto 0; font-size: 14px; }
+}

@@ -1,0 +1,14 @@
+name: Idea / Vorschlag
+description: Suggest something new (English or German)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Deine Idee
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it be fun or useful? / Warum?

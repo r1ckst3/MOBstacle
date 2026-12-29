@@ -1,0 +1,67 @@
+#bq-bj {position:fixed;top:0;right:0;bottom:0;left:0;z-index:40000;display:none;overflow:auto;background:rgba(20,14,10,.82);color:#f4ead2;font-family:'GraphicPixel',monospace;font-size:16px;line-height:1.4;text-align:center;user-select:none;-webkit-user-select:none;}
+#bq-bj.open {display:flex;}
+#bq-bj * {box-sizing:border-box;}
+.bq-bj-panel {margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(760px,calc(100vw - 12px));padding:14px;background:#1f4d30;border:5px solid #8a5230;border-radius:10px;}
+.bq-bj-table .bq-bj-panel {width:min(460px,92vw);padding:20px;}
+.bq-bj-head {display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;}
+.bq-bj-title {color:#fce045;font-size:1.3em;}
+.bq-bj-gold {color:#f1d27a;}
+.bq-bj-row {display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:40px;}
+.bq-bj-button {font:inherit;color:#fff;background:#6f4526;border:3px solid #d9a066;border-radius:4px;padding:8px 16px;min-height:40px;cursor:pointer;}
+.bq-bj-button:hover {background:#8a5a32;}
+.bq-bj-button:disabled {opacity:.45;cursor:default;}
+.bq-bj-link {background:none;border:0;min-height:32px;padding:4px 6px;color:#fce045;text-decoration:underline;}
+.bq-bj-link:hover {background:rgba(255,255,255,.12);}
+.bq-bj-leave {background:#7d2826;}
+.bq-bj-leave:hover {background:#a0342f;}
+.bq-bj-bank {display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bq-bj-seats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;}
+.bq-bj-seat {display:flex;flex-direction:column;align-items:center;gap:4px;min-height:112px;padding:6px 4px;background:#2f6b45;border:3px solid #173a24;border-radius:6px;}
+.bq-bj-seat.empty {opacity:.5;justify-content:center;}
+.bq-bj-seat.me {border-color:#d9a066;}
+.bq-bj-seat.turn {border-color:#fce045;background:#3d8a5a;}
+.bq-bj-name {max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.bq-bj-bet {font-size:.85em;color:#f1d27a;}
+.bq-bj-hand {display:flex;justify-content:center;flex-wrap:wrap;gap:3px;min-height:56px;}
+.bq-bj-card {display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:38px;height:54px;background:#fffaf0;color:#1d1a22;border:2px solid #2b1d14;border-radius:4px;}
+.bq-bj-card b {font-weight:normal;line-height:1;font-size:18px;}
+.bq-bj-card b.red {color:#b02a2a;}
+.bq-bj-card.back {background:repeating-linear-gradient(45deg,#a8302c 0,#a8302c 4px,#7d2826 4px,#7d2826 8px);border-color:#fffaf0;}
+/* die Spielflaechen-Regeln fuer canvas (main.css: absolut, oben links) duerfen hier nicht greifen */
+#bq-bj canvas.bq-bj-suit {position:static;flex:none;width:14px;height:14px;image-rendering:pixelated;}
+.bq-bj-status {min-height:1.4em;color:#fce045;}
+
+/* Regeln: Pergamentrolle, die sich wie auf dem Startbildschirm aufrollt */
+.bq-bj-rules {position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(20,14,10,.7);}
+.bq-bj-scroll {animation:bq-bj-unroll .7s ease 1;}
+.bq-bj-ruletext {overflow-y:auto;overscroll-behavior:contain;color:#4a3420;text-align:left;font-size:15px;touch-action:pan-y;}
+.bq-bj-ruletext h2 {margin:0 0 8px;text-align:center;font-weight:normal;font-size:1.3em;}
+.bq-bj-ruletext dl {display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;}
+.bq-bj-ruletext dt {color:#8a2a22;}
+.bq-bj-ruletext dd {margin:0;}
+/* bleibt beim Scrollen am unteren Rand erreichbar */
+.bq-bj-close-rules {display:block;margin:0 auto;position:sticky;bottom:0;}
+@keyframes bq-bj-unroll {from {clip-path:inset(0 46% 0 46%);} to {clip-path:inset(0 0 0 0);}}
+
+/* Handy hochkant: Plaetze zu zweit, Regeln untereinander */
+@media screen and (max-width: 600px) {
+    .bq-bj-panel {gap:8px;padding:8px;}
+    .bq-bj-seats {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .bq-bj-button {padding:6px 12px;}
+    .bq-bj-ruletext dl {display:block;}
+    .bq-bj-ruletext dd {margin:0 0 6px;}
+}
+/* Handy quer: alles niedriger */
+@media screen and (max-height: 500px) {
+    #bq-bj {font-size:13px;line-height:1.25;}
+    .bq-bj-panel {gap:4px;padding:5px 8px;}
+    .bq-bj-row {min-height:32px;}
+    .bq-bj-button {padding:3px 12px;min-height:32px;}
+    .bq-bj-link {min-height:24px;padding:1px 4px;}
+    .bq-bj-seat {min-height:0;padding:2px 4px;gap:2px;}
+    .bq-bj-hand {min-height:40px;}
+    .bq-bj-card {width:28px;height:40px;gap:1px;}
+    .bq-bj-card b {font-size:14px;}
+    .bq-bj-bank {flex-direction:row;gap:10px;}
+    .bq-bj-ruletext {font-size:13px;}
+}

@@ -1,0 +1,32 @@
+#bq-arena {position:fixed;top:0;right:0;bottom:0;left:0;z-index:40000;display:none;overflow:auto;background:rgba(12,8,16,.55);color:#f4ead2;font-family:'GraphicPixel',monospace;font-size:16px;line-height:1.3;text-align:center;user-select:none;-webkit-user-select:none;}
+#bq-arena.open {display:flex;}
+#bq-arena * {box-sizing:border-box;}
+.bq-arena-panel {margin:auto;display:flex;flex-direction:column;gap:8px;width:min(520px,calc(100vw - 12px));padding:12px;background:#2a2230;border:5px solid #8a5230;border-radius:10px;}
+.bq-arena-head {display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.bq-arena-title {color:#fce045;font-size:1.3em;}
+.bq-arena-gold {color:#f1d27a;}
+.bq-arena-teams {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.bq-arena-team {display:flex;flex-direction:column;gap:4px;padding:8px;border:4px solid;border-radius:6px;}
+.bq-arena-team.side0 {background:#1d3563;border-color:#3d8bff;}
+.bq-arena-team.side1 {background:#5f1f1d;border-color:#ff4a3d;}
+.bq-arena-color {font-size:1.2em;}
+.bq-arena-fighter {display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;}
+.bq-arena-hp,.bq-arena-pot {font-size:.85em;color:#cfc6da;}
+.bq-arena-odds {color:#fce045;}
+.bq-arena-stake {display:flex;align-items:center;gap:8px;}
+.bq-arena-stake input {flex:1;min-width:0;height:32px;}
+.bq-arena-value {min-width:80px;color:#f1d27a;}
+.bq-arena-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.bq-arena-button {font:inherit;color:#fff;background:#6f4526;border:3px solid #d9a066;border-radius:4px;padding:6px 12px;min-height:40px;cursor:pointer;}
+.bq-arena-button.side0 {background:#2a5fc4;border-color:#9cc4ff;}
+.bq-arena-button.side1 {background:#b8332b;border-color:#ffaaa2;}
+.bq-arena-button:disabled {opacity:.45;cursor:default;}
+#bq-arena-hud {position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:30000;display:none;max-width:94vw;padding:4px 12px;background:rgba(20,14,24,.85);border:2px solid #8a5230;border-radius:6px;color:#fce045;font-family:'GraphicPixel',monospace;font-size:14px;text-align:center;pointer-events:none;}
+#bq-arena-hud.open {display:block;}
+/* flaches Handy quer: alles muss in 390 px Hoehe passen */
+@media (max-height:460px) {
+    #bq-arena {font-size:13px;}
+    .bq-arena-panel {gap:4px;padding:8px;}
+    .bq-arena-team {gap:2px;padding:4px 8px;}
+    .bq-arena-button {min-height:32px;padding:2px 10px;}
+}

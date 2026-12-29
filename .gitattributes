@@ -1,0 +1,47 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.woff binary
+*.ttf binary
+*.eot binary
+
+# Nicht veroeffentlichen (git archive / scripts/export-github.sh). GitHub bekommt nur, was zum Betrieb noetig ist.
+# Neue Dateien: scripts/export-github.sh bricht ab, bis sie dort erlaubt oder hier ausgeschlossen sind.
+# Arbeitsnotizen und eigener Serverbetrieb
+/AGENTS.md export-ignore
+/caddy-stack.yml export-ignore
+/docs/STAND.md export-ignore
+/docs/ENDABNAHME.md export-ignore
+/docs/github.md export-ignore
+/scripts/export-github.sh export-ignore
+# Tests und Pruefungen
+/test/** export-ignore
+/test.sh export-ignore
+/check.sh export-ignore
+/smoke.sh export-ignore
+/tsconfig*.json export-ignore
+/.github/workflows/** export-ignore
+/.github/PULL_REQUEST_TEMPLATE.md export-ignore
+# Entwicklungswerkzeuge (Lasttest, Testserver, Testumgebungen, Grafikerzeuger)
+/tools/gfx-harness*/** export-ignore
+/tools/loadtest/** export-ignore
+/tools/testserver/** export-ignore
+/tools/testserver.sh export-ignore
+/tools/make-*.cts export-ignore
+/tools/render-arena.cts export-ignore
+/tools/maps/** export-ignore
+# Eigene Skripte und Entwicklernotizen
+/deploy.sh export-ignore
+/update.sh export-ignore
+/.editorconfig export-ignore
+/.nvmrc export-ignore
+/CHANGELOG.md export-ignore
+/CONTRIBUTING.md export-ignore
+/CODE_OF_CONDUCT.md export-ignore
+/docs/GRAFIK.md export-ignore
+/docs/sprache.md export-ignore
+/docs/typescript.md export-ignore

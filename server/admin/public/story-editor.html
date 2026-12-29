@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Editor - Mobstacle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12100c;color:#f1e7d2;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}.sidebar{background:#1c1812;border-right:1px solid #403525;padding:18px;position:sticky;top:0;height:100vh;overflow:auto}.brand{font-weight:950;font-size:20px}.small{color:#a99a80;font-size:12px}.navbtn,.storybtn,.ghost,.primary,.danger,.mini{border:0;border-radius:7px;font:inherit;font-weight:800;cursor:pointer}.navbtn{width:100%;background:#d39235;color:#24170a;padding:11px;margin:16px 0}.storybtn{width:100%;text-align:left;background:#282117;color:#ead8b6;padding:10px;margin:6px 0;border:1px solid transparent}.storybtn.active{border-color:#d39235;background:#332719}.storybtn .meta{display:block;font-size:11px;color:#a9987c;margin-top:3px}.content{padding:24px;max-width:1200px;width:100%;margin:0 auto}.topbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px}.actions{display:flex;gap:8px;flex-wrap:wrap}.ghost,.primary,.danger{padding:10px 14px}.ghost{background:#2a241b;color:#f2e4ca;border:1px solid #51432f}.primary{background:#d39235;color:#221607}.danger{background:#6f2824;color:#ffd9d4}.panel{background:#1b1711;border:1px solid #403525;border-radius:12px;padding:18px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:850;color:#d9c49f;margin-bottom:6px}input,textarea,select{width:100%;background:#100e0b;color:#f7ecd7;border:1px solid #594a35;border-radius:7px;padding:10px;font:inherit;outline:none}textarea{min-height:82px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:#d39235}.chapter{border:1px solid #5b4931;background:#201a12;border-radius:12px;padding:14px;margin:14px 0}.chapterHead,.missionHead,.rowHead{display:flex;align-items:center;justify-content:space-between;gap:10px}.mission{border-left:4px solid #87612f;background:#18140f;border-radius:8px;padding:14px;margin:12px 0}.subpanel{border-top:1px dashed #4b3d2b;margin-top:14px;padding-top:12px}.mini{padding:7px 9px;background:#34291b;color:#e8d3ad}.mini.red{background:#4a211f;color:#ffd0ca}.row{display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:end;margin:8px 0}.reward{grid-template-columns:150px 1fr 100px auto}.choice{grid-template-columns:1fr 180px 1fr auto}.empty{color:#978a75;padding:16px 4px}.status{font-size:12px;font-weight:900;padding:5px 8px;border-radius:999px;background:#3a3022}.status.published{background:#1f5636;color:#c8f2d9}.toast{position:fixed;right:20px;bottom:20px;background:#2a2116;border:1px solid #d39235;padding:12px 16px;border-radius:8px;display:none;z-index:20}.help{font-size:12px;color:#9f9078;margin-top:5px}.divider{height:1px;background:#3d3326;margin:16px 0}@media(max-width:800px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid #403525}.grid{grid-template-columns:1fr}.full{grid-column:auto}.row,.reward,.choice{grid-template-columns:1fr}.content{padding:14px}.topbar{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="brand">Mobstacle</div><div class="small">Story Editor</div>
+<button class="navbtn" id="newStory">+ New story</button>\n<a class="storybtn" style="display:block;text-decoration:none" href="/admin/world-editor"><strong>World Editor</strong><span class="meta">Map · NPCs · Mobs</span></a>
+
+<div id="storyList"></div>
+<div class="divider"></div>
+<button class="storybtn" id="logout">Leave the panel</button>
+</aside>
+<main class="content">
+<div id="empty" class="panel"><h2>Story Editor</h2><p class="small">Create a story or pick an existing one. Each story can have chapters, missions, dialogues, objectives, rewards and choices.</p></div>
+<div id="editor" hidden>
+<div class="topbar"><div><h1 id="screenTitle" style="margin:0">New story</h1><div class="small" id="saveMeta"></div></div><div class="actions"><button class="ghost" id="saveDraft">Save draft</button><button class="primary" id="publish">Publish</button><button class="danger" id="deleteStory">Delete</button></div></div>
+<section class="panel"><div class="grid"><div><label>Story title</label><input id="storyTitle" maxlength="180" placeholder="E.g. The Shadow over the Village"></div><div><label>Entry mission (ID)</label><input id="entryMissionId" maxlength="120" placeholder="Optional; can be left automatic"></div><div class="full"><label>Summary / premise</label><textarea id="storyDescription" maxlength="2000" placeholder="Explain the main conflict and the goal of the campaign..."></textarea></div></div></section>
+<section class="panel"><div class="chapterHead"><div><h2 style="margin:0">Chapters and missions</h2><div class="small">Build the narrative in the order the player will see it.</div></div><button class="primary" id="addChapter">+ Add chapter</button></div><div id="chapters"></div></section>
+</div>
+</main>
+</div><div id="toast" class="toast"></div>
+<script src="/admin/story-editor.js"></script>
+</body>
+</html>

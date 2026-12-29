@@ -1,0 +1,16 @@
+node_modules
+var
+.git
+server/daily/state.json
+.env
+.env.*
+backups
+**/*.bak
+**/*.dump
+**/*.tgz
+**/*.tar.gz
+**/*.log
+**/*.pem
+**/*.key
+
+client/sprites-all.json

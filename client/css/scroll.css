@@ -1,0 +1,126 @@
+/* Dehnbare Schriftrolle (img/common/scroll.png, Ausschnitt aus img/2/spritesheet.png) fuer die Spielfenster,
+   das Regelblatt und das Blatt "Was ist Mobstacle?". Nach den Fenster-Stylesheets laden.
+   --bq-roll = Breite der Rollen links und rechts, --bq-edge = Rand oben und unten. */
+:root { --bq-roll: 70px; --bq-edge: 26px; }
+@media screen and (max-width: 700px) { :root { --bq-roll: 20px; --bq-edge: 14px; } }
+@media screen and (max-height: 500px) { :root { --bq-roll: 34px; --bq-edge: 10px; } }
+
+.bq-bj-panel, .bq-pk-panel, .bq-arena-panel, .bq-chess-card, .bq-chess-main, .bq-bj-scroll {
+    position: relative; background: none; color: #373737; border-style: solid; border-color: transparent; border-radius: 0;
+    border-width: var(--bq-edge) var(--bq-roll);
+    border-image: url('../img/common/scroll.png') 26 76 fill / var(--bq-edge) var(--bq-roll) stretch;
+    image-rendering: pixelated;
+    -webkit-text-stroke: .4px currentColor;
+}
+
+/* Black Jack und Poker */
+.bq-bj-panel, .bq-bj-table .bq-bj-panel, .bq-pk-notice .bq-pk-panel { padding: 4px 8px; }
+.bq-bj-panel { width: min(900px, calc(100vw - 8px)); }
+.bq-bj-table .bq-bj-panel, .bq-pk-notice .bq-pk-panel { width: min(600px, 96vw); }
+.bq-pk-panel { width: min(1180px, calc(100vw - 8px)); padding: 4px; }
+.bq-bj-head, .bq-pk-head { padding: 0 42px; justify-content: center; flex-wrap: wrap; column-gap: 24px; }
+.bq-bj-title, .bq-chess-title, .bq-bj-status, .bq-chess-status { color: #8a2a22; }
+.bq-bj-gold, .bq-pk-pot { color: #6b4a12; }
+.bq-bj-bet, #bq-pk .bq-pk-chips { color: inherit; }
+.bq-bj-seat.empty, .bq-pk-seat.empty { opacity: .65; }
+.bq-pk-slot { border-color: #8a7a56; }
+
+/* Schach und Memory */
+.bq-chess-card { width: min(600px, calc(100vw - 8px)); max-width: none; padding: 8px 16px; }
+.bq-chess-card .bq-chess-title { padding: 0 40px; }
+.bq-chess-main { padding: 4px 8px; --bq-board: min(calc(var(--bq-vh) - 2 * var(--bq-edge) - 16px), calc(100vw - 2 * var(--bq-roll) - 316px)); }
+.bq-chess-side { width: min(340px, calc(100vw - var(--bq-board) - 2 * var(--bq-roll) - 34px)); }
+.bq-chess-them { margin-right: 40px; }
+.bq-bj-ruletext { -webkit-text-stroke: .4px currentColor; }
+.bq-memory-main { --bq-card: min(calc((var(--bq-vh) - 2 * var(--bq-edge) - 16px) / 5), calc((100vw - 2 * var(--bq-roll) - 316px) / 6)); --bq-board: calc(var(--bq-card) * 6); }
+
+@media screen and (orientation: portrait), screen and (max-width: 600px) {
+    :is(#bq-chess, #bq-memory) .bq-chess-main { width: 100%; padding: 2px 0; --bq-board: max(160px, min(calc(100vw - 2 * var(--bq-roll) - 8px), calc(var(--bq-vh) - 2 * var(--bq-edge) - 254px))); }
+    #bq-memory .bq-memory-main { --bq-card: max(40px, min(calc((100vw - 2 * var(--bq-roll) - 8px) / 6), calc((var(--bq-vh) - 2 * var(--bq-edge) - 254px) / 5))); --bq-board: calc(var(--bq-card) * 6); }
+    .bq-chess-side > * { max-width: 100%; }
+    .bq-chess-them { margin-right: 0; padding-right: 34px; }
+}
+@media screen and (pointer: coarse) and (orientation: portrait), screen and (pointer: coarse) and (max-width: 600px) {
+    :is(#bq-chess, #bq-memory) .bq-chess-main:has(.bq-chess-form:focus-within) { --bq-board: max(120px, min(calc(100vw - 2 * var(--bq-roll) - 8px), calc(var(--bq-vh) - 2 * var(--bq-edge) - 188px))); }
+    #bq-memory .bq-memory-main:has(.bq-chess-form:focus-within) { --bq-card: max(24px, min(calc((100vw - 2 * var(--bq-roll) - 8px) / 6), calc((var(--bq-vh) - 2 * var(--bq-edge) - 188px) / 5))); }
+}
+@media screen and (max-width: 700px) {
+    .bq-bj-panel, .bq-pk-panel { padding: 2px 0; }
+    .bq-bj-head, .bq-pk-head { padding: 0 30px 0 0; column-gap: 10px; }
+}
+
+/* Rotes Lesezeichen mit "i", wie auf dem Startbildschirm: faehrt beim Zeigen laenger aus. */
+.bq-info { position: absolute; z-index: 1; top: calc(2px - var(--bq-edge)); right: 0; width: 36px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+.bq-info span { display: block; width: 36px; background: url('../img/2/spritesheet.png?v=mob1') no-repeat; background-size: 844px auto; image-rendering: pixelated; }
+.bq-info .top { height: 12px; background-position: -762px -344px; transition: height .25s ease; }
+.bq-info .bottom { height: 44px; background-position: -762px -370px; }
+.bq-info:is(:hover, :focus-visible) .top { height: 20px; }
+.bq-info:is(:hover, :focus-visible) .bottom { background-position: -798px -370px; }
+@media screen and (max-width: 700px), screen and (max-height: 500px) {
+    .bq-info { transform: scale(.75); transform-origin: top right; }
+}
+
+/* Regelblatt: so hoch wie sein Text, erst wenn der Bildschirm nicht reicht wird gescrollt. */
+.bq-bj-scroll { display: flex; flex-direction: column; box-sizing: border-box; width: min(900px, calc(100vw - 8px)); height: auto; max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px); }
+.bq-bj-ruletext { position: static; min-height: 0; padding: 4px 12px; color: #4a3420; font-size: clamp(14px, 2.2vh, 19px); }
+@media screen and (max-width: 600px) {
+    .bq-bj-scroll { height: auto; }
+    .bq-bj-ruletext { font-size: 14px; padding: 2px 4px; }
+}
+
+/* "Was ist Mobstacle?" am PC: die Rolle waechst mit dem Text und die Schrift mit dem Fenster. */
+@media screen and (min-width: 1001px) and (min-height: 501px) {
+    body #parchment.about, body.about #parchment { z-index: 3000; }
+    body #parchment.about :is(.parchment-left, .parchment-middle, .parchment-right),
+    body.about #parchment :is(.parchment-left, .parchment-middle, .parchment-right) { background: none; }
+    body #parchment.about #about, body.about #parchment #about {
+        position: fixed; box-sizing: border-box; top: 10vh; right: 0; bottom: 0; left: 0; margin: auto;
+        width: min(52em, calc(100vw - 16px)); height: fit-content; max-height: calc(90vh - 8px); padding: 0 8px;
+        border-style: solid; border-color: transparent; border-width: 26px 76px;
+        border-image: url('../img/common/scroll.png') 26 76 fill / 26px 76px stretch;
+        image-rendering: pixelated; font-size: clamp(14px, min(2.3vh, 1.6vw), 26px);
+    }
+    body #parchment #about h1 { margin: .2em 0 0; font-size: 1.4em; line-height: 1.3; }
+    body #parchment #about h1 span.title { margin: 0; position: static; max-width: none; line-height: 1.3; }
+    body #parchment #about .about-text { flex: 0 1 auto; margin: .5em 0 0; font-size: 1em; line-height: 1.3; }
+    body #parchment #about #close-about { margin: .2em auto; font-size: .85em; }
+}
+
+/* Start mit gespeichertem Helden: alles bleibt auf dem Pergament, auch "neuen Helden erstellen". */
+@media screen and (min-width: 1001px) and (min-height: 501px) {
+    body #parchment #loadcharacter h1 { margin-top: 16px; margin-bottom: 0; }
+    body #parchment #loadcharacter #playername { margin-top: 0; }
+    body #parchment #loadcharacter .bq-population { margin: 0; }
+    body #parchment #loadcharacter .play { margin: 4px auto; }
+    body #parchment #loadcharacter #create-new { line-height: 1.2; }
+    body #parchment #admin-login h1 { margin-top: 16px; margin-bottom: 0; }
+    body #parchment #admin-login #character { margin-top: 8px; }
+    body #parchment #admin-login input { margin-top: 6px; }
+    body #parchment #admin-login .bq-population { margin: 0; }
+    body #parchment #admin-login .play { margin: 4px auto; }
+}
+
+/* Alles auf dem Pergament in Tinte und Braun, keine gruenen oder dunklen Kaesten. */
+.bq-bj-seat, .bq-pk-seat, .bq-chess-player, .bq-pk-log, .bq-chess-chat { background: rgba(138,90,50,.13); border: 3px solid #b59a6a; color: #373737; }
+.bq-bj-seat.me, .bq-pk-seat.me { border-color: #6f4526; }
+.bq-bj-seat.turn, .bq-pk-seat.turn, .bq-chess-player.running { border-color: #8a2a22; background: rgba(214,160,40,.3); }
+.bq-pk-seat.won { border-color: #b8860b; background: rgba(214,160,40,.3); box-shadow: 0 0 8px #b8860b; }
+.bq-bj-bet, .bq-pk-rank, .bq-pk-mine, .bq-pk-winner { color: #6b4a12; }
+.bq-pk-mine, .bq-pk-winner { color: #8a2a22; }
+.bq-pk-outcome { background: rgba(214,160,40,.18); border-color: #8a5230; }
+#bq-pk .bq-pk-outcome > div:not([class]) { color: #373737; }
+.bq-chess-chat b { color: #8a2a22; }
+.bq-chess-player.low .bq-chess-clock { color: #b02a2a; }
+.bq-chess-promotion { background: #dbd9c6; border-color: #8a5230; color: #373737; }
+.bq-bj-link, .bq-bj-link:hover { color: #8a2a22; }
+
+/* Kellerarena: die Wetten auf derselben Rolle, nur die Teams behalten Blau und Rot */
+.bq-arena-panel { width: min(680px, calc(100vw - 8px)); padding: 4px 8px; }
+.bq-arena-head { padding: 0 8px; }
+.bq-arena-title { color: #8a2a22; }
+.bq-arena-gold, .bq-arena-value { color: #6b4a12; }
+.bq-arena-team { color: #f4ead2; }
+.bq-arena-team :is(div, span) { color: inherit; }
+.bq-arena-team .bq-arena-odds { color: #fce045; }
+.bq-arena-team :is(.bq-arena-hp, .bq-arena-pot) { color: #e4dcee; }
+@media screen and (max-width: 700px) { .bq-arena-panel { padding: 2px 0; } }
