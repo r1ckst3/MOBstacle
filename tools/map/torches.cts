@@ -8,7 +8,8 @@ const Types = require('../../shared/js/gametypes') as typeof import('../../share
 const {random} = require('./cave.cts') as import('./cave.cts').Api;
 const Stretch = require('../../shared/js/stretch') as typeof import('../../shared/js/stretch');
 
-const VOID = 4, TORCH = 1747, STAND = 2, CANDLES = 1956, SPLIT = 112, MARGIN = 4,
+/** Eine Wandfackel sind zwei Kacheln: die Flamme (TORCH) und darunter der Halter (HOLDER). */
+const VOID = 4, TORCH = 1747, HOLDER = 1767, STAND = 2, CANDLES = 1956, SPLIT = 112, MARGIN = 4,
     /** Obere mittlere Kachel des Throns (885..887, 905..907). */
     THRONE = 886;
 /** Untere Wandkacheln, an denen eine Fackel haengen kann. */
@@ -105,7 +106,7 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
     const wall = (i: number) => {
         const up = i - width, face = layers(client.data[up]);
         return floor(i) && !floor(up) && !floor(up - width) && !floor(up - 1) && !floor(up + 1) &&
-            FACE.has(face[0]!) && !face.some(id => id >= 1740 && id <= 1770);
+            FACE.has(face[0]!) && ![...face, ...layers(client.data[up - width])].some(id => id >= 1740 && id <= 1770);
     };
     // Staender nur mit ringsum freiem Boden: so schneidet er nie einen Weg ab
     const room = (i: number) => {
@@ -117,6 +118,13 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
             }
         }
         return !doors.some(d => Math.abs(d.x - x) <= 2 && Math.abs(d.y - y) <= 2);
+    };
+    // In engen Abschnitten steht kein Staender im Weg: ringsum zwei Felder Boden
+    const wide = (i: number) => {
+        for(let dy = -2; dy <= 2; dy += 1) {
+            for(let dx = -2; dx <= 2; dx += 1) { if((dx || dy) && !floor(i + dy * width + dx)) { return false; } }
+        }
+        return true;
     };
     const stand = (i: number) => {
         put(i, STAND);
@@ -138,15 +146,24 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
             if(!close && fits(i)) { place(i); taken.push(i); count -= 1; }
         }
     };
-    const torch = (i: number) => { put(i - width, TORCH); torches += 1; };
+    const torch = (i: number) => { put(i - 2 * width, TORCH); put(i - width, HOLDER); torches += 1; };
 
     // Zufallshoehle: die vielen Fackeln und Kerzen bleiben nur im Saal des Endgegners, sonst jede vierte.
     const boss = server.cave!.rooms.find(r => r.boss)!, hall: Rect = {x: boss.x - 1, y: boss.y - 3, w: boss.w + 2, h: boss.h + 4};
     for(let i = width * top; i < client.data.length; i += 1) {
         const x = i % width, y = Math.floor(i / width);
         if(within(hall, x, y)) { continue; }
-        if(has(i, TORCH) && rand(4)) { take(i, [TORCH]); }
-        if(has(i, STAND) && has(i - width, CANDLES) && rand(4)) { unstand(i); }
+        // nur blosse Flammen ausduennen: zweiteilige Fackeln der alten Karte bleiben ganz
+        if(has(i, TORCH) && !has(i + width, HOLDER) && rand(4)) { take(i, [TORCH]); }
+        if(has(i, STAND) && has(i - width, CANDLES) && (rand(4) || !wide(i))) { unstand(i); }
+    }
+    // Der Hoehlenbau haengt nur die Flamme an die Wand: eine Reihe hoeher, darunter der Halter.
+    for(let i = width * top; i < client.data.length; i += 1) {
+        if(has(i, TORCH) && !has(i + width, HOLDER)) {
+            take(i, [TORCH]);
+            put(i - width, TORCH);
+            put(i, HOLDER);
+        }
     }
 
     const found = caves(client, shut, top), bosses = bossSpots(server, width, top);
@@ -155,7 +172,7 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
     const hallCells: number[] = [], hung: number[] = [];
     for(let y = hall.y; y < hall.y + hall.h; y += 1) {
         for(let x = hall.x; x < hall.x + hall.w; x += 1) {
-            if(has(at(x, y - 1), TORCH)) { hung.push(at(x, y)); }
+            if(has(at(x, y - 2), TORCH)) { hung.push(at(x, y)); }
             hallCells.push(at(x, y));
         }
     }
@@ -163,19 +180,21 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
     for(const cells of found) {
         const area = bounds(cells, width), here = cells.filter(i => bosses.some(b =>
             i % width >= b.x && i % width < b.x + b.w && Math.floor(i / width) >= b.y && Math.floor(i / width) < b.y + b.h));
-        for(let y = area.y; y < area.y + area.h; y += 1) {
-            for(let x = area.x; x < area.x + area.w; x += 1) { if(has(at(x, y), TORCH)) { take(at(x, y), [TORCH]); } }
-        }
+        // Die Fackeln der alten Karte bleiben; `taken` sind die Bodenfelder darunter.
         const taken: number[] = [];
+        for(let y = area.y; y < area.y + area.h; y += 1) {
+            for(let x = area.x; x < area.x + area.w; x += 1) { if(has(at(x, y), TORCH)) { taken.push(at(x, y + 2)); } }
+        }
+        const old = taken.length;
         if(here.length) {
             lit += 1;
-            spread(cells, wall, torch, Math.max(3, Math.round(cells.length / 25)), 4, taken);
+            spread(cells, wall, torch, Math.max(3, Math.round(cells.length / 25)) - old, 4, taken);
             // Staender dort, wo der Endgegner steht (Lavakammern haben keine Wand fuer Fackeln)
-            spread(here.length > 8 ? here : cells, room, stand, 4, 4, taken);
+            spread(here.length > 8 ? here : cells, i => wide(i) && room(i), stand, 4, 4, taken);
         } else {
             // eher selten: etwa jede zweite Hoehle eine Fackel je 70 Felder, jede vierte ein Kerzenstaender
-            if(rand(2)) { spread(cells, wall, torch, Math.max(1, Math.round(cells.length / 70)), 9, taken); }
-            if(!rand(4)) { spread(cells, room, stand, 1, 9, taken); }
+            if(rand(2) && !old) { spread(cells, wall, torch, Math.max(1, Math.round(cells.length / 70)), 9, taken); }
+            if(!rand(4)) { spread(cells, i => wide(i) && room(i), stand, 1, 9, taken); }
         }
     }
 
