@@ -25,6 +25,7 @@ const LOOPS = {village: {url: 'audio/music/village.mp3', start: 0.5, end: 97.515
     cave: {url: 'audio/music/cave.mp3', start: 0.5, end: 57.5}};
 // Diese blenden weich ein statt mit voller Lautstaerke zu beginnen.
 const SOFT = ['feast', 'forest', 'forestNight', 'desert', 'lavaland', 'cave'];
+const GAP = 8;
 // Brandung und Moewen am Suedmeer: bis SURF_FULL Felder vor dem Ufer voll, ab SURF_NONE still.
 const SURF = {url: 'audio/music/surf.mp3', start: 0.5, end: 54.506531}, SURF_FULL = 4, SURF_NONE = 12, SEA_DEPTH = 14;
 type Shore = {row: number; left: number; right: number; off: number[]};
@@ -130,6 +131,16 @@ export interface AudioManager {
                 area = this.areas.find(function(area) {
                     return area.contains(entity);
                 });
+
+            // Die gestreckte Karte hat Streifen zwischen den Regionen: dort gilt das naechste Gebiet.
+            if(!area && entity && entity.gridX < 110) {
+                var best = GAP + 1;
+                this.areas.forEach(function(a) {
+                    var far = Math.max(a.x - entity.gridX, entity.gridX - (a.x + a.width - 1),
+                        a.y - entity.gridY, entity.gridY - (a.y + a.height - 1));
+                    if(far < best) { best = far; area = a; }
+                });
+            }
 
             if(area) {
                 // nightDark setzt nightfx: 0 = Tag, 1 = tiefe Nacht
