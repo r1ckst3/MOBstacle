@@ -24,7 +24,7 @@ export interface ControlsGame {
     castFireball(): boolean;
     castFireballAtCursor(): boolean;
     attackNearestAdjacentMob(): boolean;
-    swingSword?(sound: boolean): boolean;
+    swingSword?(): boolean;
 }
 
 export interface Controls {
@@ -212,7 +212,8 @@ export interface Controls {
                 return false;
             }
             var attacked = this.game.attackNearestAdjacentMob();
-            if(this.game.swingSword) { this.game.swingSword(!attacked); }
+            // Mit Gegner schlaegt der Kampftakt, ohne ihn der Knopf.
+            if(!attacked && this.game.swingSword) { this.game.swingSword(); }
             return attacked;
         },
 

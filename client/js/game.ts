@@ -253,7 +253,7 @@ export interface Game {
     castAtTap(): boolean;
     attackAtCursor(): boolean;
     attackNearestAdjacentMob(): boolean;
-    swingSword(sound: boolean): boolean;
+    swingSword(): boolean;
     makeNpcTalk(npc: NpcType & Thing): void;
     forEachEntity(callback: (entity: Thing) => void): void;
     forEachMob(callback: (mob: MobType & Thing) => void): void;
@@ -2252,12 +2252,12 @@ export interface Game {
             return this.attackMobInRange(closest);
         },
 
-        // Der Angriffsknopf schlaegt immer zu, auch ohne Gegner. Ohne Gegner kommt der Ton von hier,
-        // sonst vom Kampftakt.
-        swingSword: function(sound) {
+        // Schlag ohne Gegner, im selben Takt wie im Kampf (attackCooldown, wie am PC).
+        swingSword: function() {
             var player = this.player;
-            if(!this.started || !player || player.isDead || player.frog || !player.swing()) { return false; }
-            if(sound) { this.audioManager.playSound("hit"+Math.floor(Math.random()*2+1)); }
+            if(!this.started || !player || player.isDead || player.frog ||
+               !player.attackCooldown.isOver(this.currentTime) || !player.swing()) { return false; }
+            this.audioManager.playSound("hit"+Math.floor(Math.random()*2+1));
             return true;
         },
 
