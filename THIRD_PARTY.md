@@ -144,7 +144,7 @@ Volltexte: [LICENSES/MIT.txt](LICENSES/MIT.txt), [LICENSES/BSD-3-Clause.txt](LIC
 Die `*.d.ts` in `client/js/lib` gehören zum Projektcode (MPL 2.0).
 
 ## npm-Pakete
-Nicht im Repository enthalten. Laufzeit: `pg`, `redis`, `ws` (alle MIT); Versionen in
+Nicht im Repository enthalten. Laufzeit: `pg`, `ws` (alle MIT); Versionen in
 `package-lock.json`.
 
 ## Offen: Lizenz unklar

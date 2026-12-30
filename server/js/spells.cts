@@ -1,6 +1,7 @@
 'use strict';
 import type {Player} from '../types/game.cts';
 // Spruchrollen: ohne Rolle kein Zauber; eine neue Rolle ersetzt den alten Zauber.
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Utils = require('./utils.cts') as import('./utils.cts').Api,
@@ -8,14 +9,14 @@ var fs = require('fs') as typeof import('fs'),
 
 var file = path.join(path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json')), 'spells.json'),
     known: {[name: string]: string} = {};
-try { known = JSON.parse(fs.readFileSync(file, 'utf8')); } catch(e) {}
+known = StateFile.load(file, known);
 
 var NAMES: {[spell: string]: string} = {fire: 'Feuerball', ice: 'Eiskugel', bolt: 'Blitz'};
 var key = function(player: Player) { return String(player.name).toLowerCase(); };
 
 (require('./inactive.cts') as import('./inactive.cts').Api).register(function(gone) {
     for(const name of gone) { delete known[name]; }
-    try { fs.writeFileSync(file, JSON.stringify(known)); } catch(e) {}
+    StateFile.save(file, known);
 }, function() { return Object.keys(known); });
 
 function send(player: Player) {
@@ -31,7 +32,7 @@ function pick(player: Player, kind: number) {
     var spell = Types.getScroll(kind);
     if(!spell) { return false; }
     player.spell = known[key(player)] = spell;
-    try { fs.writeFileSync(file, JSON.stringify(known)); } catch(e) {}
+    StateFile.save(file, known);
     send(player);
     player.send([Types.Messages.ANNOUNCEMENT, 'Neuer Zauber: ' + NAMES[spell]]);
     return true;

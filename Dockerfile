@@ -9,7 +9,7 @@ COPY client/sprites client/sprites
 COPY shared/js shared/js
 COPY server/admin/public server/admin/public
 COPY server/setup/public server/setup/public
-RUN node scripts/build-client.mts
+RUN node scripts/build-client.mts --minify
 
 FROM node:26-alpine
 RUN apk upgrade --no-cache

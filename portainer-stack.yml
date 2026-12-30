@@ -1,4 +1,4 @@
-# Haertung: keine Zusatzrechte, begrenzte Prozesse; Datenbank und Redis ohne Weg nach aussen.
+# Haertung: keine Zusatzrechte, begrenzte Prozesse; Datenbank ohne Weg nach aussen.
 x-haerten: &haerten
   security_opt: ["no-new-privileges:true"]
   cap_drop: [ALL]
@@ -13,8 +13,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     ports:
       - "8765:8000"
     environment:
@@ -22,7 +20,6 @@ services:
       BQ_NIGHTLY: "1"
       DB_PASSWORD: ${DB_PASSWORD}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       NODE_OPTIONS: --max-old-space-size=320
     volumes:
       - bqdata:/data
@@ -52,22 +49,6 @@ services:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U browserquest -d browserquest"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-    logging: *logging
-  redis:
-    <<: *haerten
-    user: redis
-    networks: [backend]
-    image: redis:7-alpine
-    restart: unless-stopped
-    # Passwort freiwillig: nur wenn REDIS_PASSWORD gesetzt ist (Redis haengt ohnehin nur am internen Netz)
-    environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-    command: ["sh", "-c", 'if [ -n "$$REDIS_PASSWORD" ]; then exec redis-server --requirepass "$$REDIS_PASSWORD"; else exec redis-server; fi']
-    healthcheck:
-      test: ["CMD-SHELL", 'if [ -n "$$REDIS_PASSWORD" ]; then export REDISCLI_AUTH="$$REDIS_PASSWORD"; fi; redis-cli ping | grep -q PONG']
       interval: 10s
       timeout: 5s
       retries: 10

@@ -6,22 +6,33 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as esbuild from 'esbuild';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'client', 'js');
+// --minify (Docker-Image): verkleinert nur client/js. --root=<Ordner>: eine Kopie bauen statt das Repo.
+const minify = process.argv.includes('--minify');
+const base = process.argv.find(arg => arg.startsWith('--root='))?.slice('--root='.length) ||
+    path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.join(base, 'client', 'js');
 const entryPoints = readdirSync(root, {recursive: true, encoding: 'utf8'})
     .filter(name => name.endsWith('.ts') && !name.endsWith('.d.ts'))
     .map(name => path.join(root, name));
 
-await esbuild.build({
-    entryPoints,
-    outdir: root,
-    outbase: root,
-    format: 'esm',
-    target: 'es2022',
-    charset: 'utf8',
-    sourcemap: true,
-    tsconfigRaw: {compilerOptions: {useDefineForClassFields: false}},
-    logLevel: 'warning'
-});
+// Dateien ohne import/export laedt die Seite als klassische Skripte: ohne Modulformat bleiben ihre
+// obersten Namen (Detect, isInt ...) auch beim Verkleinern erhalten. keepNames: Function.name wie bisher.
+const isModule = (file: string) => /^\s*(?:import|export)\b/m.test(readFileSync(file, 'utf8'));
+for(const [files, format] of [[entryPoints.filter(isModule), 'esm'], [entryPoints.filter(file => !isModule(file)), undefined]] as const) {
+    await esbuild.build({
+        entryPoints: [...files],
+        outdir: root,
+        outbase: root,
+        format,
+        minify,
+        keepNames: minify,
+        target: 'es2022',
+        charset: 'utf8',
+        sourcemap: true,
+        tsconfigRaw: {compilerOptions: {useDefineForClassFields: false}},
+        logLevel: 'warning'
+    });
+}
 console.log('Client: ' + entryPoints.length + ' TypeScript-Module uebersetzt.');
 
 // Alle Figurenbeschreibungen in einer Datei: eine Anfrage statt rund hundert.
@@ -32,7 +43,7 @@ writeFileSync(path.join(root, '..', 'sprites-all.json'), JSON.stringify(all));
 
 // Admin- und Einrichtungsseite: ebenso klassische Skripte (ohne import/export), ein Skript je Datei.
 for(const dir of ['admin/public', 'setup/public']) {
-    const pages = path.join(root, '..', '..', 'server', dir);
+    const pages = path.join(base, 'server', dir);
     const sources = readdirSync(pages).filter(name => name.endsWith('.ts') && !name.endsWith('.d.ts'));
     await esbuild.build({
         entryPoints: sources.map(name => path.join(pages, name)),
@@ -50,7 +61,7 @@ for(const dir of ['admin/public', 'setup/public']) {
 
 // shared/js/*.cts: Node ersetzt nur die Typen durch Leerzeichen. Die .js laedt der Browser als klassisches
 // Skript und Node per require(). Nicht esbuild: es haelt `export type` fuer ES-Modul und ersetzt `this`.
-const shared = path.join(root, '..', '..', 'shared', 'js');
+const shared = path.join(base, 'shared', 'js');
 const sharedSources = readdirSync(shared).filter(name => name.endsWith('.cts') && !name.endsWith('.d.cts'));
 
 for (const name of sharedSources) {

@@ -5,6 +5,7 @@ import type {World, Player, Point} from '../types/game.cts';
 import type {ChessView} from '../../shared/js/protocol';
 import type {Color, Position, Move} from './chess-rules.cts';
 
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Messages = require('./message.cts') as import('./message.cts').Api,
@@ -70,13 +71,10 @@ function release(world: World, seat: Seat) {
 const winsFile = () => path.join(path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json')), 'chess.json');
 function addWin(name: string): number {
     let wins: Map<string, number>;
-    try { wins = new Map(Object.entries(JSON.parse(fs.readFileSync(winsFile(), 'utf8')) as {[name: string]: number})); } catch(e) { wins = new Map(); }
+    wins = new Map(Object.entries(StateFile.load<{[name: string]: number}>(winsFile(), {})));
     const key = String(name).toLowerCase(), total = (Number(wins.get(key)) || 0) + 1;
     wins.set(key, total);
-    try {
-        fs.writeFileSync(winsFile() + '.tmp', JSON.stringify(Object.fromEntries(wins)), {mode: 0o600});
-        fs.renameSync(winsFile() + '.tmp', winsFile());
-    } catch(e) { console.error('chess save', (e as Error).message); }
+    StateFile.save(winsFile(), Object.fromEntries(wins));
     return total;
 }
 
@@ -227,12 +225,10 @@ const BLOCKED: unknown[] = ['MOVE', 'LOOTMOVE', 'AGGRO', 'ATTACK', 'HIT', 'CAST'
     .map(name => Types.Messages[name as 'MOVE']);
 
 (require('./inactive.cts') as import('./inactive.cts').Api).register(function(gone) {
-    try {
-        const all = JSON.parse(fs.readFileSync(winsFile(), 'utf8')) as {[name: string]: number};
-        for(const name of gone) { delete all[name]; }
-        fs.writeFileSync(winsFile() + '.tmp', JSON.stringify(all), {mode: 0o600});
-        fs.renameSync(winsFile() + '.tmp', winsFile());
-    } catch(e) {}
+    if(!fs.existsSync(winsFile())) { return; }
+    const all = StateFile.load<{[name: string]: number}>(winsFile(), {});
+    for(const name of gone) { delete all[name]; }
+    StateFile.save(winsFile(), all);
 });
 
 const api = {handle, tick, tables, BLOCKED, CLOCK_MS};

@@ -3,7 +3,7 @@
 import type {IncomingMessage, ServerResponse, OutgoingHttpHeaders} from 'http';
 import type {Stats} from 'fs';
 import type {ConnectionClass, ServerClass, SocketModule, Ws} from '../types/net.cts';
-type Entry = {version: string; content: Buffer; gzip: Buffer | null; etag: string};
+type Entry = {version: string; content: Buffer; gzip: Buffer | null; br: Buffer | null};
 
 var cls = require('./lib/class.cts') as import('./lib/class.cts').Api,
     http = require('http') as typeof import('http'),
@@ -91,12 +91,6 @@ function resolveStaticFile(requestPath: string) {
             return published;
         }
     }
-    if(requestPath === '/maps/world_client.js') {
-        published = path.join(publishedClientRoot, 'world_client_published.js');
-        if(fs.existsSync(published)) {
-            return published;
-        }
-    }
 
     if(requestPath.indexOf('/shared/') === 0) {
         root = sharedRoot;
@@ -116,6 +110,32 @@ function resolveStaticFile(requestPath: string) {
     }
 
     return resolved;
+}
+
+// Stufe 9 statt 11: kaum groesser, aber um ein Vielfaches schneller fuer den ersten Aufruf.
+var BROTLI_QUALITY = 9;
+
+// Steht die Kodierung in Accept-Encoding und ist sie nicht mit q=0 abgelehnt?
+function accepts(header: unknown, name: string) {
+    return String(header || '').split(',').some(function(part) {
+        var [coding, ...params] = part.trim().toLowerCase().split(';');
+        return coding!.trim() === name && !params.some(function(param) { return /^\s*q=0(\.0*)?\s*$/.test(param); });
+    });
+}
+
+function compress(content: Buffer, entry: Entry, done: () => void) {
+    var open = 2, next = function() { open -= 1; if(!open) { done(); } };
+    zlib.gzip(content, function(error: Error | null, compressed: Buffer) {
+        if(!error) { entry.gzip = compressed; }
+        next();
+    });
+    zlib.brotliCompress(content, {params: {
+        [zlib.constants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY,
+        [zlib.constants.BROTLI_PARAM_SIZE_HINT]: content.length
+    }}, function(error: Error | null, compressed: Buffer) {
+        if(!error) { entry.br = compressed; }
+        next();
+    });
 }
 
 function loadStatic(filepath: string, stats: Stats, callback: (error: NodeJS.ErrnoException | null, entry?: Entry) => void) {
@@ -139,7 +159,7 @@ function loadStatic(filepath: string, stats: Stats, callback: (error: NodeJS.Err
             callback(error);
             return;
         }
-        var entry: Entry = {version: version, content: content, gzip: null as Buffer | null, etag: 'W/"' + version + '"'},
+        var entry: Entry = {version: version, content: content, gzip: null as Buffer | null, br: null as Buffer | null},
             finish = function() {
                 if(content.length <= MAX_CACHED_FILE_BYTES) {
                     staticCache.set(filepath, entry);
@@ -151,10 +171,7 @@ function loadStatic(filepath: string, stats: Stats, callback: (error: NodeJS.Err
             finish();
             return;
         }
-        zlib.gzip(content, function(gzipError: Error | null, compressed: Buffer) {
-            if(!gzipError) { entry.gzip = compressed; }
-            finish();
-        });
+        compress(content, entry, finish);
     });
 }
 
@@ -194,15 +211,18 @@ function serveStatic(request: IncomingMessage, response: ServerResponse, request
                 return;
             }
 
+            var accepted = request.headers['accept-encoding'],
+                encoding = entry!.br && accepts(accepted, 'br') ? 'br' : entry!.gzip && accepts(accepted, 'gzip') ? 'gzip' : '',
+                body = encoding === 'br' ? entry!.br! : encoding === 'gzip' ? entry!.gzip! : entry!.content,
+                // je Kodierung ein eigenes ETag: ein 304 bestaetigt nie eine andere Fassung
+                etag = 'W/"' + entry!.version + (encoding ? '-' + encoding : '') + '"';
             var headers: OutgoingHttpHeaders = {
                     'Content-Type': mimeType(filepath!),
                     'Cache-Control': 'no-cache',
-                    'ETag': entry!.etag,
+                    'ETag': etag,
                     'Vary': 'Accept-Encoding',
                     'X-Content-Type-Options': 'nosniff'
-                },
-                useGzip = entry!.gzip && /\bgzip\b/.test(request.headers['accept-encoding'] || ''),
-                body = useGzip ? entry!.gzip! : entry!.content;
+                };
 
             if(/\.(?:png|jpe?g|gif|mp3|ogg|wav|m4a|woff2?|ttf|cur)$/i.test(filepath!)) {
                 headers['Cache-Control'] = 'public, max-age=86400';
@@ -210,12 +230,12 @@ function serveStatic(request: IncomingMessage, response: ServerResponse, request
             if(versioned && versioned[1] === currentAssets().version) {
                 headers['Cache-Control'] = 'public, max-age=31536000, immutable';
             }
-            if(request.headers['if-none-match'] === entry!.etag) {
+            if(request.headers['if-none-match'] === etag) {
                 response.writeHead(304, headers);
                 response.end();
                 return;
             }
-            if(useGzip) { headers['Content-Encoding'] = 'gzip'; }
+            if(encoding) { headers['Content-Encoding'] = encoding; }
             headers['Content-Length'] = body.length;
             response.writeHead(200, headers);
             response.end(request.method === 'HEAD' ? undefined : body);

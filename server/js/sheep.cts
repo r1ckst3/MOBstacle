@@ -10,6 +10,7 @@ type SheepWorld = World & {flock?: Flock | null; sheepFarmer?: Farmer | null; sh
 type Saved = {round: number; active: boolean; nextAt: number; food: {[name: string]: boolean};
     penned: {[sheep: string]: string}; owed?: {[name: string]: number}};   // owed: noch abzuholende Schafe
 // Wanderquest: ein Bauer bleibt immer am Gehege, seine drei Schafe muessen mit Futter heimgelockt werden.
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Messages = require('./message.cts') as import('./message.cts').Api,
@@ -36,13 +37,8 @@ var SHEEP = [{name: 'Cosmo', kind: 'BLACKSHEEP'}, {name: 'Wanda', kind: 'BLACKSH
 
 var file = path.join(path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json')), 'sheep.json');
 var state: Saved = {round: 0, active: false, nextAt: 0, food: {}, penned: {}};
-try { Object.assign(state, JSON.parse(fs.readFileSync(file, 'utf8'))); } catch(e) {}
-var save = function() {
-    try {
-        fs.writeFileSync(file + '.tmp', JSON.stringify(state));
-        fs.renameSync(file + '.tmp', file);
-    } catch(e) { console.error('sheep save', (e as Error).message); }
-};
+Object.assign(state, StateFile.load(file, {}));
+var save = function() { StateFile.save(file, state); };
 
 (require('./inactive.cts') as import('./inactive.cts').Api).register(function(gone) {
     for(const name of gone) { delete state.food[name]; if(state.owed) { delete state.owed[name]; } }

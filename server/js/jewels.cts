@@ -1,6 +1,7 @@
 'use strict';
 import type {World, Player, Mob, Jewels} from '../types/game.cts';
 // Magischer Schmuck: bis zu vier Ringe (je Kraft einer) und ein Amulett (doppelt so stark).
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Messages = require('./message.cts') as import('./message.cts').Api,
@@ -8,11 +9,11 @@ var fs = require('fs') as typeof import('fs'),
 
 var file = path.join(path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json')), 'jewels.json'),
     owned: {[name: string]: Partial<Jewels>} = {};
-try { owned = JSON.parse(fs.readFileSync(file, 'utf8')); } catch(e) {}
+owned = StateFile.load(file, owned);
 
 (require('./inactive.cts') as import('./inactive.cts').Api).register(function(gone) {
     for(const name of gone) { delete owned[name]; }
-    try { fs.writeFileSync(file, JSON.stringify(owned)); } catch(e) {}
+    StateFile.save(file, owned);
 }, function() { return Object.keys(owned); });
 
 function of(player: Player): Jewels {
@@ -43,7 +44,7 @@ function pick(player: Player, kind: number) {
     if(jewel.amulet) { jewels.amulet = jewel.effect; }
     else if(jewels.rings.indexOf(jewel.effect) < 0) { jewels.rings.push(jewel.effect); }
     owned[String(player.name).toLowerCase()] = jewels;
-    try { fs.writeFileSync(file, JSON.stringify(owned)); } catch(e) {}
+    StateFile.save(file, owned);
     send(player);
     return true;
 }

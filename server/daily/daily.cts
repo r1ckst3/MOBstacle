@@ -2,6 +2,7 @@
 import type {World, Player, Mob, Entity, Character} from '../types/game.cts';
 import type {Record_} from './quests.cts';
 type Slot = 'w' | 'a';
+const StateFile = require('../js/state-file.cts') as import('../js/state-file.cts').Api;
 const fs = require('fs') as typeof import('fs'), path = require('path') as typeof import('path'), crypto = require('crypto') as typeof import('crypto');
 const Types = require('../../shared/js/gametypes') as typeof import('../../shared/js/gametypes');
 const Properties = require('../js/properties.cts') as import('../js/properties.cts').Api;
@@ -15,13 +16,8 @@ const WEAPON = {fire:'🔥', ice:'❄️', poison:'☠️', lifesteal:'🩸'}, A
 
 type State = {level: number; players: {[key: string]: Record_}};
 let state: State = {level:1, players:{}};
-try { state = Object.assign(state, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch(e) {}
-const save = () => {
-    try {
-        fs.writeFileSync(FILE + '.tmp', JSON.stringify(state));
-        fs.renameSync(FILE + '.tmp', FILE);
-    } catch(e) { console.error('daily save', (e as Error).message); }
-};
+state = Object.assign(state, StateFile.load(FILE, {}));
+const save = () => { StateFile.save(FILE, state); };
 (require('../js/inactive.cts') as import('../js/inactive.cts').Api).register(function(gone, devices) {
     for(const key of Object.keys(state.players)) {
         if(devices.has(key) || (key.startsWith('name:') && gone.has(key.slice(5).toLowerCase()))) { delete state.players[key]; }

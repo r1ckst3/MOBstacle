@@ -15,14 +15,6 @@ function fromBody(body?: Body | null) {
             user: body.pgUser,
             password: body.pgPassword,
             ssl: body.pgSsl
-        }),
-        redis: Infrastructure.normalizeRedis({
-            host: body.redisHost,
-            port: body.redisPort,
-            username: body.redisUsername,
-            password: body.redisPassword,
-            database: body.redisDatabase,
-            tls: body.redisTls
         })
     };
 }
@@ -32,24 +24,17 @@ async function testPostgresFromBody(body?: Body | null) {
     return Infrastructure.testPostgres(infrastructure.postgres);
 }
 
-async function testRedisFromBody(body?: Body | null) {
-    var infrastructure = fromBody(body);
-    return Infrastructure.testRedis(infrastructure.redis);
-}
-
 async function initialize(body: Body | null | undefined, owner: Owner) {
-    var infrastructure = fromBody(body), pgResult: unknown, redisResult: unknown;
+    var infrastructure = fromBody(body), pgResult: unknown;
     pgResult = await Infrastructure.testPostgres(infrastructure.postgres);
-    redisResult = await Infrastructure.testRedis(infrastructure.redis);
     await Migrations.runMigrations(infrastructure.postgres);
     await Migrations.upsertOwner(infrastructure.postgres, owner);
     return {
         infrastructure: infrastructure,
-        postgres: pgResult,
-        redis: redisResult
+        postgres: pgResult
     };
 }
 
-const api = {fromBody, testPostgresFromBody, testRedisFromBody, initialize};
+const api = {fromBody, testPostgresFromBody, initialize};
 module.exports = api;
 export type Api = typeof api;

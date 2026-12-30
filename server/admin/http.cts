@@ -1,12 +1,11 @@
 'use strict';
 
 import type {IncomingMessage, ServerResponse, OutgoingHttpHeaders} from 'http';
-import type {Redis} from '../types/auth.cts';
 import type {CodedError} from '../types/admin.cts';
-import type {Pool, Row} from '../types/db.cts';
+import type {ExpiringStore, Pool, Row} from '../types/db.cts';
 import type {Raw} from '../types/json.cts';
 import type {AdminRuntime, GameConfig} from '../types/net.cts';
-type Services = {postgres?: Pool; redis?: Redis; health(): Promise<{postgres: boolean; redis: boolean}>};
+type Services = {postgres?: Pool; store?: ExpiringStore; health(): Promise<{postgres: boolean}>};
 type Runtime = {config?: GameConfig | null; server?: {adminRuntime?: AdminRuntime} | null};
 type PlayerAuth = {destroySessionsByUserId?(userId: unknown): Promise<number>};
 type StoryRuntime = {reload?(): unknown};
@@ -121,8 +120,8 @@ function createAdminHandler(options: Options) {
         adminPath = path.join(configDir, 'admin.json'),
         gameConfigPath = path.join(configDir, 'browserquest.json'),
         storiesPath = path.join(configDir, 'stories.json'),
-        sessions = services && services.redis ?
-            Auth.createRedisSessionManager(services.redis, {ttlSeconds: 8 * 60 * 60}) :
+        sessions = services && services.store ?
+            Auth.createStoreSessionManager(services.store, {ttlSeconds: 8 * 60 * 60}) :
             Auth.createSessionManager({ttl: 8 * 60 * 60 * 1000}),
         stories = new StoryStore(storiesPath),
         reloadStoryRuntime = function() {
@@ -137,7 +136,6 @@ function createAdminHandler(options: Options) {
             statePath: path.join(configDir, 'world-editor.json'),
             publishedMapPath: path.join(configDir, 'world_server_published.json'),
             publishedClientJsonPath: path.join(configDir, 'world_client_published.json'),
-            publishedClientJsPath: path.join(configDir, 'world_client_published.js'),
             versionsDir: path.join(configDir, 'world-versions')
         }),
         spriteImports = new SpriteImportStore(path.join(configDir,'sprite-imports')),
@@ -209,12 +207,11 @@ function createAdminHandler(options: Options) {
     }
 
     async function checkLoginRate(ip: string, max: number) {
-        if(services && services.redis) {
+        if(services && services.store) {
             var digest = crypto.createHash('sha256').update(String(ip || 'unknown')).digest('hex').slice(0, 24),
                 key = 'bq:admin:rate:login:' + digest,
-                count = await services.redis.incr(key);
-            if(count === 1) { await services.redis.expire(key, 10 * 60); }
-            return {allowed: count <= max, key: key, retryAfter: Math.max(1, await services.redis.ttl(key))};
+                hit = await services.store.hit(key, 10 * 60);
+            return {allowed: hit.count <= max, key: key, retryAfter: Math.max(1, hit.ttl)};
         }
 
         var now = Date.now(), state = legacyAttempts.get(ip);
@@ -228,7 +225,7 @@ function createAdminHandler(options: Options) {
     }
 
     async function clearLoginRate(ip: string, key: string | null) {
-        if(services && services.redis && key) { await services.redis.del(key); }
+        if(services && services.store && key) { await services.store.del(key); }
         legacyAttempts.delete(ip);
     }
 
@@ -701,19 +698,19 @@ function createAdminHandler(options: Options) {
 
         if(pathname === '/admin/api/health' && request.method === 'GET') {
             if(!await requireAdmin(request, response, true)) { return; }
-            var health = services ? await services.health() : {postgres: false, redis: false};
-            json(response, 200, {postgres: health.postgres, redis: health.redis, adminSessions: sessions.storage});
+            var health = services ? await services.health() : {postgres: false};
+            json(response, 200, {postgres: health.postgres, adminSessions: sessions.storage});
             return;
         }
 
         if(pathname === '/admin/api/dashboard' && request.method === 'GET') {
             if(!await requireAdmin(request, response, true)) { return; }
-            var dashboardHealth = services ? await services.health() : {postgres: false, redis: false},
+            var dashboardHealth = services ? await services.health() : {postgres: false},
                 game = gameSnapshot(),
                 accounts = await accountSummary();
             json(response, 200, {
                 uptimeSeconds: Math.max(0, Math.floor((Date.now() - processStartedAt) / 1000)),
-                health: {postgres: dashboardHealth.postgres, redis: dashboardHealth.redis, websocket: Boolean(game.websocket)},
+                health: {postgres: dashboardHealth.postgres, websocket: Boolean(game.websocket)},
                 game: game,
                 accounts: accounts,
                 adminSessions: sessions.storage

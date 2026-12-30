@@ -4,6 +4,7 @@
 import type {World, Player, Point} from '../types/game.cts';
 import type {BlackjackView, BlackjackSeat} from '../../shared/js/protocol';
 
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var crypto = require('crypto') as typeof import('crypto'),
     fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
@@ -90,13 +91,10 @@ const netFile = () => path.join(path.dirname(process.env.BQ_DAILY_FILE || path.j
 function book(world: World, player: Player, gain: number) {
     if(!gain) { return; }
     let net: Map<string, number>;
-    try { net = new Map(Object.entries(JSON.parse(fs.readFileSync(netFile(), 'utf8')) as {[name: string]: number})); } catch(e) { net = new Map(); }
+    net = new Map(Object.entries(StateFile.load<{[name: string]: number}>(netFile(), {})));
     const key = String(player.name).toLowerCase(), total = (Number(net.get(key)) || 0) + gain;
     net.set(key, total);
-    try {
-        fs.writeFileSync(netFile() + '.tmp', JSON.stringify(Object.fromEntries(net)), {mode: 0o600});
-        fs.renameSync(netFile() + '.tmp', netFile());
-    } catch(e) { console.error('blackjack save', (e as Error).message); }
+    StateFile.save(netFile(), Object.fromEntries(net));
     if(total >= CHAMPION_GOLD) {
         Progress.unlock(present(world, player) ? player : {name: player.name, characterId: player.characterId, connection: player.connection}, CHAMPION);
     }
@@ -326,12 +324,10 @@ function tick(world: World, now: number) {
 }
 
 (require('./inactive.cts') as import('./inactive.cts').Api).register(function(gone) {
-    try {
-        const all = JSON.parse(fs.readFileSync(netFile(), 'utf8')) as {[name: string]: number};
-        for(const name of gone) { delete all[name]; }
-        fs.writeFileSync(netFile() + '.tmp', JSON.stringify(all), {mode: 0o600});
-        fs.renameSync(netFile() + '.tmp', netFile());
-    } catch(e) {}
+    if(!fs.existsSync(netFile())) { return; }
+    const all = StateFile.load<{[name: string]: number}>(netFile(), {});
+    for(const name of gone) { delete all[name]; }
+    StateFile.save(netFile(), all);
 });
 
 const api = {handle, tick, tables, handValue, isBlackjack, settle, shuffle, STAKES, TURN_MS, BET_MS, RESULT_MS, IDLE_ROUNDS};

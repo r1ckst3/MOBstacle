@@ -6,6 +6,7 @@ type Entry = {[key in Counter]: number} & {unlocked: number[]; imported?: boolea
 // Wer Erfolge sammelt: ein Spieler, oder beim Nachladen nur Name, Figur und Verbindung.
 type Owner = Pick<Player, 'name' | 'characterId' | 'connection'> & {send?: Player['send']};
 // Fortschritt und Erfolge: nur der Server zaehlt und schaltet frei, je Spielername gespeichert.
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Types = require('../../shared/js/gametypes') as typeof import('../../shared/js/gametypes'),
@@ -13,16 +14,8 @@ var fs = require('fs') as typeof import('fs'),
 
 var dir = path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json'));
 var file = function(name: string) { return path.join(dir, name); };
-var readJson = function(name: string) {
-    try { return JSON.parse(fs.readFileSync(file(name), 'utf8')); } catch(e) { return null; }
-};
-var writeJson = function(name: string, value: unknown) {
-    try {
-        fs.writeFileSync(file(name) + '.tmp', JSON.stringify(value), {mode: 0o600});
-        fs.renameSync(file(name) + '.tmp', file(name));
-        return true;
-    } catch(e) { console.error('progress save', (e as Error).message); return false; }
-};
+var readJson = function(name: string) { return StateFile.load<any>(file(name), null); };
+var writeJson = function(name: string, value: unknown) { return StateFile.save(file(name), value); };
 var keyOf = function(name: string) { return String(name).toLowerCase(); };
 
 var records = new Map<string, Partial<Entry>>(Object.entries(readJson('progress.json') || {}));

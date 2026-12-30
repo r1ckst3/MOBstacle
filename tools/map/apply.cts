@@ -15,7 +15,7 @@ type Variant = {
 const fs = require('fs') as typeof import('fs'), path = require('path') as typeof import('path'), crypto = require('crypto') as typeof import('crypto');
 const REGIONS = ['dorf', 'wald', 'oedland', 'vulkan'], ALTERNATIVES = 5;
 const root = path.join(__dirname, '../..'), original = path.join(__dirname, 'original');
-const FILES = {client: 'client/maps/world_client.json', js: 'client/maps/world_client.js', server: 'server/maps/world_server.json'};
+const FILES = {client: 'client/maps/world_client.json', server: 'server/maps/world_server.json'};
 
 function pick(region: string, day: number): number {
     const roll = (value: string, size: number) => crypto.createHash('sha256').update(region + value).digest().readUInt32BE(0) % size;
@@ -92,14 +92,13 @@ function run(): void {
     const voyage = (require('../../server/js/voyage.cts') as import('../../server/js/voyage.cts').Api).archive();
     const numbers = choose((require('../../server/daily/gameday.cts') as import('../../server/daily/gameday.cts').Api)() + (voyage.world - 1) * 7, process.env.BQ_MAP);
     const server = JSON.stringify(transform(JSON.parse(read(FILES.server)) as ServerMap, numbers));
-    const clientMap = transform(JSON.parse(read(FILES.client)) as ClientMap, numbers), js = read(FILES.js);
+    const clientMap = transform(JSON.parse(read(FILES.client)) as ClientMap, numbers);
     const serverMap = JSON.parse(server) as ServerMap;
     build(clientMap, serverMap, JSON.parse(read(FILES.client)) as ClientMap, Number(process.env.BQ_CAVE_SEED), JSON.parse(read(FILES.server)) as ServerMap);
     clientMap.voyage = voyage.world;
     const client = JSON.stringify(clientMap);
     write(FILES.server, JSON.stringify(serverMap));
     write(FILES.client, client);
-    write(FILES.js, js.slice(0, js.indexOf('{')) + client + js.slice(js.lastIndexOf('}') + 1));
     console.log('Map of the day: ' + REGIONS.map((region, i) => region + ' ' + numbers[i]).join(', '));
 }
 

@@ -7,6 +7,7 @@ type Body = {[key: string]: unknown};
 /** `browserquest.json`: Spielserver plus Datenbanken. Wird nicht geprueft. */
 type InstalledConfig = GameConfig & {infrastructure?: Parameters<import('./storage/infrastructure.cts').Api['createServices']>[0]};
 
+const StateFile = require('./js/state-file.cts') as import('./js/state-file.cts').Api;
 var http = require('http') as typeof import('http'),
     fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
@@ -43,8 +44,7 @@ function ensureConfigDir() {
 }
 
 function readJson(filepath: string) {
-    try { return JSON.parse(fs.readFileSync(filepath, 'utf8')); }
-    catch(error) { return null; }
+    return StateFile.load<any>(filepath, null);
 }
 
 function writePrivateJson(filepath: string, value: unknown) {
@@ -168,7 +168,7 @@ async function startGame(config: InstalledConfig) {
         adminHandler: ReturnType<import('./admin/http.cts').Api['createAdminHandler']>,
         combinedHttpHandler;
 
-    if(config.infrastructure && config.infrastructure.postgres && config.infrastructure.redis) {
+    if(config.infrastructure && config.infrastructure.postgres) {
         await Migrations.runMigrations(config.infrastructure.postgres);
         services = Infrastructure.createServices(config.infrastructure);
         await services.connect();
@@ -181,9 +181,8 @@ async function startGame(config: InstalledConfig) {
         storyProgressStore = new StoryProgressStore({postgres: services.postgres});
         playerAuthHandler = PlayerAuthHttp.createPlayerAuthHandler({auth: playerAuth});
         console.log('[Mobstacle] PostgreSQL connected.');
-        console.log('[Mobstacle] Redis connected.');
     } else {
-        console.warn('[Mobstacle] Legacy installation without PostgreSQL/Redis. The game keeps starting until the migration is done.');
+        console.warn('[Mobstacle] Legacy installation without PostgreSQL. The game keeps starting until the migration is done.');
     }
 
     adminHandler = AdminHttp.createAdminHandler({configDir: configDir, infrastructure: services, runtime: adminRuntime, playerAuth: playerAuth, storyRuntime: storyRuntime});
@@ -237,7 +236,7 @@ function startInstaller() {
     console.log(' MOBSTACLE - FIRST-TIME SETUP');
     console.log(' INSTALLATION CODE: ' + token);
     console.log(' Open /setup on the domain configured.');
-    console.log(' PostgreSQL and Redis are tested before installing.');
+    console.log(' PostgreSQL is tested before installing.');
     console.log('============================================================');
     console.log('');
 
@@ -270,12 +269,12 @@ function startInstaller() {
             }
 
             if(request.method === 'GET' && pathname === '/health') {
-                sendJson(response, 200, {status: 'setup', installed: false, requires: ['postgresql', 'redis']});
+                sendJson(response, 200, {status: 'setup', installed: false, requires: ['postgresql']});
                 return;
             }
 
             if(request.method === 'GET' && pathname === '/setup/status') {
-                sendJson(response, 200, {installed: false, database: 'postgresql', cache: 'redis'});
+                sendJson(response, 200, {installed: false, database: 'postgresql'});
                 return;
             }
 
@@ -283,13 +282,6 @@ function startInstaller() {
                 body = await readRequestJson(request) as Body;
                 validateSetupCode(request, body, token);
                 sendJson(response, 200, await SetupInfrastructure.testPostgresFromBody(body));
-                return;
-            }
-
-            if(request.method === 'POST' && pathname === '/setup/test-redis') {
-                body = await readRequestJson(request) as Body;
-                validateSetupCode(request, body, token);
-                sendJson(response, 200, await SetupInfrastructure.testRedisFromBody(body));
                 return;
             }
 
@@ -364,8 +356,7 @@ async function autoInstall() {
     }
     body = {worlds: 1, players: 42, accessMode: 'name_only',
         adminUsername: 'admin', adminPassword: e.ADMIN_PASSWORD, adminPasswordConfirm: e.ADMIN_PASSWORD,
-        pgHost: 'postgres', pgPort: 5432, pgDatabase: 'browserquest', pgUser: 'browserquest', pgPassword: e.DB_PASSWORD, pgSsl: false,
-        redisHost: 'redis', redisPort: 6379, redisUsername: '', redisPassword: e.REDIS_PASSWORD || '', redisDatabase: 0, redisTls: false};
+        pgHost: 'postgres', pgPort: 5432, pgDatabase: 'browserquest', pgUser: 'browserquest', pgPassword: e.DB_PASSWORD, pgSsl: false};
     var v = validateInstall(body), passwordHash = AdminAuth.hashPassword(v.adminPassword), initialized;
     for(var attempt = 1; !initialized; attempt += 1) {
         try {

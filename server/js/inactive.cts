@@ -3,6 +3,7 @@ import type {World} from '../types/game.cts';
 import type {Pool} from '../types/db.cts';
 // Wer 30 Tage nicht da war, wird geloescht: Gaeste (Dateien) und Spielerkonten (Datenbank).
 // Zuletzt-gesehen je Name in seen.json. Wer noch keinen Eintrag hat, bekommt die volle Frist ab jetzt.
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 const fs = require('node:fs') as typeof import('node:fs'),
     path = require('node:path') as typeof import('node:path');
 
@@ -24,14 +25,11 @@ function register(forget: Forget, names?: () => Iterable<string>): void {
 
 function all(): Map<string, number> {
     if(seen) { return seen; }
-    try { seen = new Map(Object.entries(JSON.parse(fs.readFileSync(file(), 'utf8')) as {[name: string]: number})); } catch(e) { seen = new Map(); }
+    seen = new Map(Object.entries(StateFile.load<{[name: string]: number}>(file(), {})));
     return seen;
 }
 function save(): void {
-    try {
-        fs.writeFileSync(file() + '.tmp', JSON.stringify(Object.fromEntries(all())), {mode: 0o600});
-        fs.renameSync(file() + '.tmp', file());
-    } catch(e) { console.error('seen save', (e as Error).message); }
+    StateFile.save(file(), Object.fromEntries(all()));
 }
 
 function touch(name: string, now = Date.now()): void { all().set(String(name).toLowerCase(), now); }

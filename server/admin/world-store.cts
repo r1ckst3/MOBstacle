@@ -6,7 +6,7 @@ import type {ClientMapData, DayNight, EditorMetadata, MapDoor, RoamingArea, Serv
 type Flags = {[id: string]: boolean};
 type Point = {x: number; y: number};
 type SpriteImports = import('./sprite-import-store.cts').Api['SpriteImportStore']['prototype'];
-type Options = {baseMapPath: string; baseClientMapPath?: string; statePath: string; publishedMapPath: string; publishedClientJsonPath?: string; publishedClientJsPath?: string; versionsDir?: string; spriteImportStore?: SpriteImports | null; storiesPath?: string; tilesetPath?: string; tilesetUrl?: string};
+type Options = {baseMapPath: string; baseClientMapPath?: string; statePath: string; publishedMapPath: string; publishedClientJsonPath?: string; versionsDir?: string; spriteImportStore?: SpriteImports | null; storiesPath?: string; tilesetPath?: string; tilesetUrl?: string};
 type Entry = {dest: string; content: string};
 // `Raw`: Eingaben aus dem Browser und gespeicherte Entwuerfe, noch ungeprueft. Nach `normalize` gelten die Typen hier.
 type EditorNpc = ReturnType<typeof normalizeNpc>;
@@ -588,7 +588,6 @@ class WorldStore {
     declare statePath: string;
     declare publishedMapPath: string;
     declare publishedClientJsonPath: string | undefined;
-    declare publishedClientJsPath: string | undefined;
     declare versionsDir: string;
     declare spriteImports: SpriteImports | null;
     declare storiesPath: string;
@@ -608,7 +607,6 @@ class WorldStore {
         this.statePath = options.statePath;
         this.publishedMapPath = options.publishedMapPath;
         this.publishedClientJsonPath = options.publishedClientJsonPath;
-        this.publishedClientJsPath = options.publishedClientJsPath;
         this.versionsDir = options.versionsDir!;
         this.spriteImports = options.spriteImportStore || null;
         WorldPublishTransaction.recover(this.versionsDir);
@@ -887,9 +885,8 @@ class WorldStore {
         stamp=new Date().toISOString();
         state.status='published';state.publishedAt=stamp;state.updatedAt=stamp;
         entries=[{dest:this.publishedMapPath,content:JSON.stringify(publishedMap,null,2)+'\n'}];
-        if(publishedClient && this.publishedClientJsonPath && this.publishedClientJsPath) {
+        if(publishedClient && this.publishedClientJsonPath) {
             entries.push({dest:this.publishedClientJsonPath,content:JSON.stringify(publishedClient,null,2)+'\n'});
-            entries.push({dest:this.publishedClientJsPath,content:'var mapData = '+JSON.stringify(publishedClient)+';\n'});
         }
         entries.push({dest:this.statePath,content:JSON.stringify(state,null,2)+'\n'});
         result=WorldPublishTransaction.publish(entries,this.versionsDir,{revision:state.revision});
@@ -900,8 +897,8 @@ class WorldStore {
     restoreVersion(versionId: string) {
         var self=this,files=[this.publishedMapPath],
             expectedRevision: unknown=null;
-        if(this.current.client && this.publishedClientJsonPath && this.publishedClientJsPath) {
-            files.push(this.publishedClientJsonPath,this.publishedClientJsPath);
+        if(this.current.client && this.publishedClientJsonPath) {
+            files.push(this.publishedClientJsonPath);
         }
         files.push(this.statePath);
         var result=WorldPublishTransaction.restore(versionId,this.versionsDir,files,{

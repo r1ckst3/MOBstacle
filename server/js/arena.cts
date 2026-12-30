@@ -6,6 +6,7 @@ import type {World, Player} from '../types/game.cts';
 import type {ArenaView, ArenaPairing, ArenaSide, ArenaFighter} from '../../shared/js/protocol';
 import type {Fight} from './arena-fight.cts';
 
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 const fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Types = require('../../shared/js/gametypes') as typeof import('../../shared/js/gametypes'),
@@ -27,17 +28,13 @@ const file = () => path.join(path.dirname(process.env.BQ_DAILY_FILE || path.join
 
 function save(state: State | null) {
     const bets = state ? [state.open, state.running].flatMap(match => match ? match.bets : []) : [];
-    try {
-        fs.writeFileSync(file() + '.tmp', JSON.stringify(bets), {mode: 0o600});
-        fs.renameSync(file() + '.tmp', file());
-    } catch(e) { console.error('arena save', (e as Error).message); }
+    StateFile.save(file(), bets);
 }
 
 // Einsaetze eines frueheren Laufs zurueckgeben. Erst leeren, dann gutschreiben: nie zweimal.
 function refund() {
-    let bets: Bet[] = [];
-    try { bets = JSON.parse(fs.readFileSync(file(), 'utf8')) as Bet[]; } catch(e) { return 0; }
-    if(!Array.isArray(bets) || !bets.length) { return 0; }
+    const bets = StateFile.load<Bet[]>(file(), []);
+    if(!bets.length) { return 0; }
     save(null);
     for(const bet of bets) { Gold.add({name: bet.name}, bet.stake); }
     return bets.length;

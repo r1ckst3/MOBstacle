@@ -42,7 +42,7 @@
 - **Tavern and table games:** Black Jack, chess, memory
 - **Play anywhere:** keyboard, mouse and touch controls; German and English, chosen per player
 - **Modern code:** server and client in TypeScript, server-authoritative gameplay, strict Content Security Policy,
-  PostgreSQL and Redis
+  PostgreSQL
 - **Self-hosting:** Docker setup with daily backups, player queue, admin area with story editor, world editor and
   sprite importer
 
@@ -75,7 +75,6 @@ Open <http://localhost:8765>. The admin area is at `/admin` (user `admin`).
 |---|---|---|
 | `DB_PASSWORD` | yes | PostgreSQL password |
 | `ADMIN_PASSWORD` | recommended | password of the `admin` account, at least 10 characters. If missing or shorter, one is generated and printed to the server log. |
-| `REDIS_PASSWORD` | no | password for Redis (only reachable inside the Docker network) |
 | `BQ_BIND` | no | `127.0.0.1` limits the game to this computer; by default it is reachable in your local network |
 
 - **Update:** `git pull`, then run the `docker compose ... up -d --build` command again. Player progress lives in
@@ -87,7 +86,7 @@ Open <http://localhost:8765>. The admin area is at `/admin` (user `admin`).
 
 ### Without Docker
 
-Needs Node.js 22.18 or newer (below 27), PostgreSQL and Redis.
+Needs Node.js 22.18 or newer (below 27), PostgreSQL.
 
 ```bash
 npm ci
@@ -124,7 +123,7 @@ described in [SECURITY.md](SECURITY.md).
 - **Skeleton King music:** [Klaus Obermaier](https://www.youtube.com/watch?v=kNMqcd-H2gs), with his permission for
   this game only
 - **Sounds (CC0):** packs from [OpenGameArt](https://opengameart.org), listed in [THIRD_PARTY.md](THIRD_PARTY.md)
-- **Libraries:** `ws`, `pg`, `node-redis`; `class.js` by John Resig, A* by Andrea Giammarchi
+- **Libraries:** `ws`, `pg`; `class.js` by John Resig, A* by Andrea Giammarchi
 - **Logo:** AI-generated for this project, with monsters from the original artwork
 - Much of the Mobstacle rework was written with the help of AI coding agents.
 

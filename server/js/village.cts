@@ -5,6 +5,7 @@ type Saved = {cowboy?: boolean; rat?: boolean; mother?: boolean; done?: number; 
     ready?: {[quest: string]: boolean}};
 import type {JournalEntry} from '../../shared/js/protocol';
 // Dorfaufgaben (Cowboyhut, Rattenboss, Heiltraenke) und der Witzeerzaehler.
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Messages = require('./message.cts') as import('./message.cts').Api,
@@ -14,7 +15,7 @@ var fs = require('fs') as typeof import('fs'),
 const Stretch = require('../../shared/js/stretch') as typeof import('../../shared/js/stretch');
 var file = path.join(path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json')), 'village.json'),
     state: {[name: string]: Saved} = {};
-try { state = JSON.parse(fs.readFileSync(file, 'utf8')); } catch(e) {}
+state = StateFile.load(file, state);
 
 // Markierungen ueber den Figuren (Client): 0 = keine, 1 = Aufgabe, 2 = Witze.
 var MARKS = {none: 0, quest: 1, joker: 2};
@@ -46,7 +47,7 @@ var COWBOY_STEP_MS = 180;
 var distance = function(a: Point, b: Point) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); };
 var key = function(player: Player) { return String(player.name).toLowerCase(); };
 var record = function(player: Player) { return state[key(player)] || (state[key(player)] = {}); };
-var save = function() { try { fs.writeFileSync(file, JSON.stringify(state)); } catch(e) {} };
+var save = function() { StateFile.save(file, state); };
 (require('./inactive.cts') as import('./inactive.cts').Api).register(function(gone) {
     for(const name of gone) { delete state[name]; }
     save();

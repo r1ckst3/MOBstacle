@@ -1,5 +1,6 @@
 'use strict';
 // Wer ist der Spieler? Signiertes Geraete-Cookie, und jeder Name gehoert dem ersten Geraet, das ihn nutzt.
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 const fs = require('node:fs') as typeof import('node:fs'),
     path = require('node:path') as typeof import('node:path'),
     crypto = require('node:crypto') as typeof import('node:crypto'),
@@ -15,11 +16,10 @@ const file = function(name: string): string { return path.join(dir, name); };
 
 // Der Inhalt der Dateien wird nicht geprueft; der Typ beschreibt, was dieses Modul selbst hineinschreibt.
 function readJson<T>(name: string): T | null {
-    try { return JSON.parse(fs.readFileSync(file(name), 'utf8')) as T; } catch(e) { return null; }
+    return StateFile.load<T | null>(file(name), null);
 }
 function writeJson(name: string, value: unknown): void {
-    fs.writeFileSync(file(name) + '.tmp', JSON.stringify(value), {mode: 0o600});
-    fs.renameSync(file(name) + '.tmp', file(name));
+    StateFile.writeAtomic(file(name), JSON.stringify(value));
 }
 
 let secret: Buffer | undefined;
@@ -27,8 +27,9 @@ function key(): Buffer {
     if(secret) { return secret; }
     try { secret = fs.readFileSync(file('secret.key')); } catch(e) {}
     if(!secret || secret.length < 32) {
+        if(fs.existsSync(file('secret.key'))) { StateFile.keepDefect(file('secret.key'), 'length'); }
         secret = crypto.randomBytes(32);
-        fs.writeFileSync(file('secret.key'), secret, {mode: 0o600});
+        StateFile.writeAtomic(file('secret.key'), secret);
     }
     return secret;
 }

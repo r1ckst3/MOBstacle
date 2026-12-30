@@ -1,5 +1,5 @@
 'use strict';
-import type {RedisSessions} from '../types/db.cts';
+import type {ExpiringStore} from '../types/db.cts';
 type Session = {username: string; role: string; userId: number | string | null; expiresAt: number; createdAt: number; credential: string};
 // Absolute Obergrenze einer Adminsitzung, auch wenn sie staendig benutzt wird.
 const MAX_AGE_SECONDS = 12 * 60 * 60;
@@ -99,18 +99,18 @@ function createSessionManager(options?: {ttl?: number; maxAge?: number}) {
     };
 }
 
-function createRedisSessionManager(redisClient: RedisSessions, options?: {ttlSeconds?: number; maxAgeSeconds?: number; prefix?: string}) {
+function createStoreSessionManager(store: ExpiringStore, options?: {ttlSeconds?: number; maxAgeSeconds?: number; prefix?: string}) {
     options = options || {};
     var ttlSeconds = Number(options.ttlSeconds || 8 * 60 * 60),
         maxAgeSeconds = Number(options.maxAgeSeconds || MAX_AGE_SECONDS),
         prefix = String(options.prefix || 'bq:admin:session:');
 
-    if(!redisClient) {
-        throw new Error('Redis client is required for admin sessions.');
+    if(!store) {
+        throw new Error('A session store is required for admin sessions.');
     }
 
     return {
-        storage: 'redis',
+        storage: 'postgresql',
         create: async function(username: string, role?: string, userId?: number | string | null, passwordHash?: string) {
             var token = crypto.randomBytes(32).toString('hex'),
                 key = prefix + tokenHash(token),
@@ -121,42 +121,36 @@ function createRedisSessionManager(redisClient: RedisSessions, options?: {ttlSec
                     createdAt: Date.now(),
                     credential: tokenHash(passwordHash)
                 });
-            await redisClient.set(key, value, {EX: Math.min(ttlSeconds, maxAgeSeconds)});
+            await store.set(key, value, Math.min(ttlSeconds, maxAgeSeconds));
             return token;
         },
 
         get: async function(token: unknown) {
-            var clean = String(token || ''), key: string, raw: string | null, value: Omit<Session, 'expiresAt'>;
+            var clean = String(token || ''), key: string, entry: {value: string} | null, value: Omit<Session, 'expiresAt'>;
             if(!/^[a-f0-9]{64}$/i.test(clean)) { return null; }
             key = prefix + tokenHash(clean);
-            raw = await redisClient.get(key);
-            if(!raw) { return null; }
-            try { value = JSON.parse(raw); }
-            catch(error) { await redisClient.del(key); return null; }
+            entry = await store.get(key);
+            if(!entry) { return null; }
+            try { value = JSON.parse(entry.value); }
+            catch(error) { await store.del(key); return null; }
             var left = Math.ceil((Number(value.createdAt) + maxAgeSeconds * 1000 - Date.now()) / 1000);
-            if(!(left > 0)) { await redisClient.del(key); return null; }
-            await redisClient.expire(key, Math.min(ttlSeconds, left));
+            if(!(left > 0)) { await store.del(key); return null; }
+            await store.touch(key, Math.min(ttlSeconds, left));
             return value;
         },
 
         destroy: async function(token: unknown) {
             var clean = String(token || '');
             if(!clean) { return; }
-            await redisClient.del(prefix + tokenHash(clean));
+            await store.del(prefix + tokenHash(clean));
         },
 
         destroyAll: async function() {
-            var cursor = '0', keys;
-            do {
-                var result: {cursor: string | number; keys?: string[]} = await redisClient.scan(cursor, {MATCH: prefix + '*', COUNT: 100});
-                cursor = String(result.cursor);
-                keys = result.keys || [];
-                if(keys.length) { await redisClient.del(keys); }
-            } while(cursor !== '0');
+            await store.deletePrefix(prefix);
         }
     };
 }
 
-const api = {hashPassword, verifyPassword, hashPasswordAsync, verifyPasswordAsync, upgradePassword, createSessionManager, createRedisSessionManager, tokenHash};
+const api = {hashPassword, verifyPassword, hashPasswordAsync, verifyPasswordAsync, upgradePassword, createSessionManager, createStoreSessionManager, tokenHash};
 module.exports = api;
 export type Api = typeof api;

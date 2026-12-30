@@ -1,6 +1,7 @@
 'use strict';
 import type {World, Player, Mob, Item} from '../types/game.cts';
 // Goldmuenzen: Stand je Spielername (gold.json), Muenzen von Monstern, Einsammeln. Nur der Server aendert den Stand.
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Messages = require('./message.cts') as import('./message.cts').Api,
@@ -16,20 +17,15 @@ var purses = new Map<string, number>();
 // So wechselt Geld in einem einzigen Schreiben zwischen Beutel und Tisch: nichts geht verloren, nichts doppelt.
 var HELD = '\u0001';
 var valid = function(amount: unknown): amount is number { return Number.isSafeInteger(amount) && (amount as number) > 0; };
-try {
-    Object.entries(JSON.parse(fs.readFileSync(file, 'utf8'))).forEach(function(entry) {
-        if(valid(entry[1])) { purses.set(entry[0], Math.min(MAX, entry[1])); }
-    });
-} catch(e) {}
+Object.entries(StateFile.load<{[name: string]: unknown}>(file, {})).forEach(function(entry) {
+    if(valid(entry[1])) { purses.set(entry[0], Math.min(MAX, entry[1])); }
+});
 
 var key = function(name: string) { return String(name).toLowerCase(); };
 function balance(name: string) { return purses.get(key(name)) || 0; }
 
 function save() {
-    try {
-        fs.writeFileSync(file + '.tmp', JSON.stringify(Object.fromEntries(purses)), {mode: 0o600});
-        fs.renameSync(file + '.tmp', file);
-    } catch(e) { console.error('gold save', (e as Error).message); }
+    StateFile.save(file, Object.fromEntries(purses));
 }
 
 // Wer gerade nicht da ist (z. B. Schafhelfer), hat nur einen Namen und bekommt keine Nachricht.

@@ -14,7 +14,7 @@ function render() {
 <body><main class="card">
 <span class="badge">FIRST-TIME SETUP</span>
 <h1>Mobstacle</h1>
-<p class="sub">Node.js + PostgreSQL + Redis. The installer tests the services before saving.</p>
+<p class="sub">Node.js + PostgreSQL. The installer tests the database before saving.</p>
 <form id="setup">
 <div class="grid">
 <div class="field full"><label for="code">Setup code</label><input id="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="See the container logs" required></div>
@@ -36,19 +36,6 @@ function render() {
 <div id="pgStatus" class="status"></div>
 </fieldset>
 
-<fieldset><legend>Redis — sessions, cache and presence</legend>
-<div class="grid">
-<div class="field"><label for="redisHost">Host</label><input id="redisHost" value="redis" required></div>
-<div class="field"><label for="redisPort">Port</label><input id="redisPort" type="number" min="1" max="65535" value="6379" required></div>
-<div class="field"><label for="redisUsername">Username (optional)</label><input id="redisUsername" autocomplete="off"></div>
-<div class="field"><label for="redisDatabase">Database</label><input id="redisDatabase" type="number" min="0" max="15" value="0" required></div>
-<div class="field full"><label for="redisPassword">Password (optional for local Redis)</label><input id="redisPassword" type="password" autocomplete="new-password"></div>
-</div>
-<label class="check"><input id="redisTls" type="checkbox"> Use TLS for Redis</label>
-<div class="actions"><button class="test" id="testRedis" type="button">Test Redis</button></div>
-<div id="redisStatus" class="status"></div>
-</fieldset>
-
 <fieldset><legend>Owner / admin account</legend>
 <div class="grid">
 <div class="field full"><label for="adminUsername">Admin username</label><input id="adminUsername" minlength="3" maxlength="32" pattern="[A-Za-z0-9_-]+" value="admin" autocomplete="username" required></div>
@@ -57,7 +44,7 @@ function render() {
 </div></fieldset>
 <button class="primary" id="install" type="submit" style="width:100%">Test all, install and start</button>
 </form>
-<div class="note">PostgreSQL holds permanent data, Redis only temporary data. A Redis restart loses no progress.</div>
+<div class="note">PostgreSQL holds accounts, progress and sessions.</div>
 <div id="result" class="status" role="status"></div>
 </main>
 <script src="/setup/setup.js"></script></body></html>`;

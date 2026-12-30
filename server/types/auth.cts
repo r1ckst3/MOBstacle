@@ -1,14 +1,7 @@
 // Typen der Spieler-Anmeldung. Nur Typen, zur Laufzeit nie geladen.
-import type {Pool, RedisSessions} from './db.cts';
+import type {ExpiringStore, Pool} from './db.cts';
 
-export interface Redis extends RedisSessions {
-    incr(key: string): Promise<number>;
-    ttl(key: string): Promise<number>;
-    del(key: string | string[]): Promise<number>;
-    mGet(keys: string[]): Promise<(string | null)[]>;
-}
-
-export type Services = {postgres: Pool; redis: Redis};
+export type Services = {postgres: Pool; store: ExpiringStore};
 
 export type AuthError = Error & {statusCode?: number; code?: string; constraint?: string};
 

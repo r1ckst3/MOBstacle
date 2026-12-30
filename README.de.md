@@ -43,7 +43,7 @@
 - **Taverne und Tischspiele:** Black Jack, Schach, Memory
 - **Überall spielbar:** Tastatur, Maus und Touch; Deutsch und Englisch, je Spieler wählbar
 - **Moderner Code:** Server und Client in TypeScript, der Server entscheidet über das Spielgeschehen, strenge
-  Content Security Policy, PostgreSQL und Redis
+  Content Security Policy, PostgreSQL
 - **Selbst betreiben:** Docker-Setup mit täglicher Sicherung, Warteschlange, Verwaltung mit Story-Editor,
   Welt-Editor und Sprite-Import
 
@@ -76,7 +76,6 @@ docker compose -p browserquest -f portainer-stack.yml -f compose.local.yml up -d
 |---|---|---|
 | `DB_PASSWORD` | ja | Passwort für PostgreSQL |
 | `ADMIN_PASSWORD` | empfohlen | Passwort des Kontos `admin`, mindestens 10 Zeichen. Fehlt es oder ist es kürzer, wird eines erzeugt und ins Server-Log geschrieben. |
-| `REDIS_PASSWORD` | nein | Passwort für Redis (nur im Docker-Netz erreichbar) |
 | `BQ_BIND` | nein | `127.0.0.1` beschränkt das Spiel auf diesen Rechner; sonst ist es im Heimnetz erreichbar |
 
 - **Aktualisieren:** `git pull`, dann den Befehl `docker compose ... up -d --build` erneut ausführen. Spielstände
@@ -89,7 +88,7 @@ docker compose -p browserquest -f portainer-stack.yml -f compose.local.yml up -d
 
 ### Ohne Docker
 
-Benötigt Node.js ab 22.18 (unter 27), PostgreSQL und Redis.
+Benötigt Node.js ab 22.18 (unter 27), PostgreSQL.
 
 ```bash
 npm ci
@@ -127,7 +126,7 @@ melden, wie in [SECURITY.md](SECURITY.md) beschrieben.
 - **Musik beim Skelettkönig:** [Klaus Obermaier](https://www.youtube.com/watch?v=kNMqcd-H2gs), mit seiner Freigabe
   nur für dieses Spiel
 - **Klänge (CC0):** Pakete von [OpenGameArt](https://opengameart.org), aufgeführt in [THIRD_PARTY.md](THIRD_PARTY.md)
-- **Bibliotheken:** `ws`, `pg`, `node-redis`; `class.js` von John Resig, A* von Andrea Giammarchi
+- **Bibliotheken:** `ws`, `pg`; `class.js` von John Resig, A* von Andrea Giammarchi
 - **Logo:** für dieses Projekt mit KI erzeugt, die Monster stammen aus den Originalgrafiken
 - Große Teile der Überarbeitung sind mit Hilfe von KI-Programmieragenten entstanden.
 

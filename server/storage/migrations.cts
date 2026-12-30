@@ -33,6 +33,13 @@ var migrations = [
             "CREATE TABLE IF NOT EXISTS character_progress (character_id BIGINT NOT NULL REFERENCES characters(id) ON DELETE CASCADE, namespace VARCHAR(64) NOT NULL, key VARCHAR(128) NOT NULL, value JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(character_id, namespace, key))",
             "CREATE INDEX IF NOT EXISTS character_progress_namespace_idx ON character_progress(namespace, key)"
         ]
+    },
+    {
+        id: '004_expiring_values',
+        sql: [
+            "CREATE TABLE IF NOT EXISTS expiring_values (key TEXT PRIMARY KEY, value TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS expiring_values_expires_at_idx ON expiring_values(expires_at)"
+        ]
     }
 ];
 

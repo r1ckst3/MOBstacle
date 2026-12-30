@@ -24,7 +24,6 @@
 /check.sh export-ignore
 /smoke.sh export-ignore
 /tsconfig*.json export-ignore
-/.github/workflows/** export-ignore
 /.github/PULL_REQUEST_TEMPLATE.md export-ignore
 # Entwicklungswerkzeuge (Lasttest, Testserver, Testumgebungen, Grafikerzeuger)
 /tools/gfx-harness*/** export-ignore

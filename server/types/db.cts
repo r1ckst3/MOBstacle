@@ -1,12 +1,15 @@
 // Minimale Typen für den PostgreSQL-Pool (`pg` bringt keine eigenen mit). Nur Typen.
 export type Row = {[column: string]: any};
-/** Was die Admin-Sitzungen vom Redis-Client brauchen. */
-export interface RedisSessions {
-    set(key: string, value: string, options: {EX: number}): Promise<unknown>;
-    get(key: string): Promise<string | null>;
-    del(key: string | string[]): Promise<unknown>;
-    expire(key: string, seconds: number): Promise<unknown>;
-    scan(cursor: string, options: {MATCH: string; COUNT: number}): Promise<{cursor: string | number; keys?: string[]}>;
+/** Werte mit Ablaufzeit (server/storage/expiring-store.cts). `ttl` ist die Restzeit in Sekunden. */
+export interface ExpiringStore {
+    get(key: string): Promise<{value: string; ttl: number} | null>;
+    set(key: string, value: string, ttlSeconds: number): Promise<void>;
+    touch(key: string, ttlSeconds: number): Promise<void>;
+    del(keys: string | string[]): Promise<number>;
+    hit(key: string, windowSeconds: number): Promise<{count: number; ttl: number}>;
+    entries(prefix: string): Promise<{key: string; value: string}[]>;
+    deletePrefix(prefix: string): Promise<void>;
+    purge(): Promise<number>;
 }
 
 export type QueryResult = {rows: Row[]; rowCount: number | null};

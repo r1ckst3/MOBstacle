@@ -71,7 +71,7 @@ cave, longer zones, so the height changes too). The editor writes only to the co
 | --- | --- |
 | `world-editor.json` | draft, with `baseId` = the map it is based on |
 | `world-editor-bases/<id>.{server,client}.json` | that map, kept because the next start replaces it |
-| `world_server_published.json`, `world_client_published.json` / `.js` | the published world |
+| `world_server_published.json`, `world_client_published.json` | the published world |
 | `world-versions/` | published versions |
 
 - **A published map wins.** While these files exist, server and browser use them and the freshly built map is ignored:

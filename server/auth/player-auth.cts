@@ -1,7 +1,7 @@
 'use strict';
 
 import type {Pool} from '../types/db.cts';
-import type {AuthError, AuthInput, Character, Redis, Services, User} from '../types/auth.cts';
+import type {AuthError, AuthInput, Character, Services, User} from '../types/auth.cts';
 
 var crypto = require('crypto') as typeof import('crypto'),
     AdminAuth = require('../admin/auth.cts') as import('../admin/auth.cts').Api,
@@ -72,8 +72,8 @@ class PlayerAuth {
         this.services = options.services!;
         this.fallbackAccessMode = options.accessMode || 'mixed';
         this.sessionTtlSeconds = options.sessionTtlSeconds || SESSION_TTL_SECONDS;
-        if(!this.services || !this.services.postgres || !this.services.redis) {
-            throw new Error('PlayerAuth requires connected PostgreSQL and Redis.');
+        if(!this.services || !this.services.postgres || !this.services.store) {
+            throw new Error('PlayerAuth requires connected PostgreSQL.');
         }
     }
 
@@ -98,15 +98,11 @@ class PlayerAuth {
 
     async consumeRateLimit(kind: string, identity: unknown, limit: number, windowSeconds: number) {
         var digest = crypto.createHash('sha256').update(String(identity || 'unknown')).digest('hex').slice(0, 24),
-            key = 'bq:rate:' + kind + ':' + digest,
-            count = await this.services.redis.incr(key);
-        if(count === 1) {
-            await this.services.redis.expire(key, windowSeconds);
-        }
+            hit = await this.services.store.hit('bq:rate:' + kind + ':' + digest, windowSeconds);
         return {
-            allowed: count <= limit,
-            remaining: Math.max(0, limit - count),
-            retryAfter: Math.max(1, await this.services.redis.ttl(key))
+            allowed: hit.count <= limit,
+            remaining: Math.max(0, limit - hit.count),
+            retryAfter: Math.max(1, hit.ttl)
         };
     }
 
@@ -201,7 +197,7 @@ class PlayerAuth {
             characterId: Number(character.id),
             createdAt: Date.now()
         };
-        await this.services.redis.set(key, JSON.stringify(payload), {EX: this.sessionTtlSeconds});
+        await this.services.store.set(key, JSON.stringify(payload), this.sessionTtlSeconds);
         return {
             token: token,
             expiresIn: this.sessionTtlSeconds,
@@ -222,24 +218,24 @@ class PlayerAuth {
     }
 
     async getSessionByToken(token: unknown, refresh?: boolean) {
-        var key, raw, session, result, row;
+        var key, entry, session, result, row;
         if(!token || !/^[a-f0-9]{64}$/i.test(String(token))) { return null; }
         key = 'bq:player:session:' + tokenHash(token);
-        raw = await this.services.redis.get(key);
-        if(!raw) { return null; }
-        try { session = JSON.parse(raw); }
-        catch(error) { await this.services.redis.del(key); return null; }
+        entry = await this.services.store.get(key);
+        if(!entry) { return null; }
+        try { session = JSON.parse(entry.value); }
+        catch(error) { await this.services.store.del(key); return null; }
 
         result = await this.services.postgres.query(
             "SELECT u.id AS user_id, u.username, u.display_name, u.role, u.status, c.id AS character_id, c.name AS character_name, c.weapon_kind, c.armor_kind, c.image FROM users u JOIN characters c ON c.user_id=u.id WHERE u.id=$1 AND c.id=$2 LIMIT 1",
             [session.userId, session.characterId]
         );
         row = result.rows[0];
-        if(!row) { await this.services.redis.del(key); return null; }
+        if(!row) { await this.services.store.del(key); return null; }
         if(row.status === 'banned') { throw authError('Dieses Konto ist gesperrt.', 403, 'ACCOUNT_BANNED'); }
         if(row.status === 'suspended') { throw authError('Dieses Konto ist vorübergehend gesperrt.', 403, 'ACCOUNT_SUSPENDED'); }
         if(row.status !== 'active') { throw authError('Dieses Konto ist nicht aktiv.', 403, 'ACCOUNT_INACTIVE'); }
-        if(refresh !== false) { await this.services.redis.expire(key, this.sessionTtlSeconds); }
+        if(refresh !== false) { await this.services.store.touch(key, this.sessionTtlSeconds); }
 
         return {
             token: token,
@@ -261,7 +257,7 @@ class PlayerAuth {
 
     async destroySessionByToken(token: unknown) {
         if(!token) { return; }
-        await this.services.redis.del('bq:player:session:' + tokenHash(token));
+        await this.services.store.del('bq:player:session:' + tokenHash(token));
     }
 
     async destroySessionFromCookieHeader(cookieHeader: string | undefined) {
@@ -270,29 +266,17 @@ class PlayerAuth {
     }
 
     async destroySessionsByUserId(userId: unknown) {
-        var numericUserId = Number(userId), cursor = '0', removed = 0, result, keys, values, toDelete;
+        var numericUserId = Number(userId), toDelete: string[] = [];
         if(!Number.isInteger(numericUserId) || numericUserId <= 0) { return 0; }
 
-        do {
-            result = await this.services.redis.scan(cursor, {MATCH: 'bq:player:session:*', COUNT: 100});
-            cursor = String(result.cursor);
-            keys = result.keys || [];
-            if(!keys.length) { continue; }
+        (await this.services.store.entries('bq:player:session:')).forEach(function(entry) {
+            var payload;
+            try { payload = JSON.parse(entry.value); }
+            catch(ignoreInvalidSession) { return; }
+            if(Number(payload.userId) === numericUserId) { toDelete.push(entry.key); }
+        });
 
-            values = await this.services.redis.mGet(keys);
-            toDelete = [] as string[];
-            values.forEach(function(raw, index) {
-                var payload;
-                if(!raw) { return; }
-                try { payload = JSON.parse(raw); }
-                catch(ignoreInvalidSession) { return; }
-                if(Number(payload.userId) === numericUserId) { toDelete.push(keys![index]!); }
-            });
-
-            if(toDelete.length) { removed += await this.services.redis.del(toDelete); }
-        } while(cursor !== '0');
-
-        return removed;
+        return toDelete.length ? this.services.store.del(toDelete) : 0;
     }
 
     async setMuteForUser(userId: unknown, durationSeconds: unknown, reason: unknown) {
@@ -303,23 +287,21 @@ class PlayerAuth {
             until: until,
             reason: String(reason || '').trim().replace(/\s+/g, ' ').slice(0, 120)
         };
-        await this.services.redis.set('bq:player:mute:user:' + numericUserId, JSON.stringify(payload), {EX: seconds});
+        await this.services.store.set('bq:player:mute:user:' + numericUserId, JSON.stringify(payload), seconds);
         return {until: until, remainingSeconds: seconds, reason: payload.reason};
     }
 
     async getMuteForUser(userId: unknown) {
-        var numericUserId = Number(userId), key, raw, ttl, payload;
+        var numericUserId = Number(userId), key, entry, payload;
         if(!Number.isInteger(numericUserId) || numericUserId <= 0) { return null; }
         key = 'bq:player:mute:user:' + numericUserId;
-        raw = await this.services.redis.get(key);
-        if(!raw) { return null; }
-        ttl = await this.services.redis.ttl(key);
-        if(ttl <= 0) { await this.services.redis.del(key); return null; }
-        try { payload = JSON.parse(raw); }
-        catch(error) { await this.services.redis.del(key); return null; }
+        entry = await this.services.store.get(key);
+        if(!entry) { return null; }
+        try { payload = JSON.parse(entry.value); }
+        catch(error) { await this.services.store.del(key); return null; }
         return {
-            until: Number(payload.until) || (Date.now() + ttl * 1000),
-            remainingSeconds: ttl,
+            until: Number(payload.until) || (Date.now() + entry.ttl * 1000),
+            remainingSeconds: entry.ttl,
             reason: String(payload.reason || '').slice(0, 120)
         };
     }

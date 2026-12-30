@@ -5,6 +5,7 @@ import type {ServerMessage} from '../../shared/js/protocol';
 type State = {world: number; holder: string | null; armed: boolean; reset: boolean; database: boolean;
     voyager?: string; lastSeen?: number; seen?: {[name: string]: number[]}};
 // Krone fuer den Bezwinger des Skelettkoenigs; vom Segelschiff aus geht es in eine neue Welt.
+const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Messages = require('./message.cts') as import('./message.cts').Api,
@@ -29,13 +30,12 @@ PROGRESS.push('arena.json');
 
 function read() {
     var state: State = {world: 1, holder: null, armed: false, reset: false, database: false};
-    try { Object.assign(state, JSON.parse(fs.readFileSync(file(), 'utf8'))); } catch(e) {}
+    Object.assign(state, StateFile.load(file(), {}));
     return state;
 }
 
 function write(state: State) {
-    fs.writeFileSync(file() + '.tmp', JSON.stringify(state));
-    fs.renameSync(file() + '.tmp', file());
+    StateFile.writeAtomic(file(), JSON.stringify(state));
 }
 
 var state = read();
@@ -163,10 +163,9 @@ function archive() {
     // Gast-Ausruestung: je Name ein leerer Eintrag, damit alte Namen sie nicht aus dem Browser zurueckholen.
     var gear = path.join(dataDir(), 'gear.json');
     if(fs.existsSync(gear)) {
-        var worn = JSON.parse(fs.readFileSync(gear, 'utf8'));
+        var worn = StateFile.load(gear, {});
         fs.copyFileSync(gear, path.join(target, 'gear.json'));
-        fs.writeFileSync(gear + '.tmp', JSON.stringify(Object.fromEntries(Object.keys(worn).map(function(name) { return [name, {}]; }))));
-        fs.renameSync(gear + '.tmp', gear);
+        StateFile.writeAtomic(gear, JSON.stringify(Object.fromEntries(Object.keys(worn).map(function(name) { return [name, {}]; }))));
     }
     current.reset = false;
     write(current);

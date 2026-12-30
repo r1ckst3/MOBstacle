@@ -1,18 +1,23 @@
-// Web Worker (klassisch): mapData kommt aus world_client.js.
-declare function importScripts(...urls: string[]): void;
-declare const mapData: import('../../shared/js/mapdata.js').ClientMapData & {
+// Web Worker (klassisch): laedt world_client.json (auch eine im Welteditor veroeffentlichte) und rechnet die Gitter.
+var mapData: import('../../shared/js/mapdata.js').ClientMapData & {
     plateau: number[];
     grid: number[][];
     plateauGrid: number[][];
 };
 
-importScripts('../maps/world_client.js');
-
 onmessage = function () {
-    generateCollisionGrid();
-    generatePlateauGrid();
+    fetch('../maps/world_client.json').then(function(response) {
+        if(!response.ok) { throw new Error('HTTP ' + response.status); }
+        return response.json();
+    }).then(function(data) {
+        mapData = data;
+        generateCollisionGrid();
+        generatePlateauGrid();
 
-    postMessage(mapData);
+        postMessage(mapData);
+    }).catch(function(error) {
+        console.error('Could not load the map: ' + (error as Error).message);
+    });
 };
 
 function generateCollisionGrid() {
