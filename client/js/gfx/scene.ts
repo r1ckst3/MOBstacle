@@ -1,5 +1,6 @@
 // Liest je Bild aus dem Spiel ab, was die Effekte wissen muessen (docs/GRAFIK.md). Kein WebGL, kein DOM.
 import Weather from '../weather.js';
+import {zoneAt} from '../ambient.js';
 import {BURST_MS, ball, blastRadius} from '../hexfx.js';
 import {buildIndex, isOutside} from './tiles.js';
 import type {MapIndex, Spot} from './tiles.js';
@@ -71,6 +72,7 @@ export default class Scene {
     private lastTime = -1;
     private boss = 0;
     private indoors = false;
+    private snowing = false;
 
     constructor(game: SceneGame) { this.game = game; }
 
@@ -93,6 +95,7 @@ export default class Scene {
             lights: Light[] = [], emitters: Emitter[] = [], figures: Figure[] = [], shocks: Shock[] = [];
         this.lastTime = time;
         if(game.player) { this.indoors = !isOutside(game.map, game.player.gridX, game.player.gridY); }
+        this.snowing = Boolean(game.player) && zoneAt(game.map, game.player!.gridX, game.player!.gridY) === 'snow';
         const weather = this.weather(wall, night);
 
         function near(x: number, y: number, reach: number) {
@@ -267,17 +270,18 @@ export default class Scene {
             sky = forced ? {kind: forced, strength: 1} : Weather.forecast(wall, night > 0.6), strength = outside ? sky.strength : 0,
             storm = sky.kind === 'storm' ? strength : 0, rain = sky.kind ? strength : 0, gust = Math.sin(wall / 4100) * 0.5 + Math.sin(wall / 1700) * 0.3;
         let flash = 0;
-        if(storm) {
+        // Schneesturm: kein Blitz, dafuer mehr Wind
+        if(storm && !this.snowing) {
             const age = wall - Weather.strike(wall).at;
             flash = age >= 0 && age < 450 ? (1 - age / 450) * storm : 0;
         }
         // Der Regen faellt nach links, also weht auch der Wind dorthin.
-        return {rain, storm, fog: rain * 0.35, wind: outside ? -(10 + 18 * rain + 34 * storm) * (1 + gust * 0.5) : 0, flash};
+        return {rain, storm, fog: rain * 0.35, wind: outside ? -(10 + 18 * rain + 34 * storm + (this.snowing ? 40 * rain : 0)) * (1 + gust * 0.5) : 0, flash};
     }
 
     // Regentropfen platschen auf sichtbares Wasser: je Zeitfenster eine neue Stelle.
     private rainDrops(weather: Frame['weather'], time: number, camera: Frame['camera'], emit: EmitFn): void {
-        if(!weather.rain || !this.index) { return; }
+        if(!weather.rain || !this.index || this.snowing) { return; }
         const {width, height, mask} = this.index;
         for(let slot = 0; slot < 8; slot += 1) {
             const turn = Math.floor(time / 0.4 + slot / 8), seed = Math.abs(Math.sin(turn * 12.9898 + slot * 78.233) * 43758.5453) % 1, other = seed * 977 % 1,

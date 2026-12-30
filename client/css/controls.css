@@ -72,11 +72,9 @@ body.game.started:has(#achievements.active) #bq-joystick {
     box-sizing: border-box;
     border: 3px solid #dfc280;
     border-radius: 50%;
-    color: #fff5ce;
-    background: radial-gradient(circle at 35% 30%, #a24838, #512322 72%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%232b1718' d='M13 0h3v1h-3zM12 1h1v1h-1zM15 1h1v1h-1zM11 2h1v1h-1zM15 2h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM2 6h2v1h-2zM7 6h1v1h-1zM11 6h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM10 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM3 11h1v1h-1zM8 11h1v1h-1zM2 12h1v1h-1zM5 12h2v1h-2zM9 12h1v1h-1zM1 13h1v1h-1zM4 13h1v1h-1zM7 13h3v1h-3zM0 14h1v1h-1zM3 14h1v1h-1zM0 15h4v1h-4z'/%3E%3Cpath fill='%23f4f6ff' d='M13 1h2v1h-2zM12 2h2v1h-2zM11 3h2v1h-2zM10 4h2v1h-2zM9 5h2v1h-2zM8 6h2v1h-2zM7 7h2v1h-2zM6 8h2v1h-2zM6 9h1v1h-1z'/%3E%3Cpath fill='%239aa6c0' d='M14 2h1v1h-1zM13 3h1v1h-1zM12 4h1v1h-1zM11 5h1v1h-1zM10 6h1v1h-1zM9 7h1v1h-1zM8 8h1v1h-1zM7 9h1v1h-1z'/%3E%3Cpath fill='%23f2c14e' d='M3 7h1v1h-1zM3 8h2v1h-2zM4 9h2v1h-2zM5 10h2v1h-2zM6 11h2v1h-2zM7 12h2v1h-2zM1 14h2v1h-2z'/%3E%3Cpath fill='%238a5a32' d='M4 11h2v1h-2zM3 12h2v1h-2zM2 13h2v1h-2z'/%3E%3C/svg%3E") center / 62% no-repeat,
+        radial-gradient(circle at 35% 30%, #a24838, #512322 72%);
     box-shadow: 0 4px 0 #291b20, 0 6px 14px rgba(0,0,0,.44);
-    font: 700 17px/1 sans-serif;
-    text-shadow: 1px 2px #3b1412;
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;
@@ -109,7 +107,7 @@ body.game #healthbar::before, #bq-manabar::before { content: ''; position: absol
 body.game #healthbar::before { background: #2b2a30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath fill='%237a1620' d='M1 1h4v1h1V1h4v1h1v4h-1v1H9v1H8v1H7v1H4V9H3V8H2V7H1V6H0V2h1z'/%3E%3Cpath fill='%23e23b3b' d='M2 2h2v1h1v1h1V3h1V2h2v1h1v2H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V3h1z'/%3E%3Cpath fill='%23ffb0b0' d='M2 3h2v1H3v1H2z'/%3E%3C/svg%3E") center / contain no-repeat; }
 #bq-manabar::before { background: #2b2a30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23163a78' d='M4 0h1v1h1v2h1v1h1v4H7v1H6v1H3V9H2V8H1V4h1V3h1V1h1z'/%3E%3Cpath fill='%233f9bf0' d='M4 2h1v1h1v2h1v3H6v1H3V8H2V5h1V3h1z'/%3E%3Cpath fill='%23d8f0ff' d='M3 5h1v2H3z'/%3E%3C/svg%3E") center / contain no-repeat; }
 
-/* Zauberknopf links neben ATK */
+/* Zauberknopf links neben dem Schwert */
 #bq-magic-button { display: none; position: fixed; box-sizing: border-box; z-index: 135;
     right: calc(max(16px, env(safe-area-inset-right)) + clamp(62px, 17vw, 76px) + 12px);
     bottom: max(60px, calc(env(safe-area-inset-bottom) + 50px), calc(var(--bq-hud-height, 0px) + 8px));

@@ -89,8 +89,9 @@ const synth: Record<string, () => void> = {
 };
 
 // Dauerrauschen fuer den Regen; 0 = still.
-let drizzle: GainNode | null = null;
-function rain(volume: number) {
+let drizzle: GainNode | null = null, pitch: BiquadFilterNode | null = null;
+// howl: tiefes Fauchen fuer den Schneesturm statt Regenprasseln
+function rain(volume: number, howl = false) {
     if(!context || context.state !== 'running') { return; }
     if(!drizzle) {
         if(!volume) { return; }
@@ -106,7 +107,9 @@ function rain(volume: number) {
         gain.connect(context.destination);
         source.start(0);
         drizzle = gain;
+        pitch = filter;
     }
+    pitch!.frequency.setTargetAtTime(howl ? 520 + 220 * Math.sin(Date.now() / 1300) : 2200, context.currentTime, 0.3);
     drizzle.gain.setTargetAtTime(volume, context.currentTime, 0.4);
 }
 

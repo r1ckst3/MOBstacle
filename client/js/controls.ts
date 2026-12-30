@@ -24,6 +24,7 @@ export interface ControlsGame {
     castFireball(): boolean;
     castFireballAtCursor(): boolean;
     attackNearestAdjacentMob(): boolean;
+    swingSword?(sound: boolean): boolean;
 }
 
 export interface Controls {
@@ -174,9 +175,9 @@ export interface Controls {
                 self = this;
             button.id = 'bq-attack-button';
             button.type = 'button';
-            button.textContent = 'ATK';
-            button.setAttribute('aria-label', 'Gegner nebenan angreifen');
-            button.setAttribute('title', 'Gegner nebenan angreifen');
+            // Das Schwertsymbol kommt aus controls.css.
+            button.setAttribute('aria-label', 'Angreifen');
+            button.setAttribute('title', 'Angreifen');
             button.addEventListener('click', function(event) {
                 if(event.stopPropagation) { event.stopPropagation(); }
                 if(event.preventDefault) { event.preventDefault(); }
@@ -210,7 +211,9 @@ export interface Controls {
                typeof this.game.attackNearestAdjacentMob !== 'function') {
                 return false;
             }
-            return this.game.attackNearestAdjacentMob();
+            var attacked = this.game.attackNearestAdjacentMob();
+            if(this.game.swingSword) { this.game.swingSword(!attacked); }
+            return attacked;
         },
 
         attachTouchSurface: function(surface, onTap) {

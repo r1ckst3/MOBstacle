@@ -33,6 +33,8 @@ interface Window {
     BQAuthState?: {session?: {loggedIn?: boolean; character?: {id: number | string}} | null};
     BQAuth?: {openLogin(): void; getCharacterName(): string | null; isLoggedIn(): boolean};
     MobstacleWeather?: 'rain' | 'storm';
+    /** Zum Ansehen: Gegend erzwingen, solange das Schneegebiet noch fehlt. */
+    MobstacleZone?: 'lava' | 'snow';
     MobstacleNight?: number;
     /** Nebel zum Testen erzwingen, 0..1. */
     MobstacleFog?: number;

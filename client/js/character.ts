@@ -80,6 +80,8 @@ export interface Character extends EntityType {
     stop(): void;
     engage(character: EntityType): void;
     isAttacking(): boolean;
+    swinging?: boolean;
+    swing(): boolean;
     getOrientationTo(character: GridPos): number;
     isAttackedBy(character: {id: number}): boolean;
     addAttacker(character: Character): void;
@@ -159,6 +161,12 @@ export interface Character extends EntityType {
                 requested = animation,
                 direction;
 
+            // Ein Schlag per Knopf laeuft zu Ende, auch waehrend die Figur geht.
+            if(this.swinging && (animation === 'walk' || animation === 'idle') &&
+               this.currentAnimation && this.currentAnimation.name.slice(0, 3) === 'atk') {
+                return;
+            }
+
             if(!(this.currentAnimation && this.currentAnimation.name === "death")) {
                 this.flipSpriteX = false;
                 this.flipSpriteY = false;
@@ -211,8 +219,22 @@ export interface Character extends EntityType {
         },
 
         hit: function(orientation) {
+            this.swinging = false;
             this.setOrientation(orientation);
             this.animate("atk", this.atkSpeed, 1);
+        },
+
+        // Schlag ins Leere oder im Laufen: nur das Bild, der Kampf bleibt wie er ist.
+        swing: function() {
+            var self = this;
+            if(this.currentAnimation && this.currentAnimation.name.slice(0, 3) === 'atk') { return false; }
+            this.swinging = false;
+            this.animate("atk", this.atkSpeed, 1, function() {
+                self.swinging = false;
+                if(self.isMoving()) { self.walk(); } else { self.idle(); }
+            });
+            this.swinging = true;
+            return true;
         },
 
         walk: function(orientation) {

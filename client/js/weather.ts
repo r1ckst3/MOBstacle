@@ -1,5 +1,7 @@
 import nextFrame from './frames.js';
 import Sfx from './sfx.js';
+import {ASH, BLIZZARD, EMBERS, FLAKES, fade, fall, zoneAt} from './ambient.js';
+import type {ZoneMap} from './ambient.js';
 
 // Wetter aus der Uhrzeit berechnet, damit alle Spieler dasselbe sehen.
 const SLOT_MS = 4 * 60000,
@@ -29,10 +31,38 @@ function strike(now: number) {
 
 function start(game: WeatherGame) {
     const canvas = document.createElement('canvas'), context = canvas.getContext('2d')!;
-    let last = 0, heard = 0;
+    let last = 0, heard = 0, shown = 0, lava = 0, snow = 0;
+    // eigene Ebene: laeuft in jedem Bild und bleibt auch ueber der Grafik-Ebene sichtbar
+    const air = document.createElement('canvas'), airContext = air.getContext('2d')!;
+    air.id = 'bq-ambient';
+    air.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
+    air.setAttribute('aria-hidden', 'true');
     canvas.id = 'bq-weather';
     canvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
     canvas.setAttribute('aria-hidden', 'true');
+
+    // Funken, Asche und Flocken, solange man in der Gegend ist.
+    function ambient(now: number) {
+        const renderer = game.renderer!, player = game.player!, source = renderer.canvas || document.getElementById('entities') as HTMLCanvasElement,
+            width = Math.ceil(source.width / renderer.scale), height = Math.ceil(source.height / renderer.scale),
+            zone = zoneAt(game.map, player.gridX, player.gridY), passed = Math.min(100, now - shown);
+        shown = now;
+        // drinnen sofort weg, draussen weich ueber die Grenze
+        const inside = player.gridX >= 112 || player.gridY >= (game.map && game.map.outdoor || 314);
+        lava = inside ? 0 : fade(lava, zone === 'lava', passed);
+        snow = inside ? 0 : fade(snow, zone === 'snow', passed);
+        // ueber der Grafik-Ebene (falls an), sonst ueber den hohen Kacheln
+        const anchor = document.getElementById('gfx') || document.getElementById('foreground');
+        if(anchor && anchor.nextSibling !== air) { anchor.parentNode!.insertBefore(air, anchor.nextSibling); }
+        if(air.width !== width || air.height !== height) {
+            air.width = width;
+            air.height = height;
+        }
+        airContext.clearRect(0, 0, width, height);
+        fall(airContext, ASH, lava * 0.85, width, height, renderer.camera, now);
+        fall(airContext, EMBERS, lava, width, height, renderer.camera, now);
+        fall(airContext, FLAKES, snow * 0.95, width, height, renderer.camera, now);
+    }
 
     function sound() { return !game.audioManager || game.audioManager.enabled; }
 
@@ -58,7 +88,9 @@ function start(game: WeatherGame) {
     function frame() {
         const now = Date.now();
         nextFrame(frame);
-        if(now - last < 40 || !game.started || !game.renderer || !game.player) { return; }
+        if(!game.started || !game.renderer || !game.player) { return; }
+        ambient(now);
+        if(now - last < 40) { return; }
         last = now;
         const night = (game.nightDark || 0) > 0.6,
             sky: Sky = window.MobstacleWeather ? {kind: window.MobstacleWeather, strength: 1} : forecast(now, night),
@@ -70,7 +102,8 @@ function start(game: WeatherGame) {
             strength = outside ? sky.strength : 0, foreground = document.getElementById('foreground');
         let i;
 
-        Sfx.rain(sound() && sky.kind ? sky.strength * (outside ? 1 : 0.25) * (sky.kind === 'storm' ? 0.16 : 0.09) : 0);
+        // Im Schneegebiet heult statt des Regens der Sturm.
+        Sfx.rain(sound() && sky.kind ? sky.strength * (outside ? 1 : 0.25) * (snow > 0.5 ? 0.22 : sky.kind === 'storm' ? 0.16 : 0.09) : 0, snow > 0.5);
         if(!canvas.parentNode && foreground) { foreground.parentNode!.insertBefore(canvas, foreground); }
         if(canvas.width !== width || canvas.height !== height) {
             canvas.width = width;
@@ -79,12 +112,20 @@ function start(game: WeatherGame) {
         context.clearRect(0, 0, width, height);
         if(!strength) { return; }
 
-        const storm = sky.kind === 'storm';
-        context.fillStyle = 'rgba(30,40,70,' + (storm ? 0.3 : 0.18) * strength + ')';
+        // Schneesturm: weisser Schleier und quer treibende Flocken, kein Blitz und kein Donner.
+        if(snow > 0) {
+            context.fillStyle = 'rgba(205,220,240,' + 0.2 * strength * snow + ')';
+            context.fillRect(0, 0, width, height);
+            fall(context, BLIZZARD, strength * snow, width, height, camera, now, 2);
+            if(snow >= 1) { return; }
+        }
+
+        const storm = sky.kind === 'storm', wet = strength * (1 - snow);
+        context.fillStyle = 'rgba(30,40,70,' + (storm ? 0.3 : 0.18) * wet + ')';
         context.fillRect(0, 0, width, height);
 
         // Regen: schraege Striche, an die Welt geheftet, mit Spritzern.
-        context.strokeStyle = 'rgba(175,205,255,' + 0.55 * strength + ')';
+        context.strokeStyle = 'rgba(175,205,255,' + 0.55 * wet + ')';
         context.lineWidth = 1;
         context.beginPath();
         const drops = Math.round(width * height / (storm ? 650 : 1100)), slant = storm ? 3 : 1;
@@ -96,13 +137,13 @@ function start(game: WeatherGame) {
             context.lineTo(x - slant, y + 6);
         }
         context.stroke();
-        context.fillStyle = 'rgba(200,225,255,' + 0.6 * strength + ')';
+        context.fillStyle = 'rgba(200,225,255,' + 0.6 * wet + ')';
         for(i = 0; i < drops / 5; i += 1) {
             const turn = Math.floor(now / 140) + i;
             context.fillRect(Math.floor(hash(turn * 31 + i) * width), Math.floor(hash(turn * 17 + i * 3) * height), 2, 1);
         }
 
-        if(storm) {
+        if(storm && !snow) {
             const s = strike(now), age = now - s.at;
             if(age >= 0 && age < 450) {
                 context.fillStyle = 'rgba(225,235,255,' + (age < 90 || (age > 160 && age < 230) ? 0.6 : 0.25 * (1 - age / 450)) + ')';
@@ -127,7 +168,7 @@ interface WeatherGame {
     nightDark?: number;
     audioManager?: {enabled: boolean} | null;
     player?: {gridX: number; gridY: number} | null;
-    map?: {outdoor?: number} | null;
+    map?: ZoneMap | null;
     renderer?: {camera: {x: number; y: number}; scale: number; canvas?: HTMLCanvasElement} | null;
 }
 
