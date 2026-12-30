@@ -200,9 +200,10 @@ body.game #armor { left: 276px; }
 /* Hilfefenster: keine Rollbalken */
 body.game #instructions { overflow-x: hidden; }
 body.game #instructions h1 { margin: 3% 0 0; }
-body.game #instructions ul { margin: 2% 6% 0 0; padding-left: 0; font-size: 12px; line-height: 1.25; }
+body.game #instructions ul { margin: 2% 6% 0; padding-left: 0; font-size: 12px; line-height: 1.25; }
 body.game #instructions ul li { margin: 4px 0; overflow-wrap: break-word; }
 body.game #instructions p { margin-top: 4px; }
+body.game #instructions li > .icon { top: 0; }
 
 /* Verbindungsfehler auf Deutsch (das alte Bild traegt englischen Text) */
 .error #background { background: #000; }
@@ -224,6 +225,10 @@ body.game #instructions ul li { display: flow-root; }
 @media (min-width: 1500px) and (min-height: 800px) {
     body.game #instructions ul { font-size: 17px; }
 }
+/* Tablet: etwas groessere Schrift */
+@media (pointer: coarse) and (min-width: 1001px) and (min-height: 501px) and (max-width: 1500px) {
+    body.game #instructions ul { font-size: 14px; }
+}
 /* Handy: die kleine Schriftrolle ist zu niedrig, darum als Blatt ueber den ganzen Bildschirm */
 @media (max-width: 1000px), (max-height: 500px) {
     body.game #instructions { position: fixed; top: 8px; left: 8px; right: 8px; bottom: 8px; margin: 0; width: auto; height: auto;
@@ -242,3 +247,9 @@ body.game #instructions ul li { display: flow-root; }
     body.game:has(#instructions.active) #bq-gfx-button { display: none !important; }
 }
 #instructions .bq-help-columns > .bq-help-note { flex-basis: 100%; }
+
+/* Meldungen ueber der Leiste: in der Leiste lagen sie quer ueber den Trankfaechern */
+@media (min-width: 801px) {
+    body.game #notifications { top: auto; bottom: 100%; margin-bottom: 4px; pointer-events: none; }
+    body.game #notifications span:not(:empty) { width: fit-content; margin: 0 auto; padding: 0 12px; border-radius: 6px; background: rgba(27, 26, 31, .8); }
+}

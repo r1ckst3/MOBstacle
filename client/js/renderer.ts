@@ -287,6 +287,7 @@ export interface Renderer {
     shadowObjects(): ShadowObject[];
     drawShades(): void;
     drawHighTiles(ctx: Ctx): void;
+    drawWitchHouse?(roof: boolean): void;
     drawBackground(ctx: Ctx, color: string): void;
     drawFPS(): void;
     drawDebugInfo(): void;
@@ -1536,19 +1537,29 @@ export interface Renderer {
             context.restore();
         },
 
+        // Das Hexenhaus ist ein einziges Bild: ganz unter den Figuren (wer davor steht, bleibt sichtbar),
+        // nur das Dach (die begehbaren oberen Reihen) noch einmal darueber (wer dahinter steht, ist verdeckt).
+        drawWitchHouse: function(roof) {
+            var witch = this.game.map && this.game.map.witch, camera = this.camera, s = this.scale, image = this.witchHouse;
+            if(typeof Image === 'undefined' || !witch) { return; }
+            var house = witch.house;
+            if(!(house.x < camera.gridX + camera.gridW + 2 && house.x + 7 > camera.gridX - 2 &&
+                 house.y < camera.gridY + camera.gridH + 2 && house.y + 9 > camera.gridY - 2)) { return; }
+            if(!image) {
+                image = this.witchHouse = new Image();
+                image.src = 'img/common/witchhouse.png?v=3';
+            }
+            if(!image.width) { return; }
+            var h = roof ? 32 : 144;
+            this.context.drawImage(image, 0, 0, image.width, image.height * h / 144,
+                house.x * 16 * s, house.y * 16 * s, 112 * s, h * s);
+        },
+
         drawWitch: function() {
             var context = this.context, s = this.scale, camera = this.camera, witch = this.game.map && this.game.map.witch,
-                now = Date.now(), image = this.witchHouse, list = this.game.witchPotions;
+                now = Date.now(), list = this.game.witchPotions;
             if(typeof Image !== 'undefined' && witch) {
-                var house = witch.house, pot = witch.cauldron, i;
-                if(house.x < camera.gridX + camera.gridW + 2 && house.x + 7 > camera.gridX - 2 &&
-                   house.y < camera.gridY + camera.gridH + 2 && house.y + 9 > camera.gridY - 2) {
-                    if(!image) {
-                        image = this.witchHouse = new Image();
-                        image.src = 'img/common/witchhouse.png?v=3';
-                    }
-                    if(image.width) { context.drawImage(image, house.x * 16 * s, house.y * 16 * s, 112 * s, 144 * s); }
-                }
+                var pot = witch.cauldron, i;
                 if(pot.x > camera.gridX - 2 && pot.x < camera.gridX + camera.gridW + 2 && pot.y > camera.gridY - 2 && pot.y < camera.gridY + camera.gridH + 2) {
                     var px = pot.x * 16, py = pot.y * 16, box = function(x: number, y: number, w: number, h: number, color: string) {
                         context.fillStyle = color;
@@ -2431,12 +2442,14 @@ export interface Renderer {
                 this.drawPen(false);
                 this.drawMarks();
                 this.drawWebs();
+                this.drawWitchHouse?.(false);
                 this.drawEntities();
                 KingFx.draw(this);
                 this.drawHomes(true);
                 this.drawArena?.(true);
                 this.drawPen(true);
                 this.drawDragon();
+                this.drawWitchHouse?.(true);
                 this.drawWitch();
                 this.drawComets();
                 this.drawFireballs();
