@@ -483,6 +483,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
     moveBrainEntity: function(entity, x, y) {
         if(!entity || !this.isValidPosition(x, y) ||
             (entity.type === 'mob' && entity.poultry !== 'rooster' && this.map.isProtectedSpawnTile && this.map.isProtectedSpawnTile(x, y))) { return false; }
+        if(Date.now() < ((entity as {yieldUntil?: number}).yieldUntil || 0)) { return false; }
         if(entity.type === 'npc' && (require('./talking.cts') as import('./talking.cts').Api).held(entity as {talks?: Record<string, number>})) { return false; }
         if(entity.type === 'mob' && typeof entity.move === 'function') {
             entity.noteStep(entity.x, entity.y, Date.now());

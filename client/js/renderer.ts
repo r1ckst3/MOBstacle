@@ -260,6 +260,7 @@ export interface Renderer {
     drawReflections(col: number, row: number): void;
     drawWitch(): void;
     drawWebs(): void;
+    caveFloor(): Set<number>;
     drawDragon(): void;
     drawProc(entity: Drawn): void;
     drawSign(entity: Drawn): void;
@@ -1517,7 +1518,7 @@ export interface Renderer {
             for(var y = camera.gridY - 1; y <= camera.gridY + camera.gridH; y += 1) {
                 for(var x = camera.gridX - 1; x <= camera.gridX + camera.gridW; x += 1) {
                     var h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
-                    if(h % 9 > 1 || !map.isColliding(x, y) || map.isColliding(x, y + 1) || !isDark(map, x, y + 1)) { continue; }
+                    if(h % 9 > 1 || !map.isColliding(x, y) || !this.caveFloor().has((y + 1) * 4096 + x)) { continue; }
                     var flip = h % 2 ? -1 : 1, ox = (x * 16 + (flip < 0 ? 16 : 0)) * s, oy = y * 16 * s,
                         angles = [0, .39, .79, 1.18, 1.57];
                     context.beginPath();
@@ -1553,6 +1554,27 @@ export interface Renderer {
             var h = roof ? 32 : 144;
             this.context.drawImage(image, 0, 0, image.width, image.height * h / 144,
                 house.x * 16 * s, house.y * 16 * s, 112 * s, h * s);
+        },
+
+        // Boden der Hoehlen: von den Toren aus erreichbar, einmal je Karte berechnet.
+        caveFloor: function() {
+            var map = this.game.map as unknown as {dark: {x: number; y: number; w: number; h: number}[]; doors?: Record<string, {x: number; y: number}>;
+                    isColliding(x: number, y: number): boolean; isOutOfBounds(x: number, y: number): boolean},
+                self = this as unknown as {floorOf?: unknown; floorTiles?: Set<number>};
+            if(self.floorOf === map && self.floorTiles) { return self.floorTiles; }
+            var seen = new Set<number>(), queue: [number, number][] = [];
+            function add(x: number, y: number) {
+                var key = y * 4096 + x;
+                if(!seen.has(key) && !map.isOutOfBounds(x, y) && !map.isColliding(x, y) && isDark(map, x, y)) { seen.add(key); queue.push([x, y]); }
+            }
+            Object.values(map.doors || {}).forEach(function(door) { add(door.x, door.y); });
+            for(var i = 0; i < queue.length; i += 1) {
+                var at = queue[i]!;
+                add(at[0] - 1, at[1]); add(at[0] + 1, at[1]); add(at[0], at[1] - 1); add(at[0], at[1] + 1);
+            }
+            self.floorOf = map;
+            self.floorTiles = seen;
+            return seen;
         },
 
         drawWitch: function() {

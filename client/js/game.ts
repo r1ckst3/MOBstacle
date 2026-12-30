@@ -243,6 +243,7 @@ export interface Game {
     sendHello(player?: GamePlayer): void;
     getMouseGridPosition(): Point;
     makeCharacterGoTo(character: CharacterType, x: number, y: number): void;
+    bumpInto(x: number, y: number): void;
     makeCharacterTeleportTo(character: Thing, x: number, y: number): void;
     faceChessBoard(character: Thing, x: number, y: number): void;
     makePlayerGoTo(x: number, y: number): void;
@@ -2123,6 +2124,14 @@ export interface Game {
                 y = Math.floor((my / s + c.y) / ts);
 
                 return { x: x, y: y };
+        },
+
+        // Gegen eine Figur gelaufen: der Server laesst Begleiter ausweichen.
+        bumpInto: function(x, y) {
+            var self = this as unknown as {bumpedAt?: number};
+            if(!this.isNpcAt(x, y) || this.currentTime - (self.bumpedAt || 0) < 700) { return; }
+            self.bumpedAt = this.currentTime;
+            this.client.sendNpcInteract(this.getEntityAt(x, y) as Parameters<typeof this.client.sendNpcInteract>[0], 1);
         },
 
         makeCharacterGoTo: function(character, x, y) {

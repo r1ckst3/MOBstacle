@@ -25,6 +25,7 @@ export interface ControlsGame {
     castFireballAtCursor(): boolean;
     attackNearestAdjacentMob(): boolean;
     swingSword?(): boolean;
+    bumpInto?(x: number, y: number): void;
 }
 
 export interface Controls {
@@ -504,6 +505,7 @@ export interface Controls {
                 furthest = i;
                 if(map.isDoor && map.isDoor(x, y)) { break; }
             }
+            if(!furthest && game.bumpInto) { game.bumpInto(x0 + direction[0], y0 + direction[1]); }
             for(n = furthest; n >= 1; n -= 1) {
                 x = x0 + direction[0] * n;
                 y = y0 + direction[1] * n;

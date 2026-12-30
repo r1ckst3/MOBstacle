@@ -354,7 +354,11 @@ module.exports = Player = Character.extend<PlayerClass>({
                 var npc = self.server.getEntityById(message[1]);
                 if(npc && npc.type === 'npc') {
                     var npcDistance = Math.abs(self.x - npc.x) + Math.abs(self.y - npc.y);
-                    if(npcDistance <= 2) {
+                    // 1 = nur angerempelt (controls.ts): Begleiter weichen aus, sonst passiert nichts
+                    if(message[2] === 1) {
+                        if(npcDistance <= 2) { (require('./yield.cts') as import('./yield.cts').Api).touch(self.server, npc, self); }
+                    }
+                    else if(npcDistance <= 2) {
                         (require('./talking.cts') as import('./talking.cts').Api).start(npc, self.id, message[2]);
                         Progress.talk(self, npc);
                     }
