@@ -66,6 +66,7 @@ export interface Npc extends Entity {
     mark?: number;
     home?: Point;
     leader?: string | null;
+    homeward?: {path: Point[]; at: number} | null;
     nextStepAt?: number;
     nextStrikeAt?: number;
 }

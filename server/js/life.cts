@@ -530,7 +530,7 @@ function tick(world: Town, now: number) {
             return;
         }
         // wird gerade von anderer Stelle gefuehrt (Begleiter, Cowboy) oder ist tot
-        if(npc.isDead || (npc === world.champion && npc.owner !== null) || npc.leader) {
+        if(npc.isDead || (npc === world.champion && npc.owner !== null) || npc.leader || npc.homeward) {
             if(m.state !== 'idle' || m.path.length) { rest(m, now, 0); }
             return;
         }

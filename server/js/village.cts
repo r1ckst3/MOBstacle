@@ -43,6 +43,7 @@ var JOKES = [
     'Was ist braun, klebrig und läuft durch die Wüste? Ein Karamel.'
 ];
 var COWBOY_STEP_MS = 180;
+const Homeward = require('./homeward.cts') as import('./homeward.cts').Api;
 
 var distance = function(a: Point, b: Point) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); };
 var key = function(player: Player) { return String(player.name).toLowerCase(); };
@@ -180,7 +181,7 @@ function talk(world: World, player: Player, npc: Npc) {
     } else if(npc.village === 'cowboy') {
         if(!p.cowboy) { say(world, npc, player, 'Howdy! Ich genieße nur die Aussicht.'); }
         else if(npc.leader && npc.leader !== player.name) { say(world, npc, player, 'Ich laufe schon mit jemand anderem.'); }
-        else { npc.leader = player.name; say(world, npc, player, 'Howdy! Verlaufen? Ich? ... Na gut, geh voran.'); }
+        else { npc.leader = player.name; npc.homeward = null; say(world, npc, player, 'Howdy! Verlaufen? Ich? ... Na gut, geh voran.'); }
     } else if(npc.village === 'farmer') {
         if(p.ready && p.ready.farmer) {
             say(world, npc, player, 'Die Riesenratte ist erledigt! Hier ist deine Belohnung.');
@@ -265,6 +266,8 @@ function tick(world: World, now: number) {
             .filter(function(player: Player) { return player.name === cowboy.leader; })[0];
         if(!leader || leader.isDead) {
             cowboy.leader = null;
+            // gestorben: zurueck dorthin, wo er gewartet hat (nur abgemeldet: er bleibt stehen)
+            if(leader && cowboy.home && !Homeward.send(world, cowboy, cowboy.home)) { warp(world, cowboy, cowboy.home.x, cowboy.home.y); }
         } else if(distance(cowboy, village.npcs.finder!) <= 4) {
             var found = record(leader);
             found.cowboy = false;
@@ -282,6 +285,7 @@ function tick(world: World, now: number) {
             world.brains[cowboy.id]!.stepToward(leader.x, leader.y);
         }
     }
+    if(!cowboy.leader) { Homeward.step(world, cowboy, now); }
     if(now - (village.markedAt || 0) >= 1500) {
         village.markedAt = now;
         Object.keys(village.npcs).concat('cowboy').forEach(function(name) {

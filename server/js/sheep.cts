@@ -2,7 +2,7 @@
 import type {World, Player, Npc, Point} from '../types/game.cts';
 import type {JournalEntry} from '../../shared/js/protocol';
 type Pen = import('../../shared/js/mapdata').SheepPen;
-type Sheep = Npc & {name: string; spot: Point; penned: boolean; leader: string | null; at: number; passable: boolean; sheepQuest: boolean};
+type Sheep = Npc & {name: string; spot: Point; penned: boolean; leader: string | null; at: number; passable: boolean; sheepQuest: boolean; origin?: Point | null};
 export type Flock = {farmer: Npc; sheep: Sheep[]; until: number};
 type Farmer = Npc & {sheepQuest: boolean; at: number; goal: Point | null};
 type SheepWorld = World & {flock?: Flock | null; sheepFarmer?: Farmer | null; sheepAt?: number; sheepMarkedAt?: number; sheepSignAt?: number;
@@ -11,6 +11,7 @@ type Saved = {round: number; active: boolean; nextAt: number; food: {[name: stri
     penned: {[sheep: string]: string}; owed?: {[name: string]: number}};   // owed: noch abzuholende Schafe
 // Wanderquest: ein Bauer bleibt immer am Gehege, seine drei Schafe muessen mit Futter heimgelockt werden.
 const StateFile = require('./state-file.cts') as import('./state-file.cts').Api;
+const Homeward = require('./homeward.cts') as import('./homeward.cts').Api;
 var fs = require('fs') as typeof import('fs'),
     path = require('path') as typeof import('path'),
     Messages = require('./message.cts') as import('./message.cts').Api,
@@ -319,6 +320,9 @@ function talk(world: World, player: Player, npc: Npc) {
     else if(sheep.leader && sheep.leader !== player.name && leaderOf(w, sheep) && gap(sheep, leaderOf(w, sheep)!) <= 12) {
         say(world, npc, player, 'Mäh! (Es läuft gerade ' + sheep.leader + ' nach.)');
     } else {
+        // wo es vor dem ersten Mitnehmen stand: dorthin laeuft es, wenn der Fuehrende stirbt
+        sheep.origin = sheep.origin || {x: sheep.spot.x, y: sheep.spot.y};
+        sheep.homeward = null;
         sheep.leader = player.name;
         sheep.at = 0;
         say(world, npc, player, 'Määäh! (' + sheep.name + ' folgt dir.)');
@@ -334,11 +338,20 @@ function move(world: SheepWorld, sheep: Sheep, to: Point) {
     world.moveBrainEntity(sheep, to.x, to.y);
 }
 
+function goHome(world: SheepWorld, sheep: Sheep) {
+    sheep.leader = null;
+    if(sheep.origin && Homeward.send(world, sheep, sheep.origin)) { sheep.spot = sheep.origin; }
+    sheep.origin = null;
+}
+
 function follow(world: SheepWorld, pen: Pen, sheep: Sheep, now: number) {
     var leader = leaderOf(world, sheep), flock = world.flock!.sheep;
     sheep.at = now + FOLLOW_MS;
-    // tot oder weg: stehen bleiben und warten
-    if(!leader) { return; }
+    if(!leader) {
+        // nur abgemeldet: stehen bleiben und warten; gestorben: zurueck an den alten Platz
+        if(players(world).some(function(p) { return p.name === sheep.leader && p.isDead; })) { goHome(world, sheep); }
+        return;
+    }
     var next: Point | null = null;
     if(penGap(pen, leader) <= NEAR_PEN && penGap(pen, sheep) <= 3 * NEAR_PEN) {
         next = step(world, sheep, freeInPen(world, pen, flock, sheep), SEARCH);
@@ -412,6 +425,7 @@ function tick(world: World, now: number) {
         return;
     }
     flock.sheep.forEach(function(sheep) {
+        if(!sheep.leader && Homeward.step(w, sheep, now)) { return; }
         if(now < sheep.at) { return; }
         if(sheep.leader) { follow(w, pen!, sheep, now); }
         else { wander(w, pen!, sheep, now); }

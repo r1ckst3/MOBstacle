@@ -6,6 +6,7 @@ var Messages = require('./message.cts') as import('./message.cts').Api,
     Utils = require('./utils.cts') as import('./utils.cts').Api,
     Types = require('../../shared/js/gametypes') as typeof import('../../shared/js/gametypes');
 
+const Homeward = require('./homeward.cts') as import('./homeward.cts').Api;
 const Stretch = require('../../shared/js/stretch') as typeof import('../../shared/js/stretch');
 var HOME = {x: 37, y: 210},
     STEP_MS = 160,
@@ -48,6 +49,7 @@ function spawn(world: World) {
 
 // Spruenge (Tueren, Heimkehr) gehen nicht Schritt fuer Schritt.
 function warp(world: World, champion: Champion, x: number, y: number) {
+    champion.homeward = null;
     var spot = freeNear(world, x, y);
     world.pushToAdjacentGroups(champion.group, new Messages.Destroy(champion));
     champion.setPosition(spot.x, spot.y);
@@ -71,6 +73,7 @@ function talk(world: World, player: Player) {
         champion.seeking.add(player.name);
         return say(world, champion, player, 'Beweise dich: Erlege einen Riesen, dann folge ich dir!');
     }
+    champion.homeward = null;
     champion.owner = player.id;
     champion.ownerName = player.name;
     champion.maxHitPoints = champion.hitPoints = 2 * player.maxHitPoints;
@@ -143,16 +146,18 @@ function tick(world: World, now: number) {
 
     if(champion.owner !== null && (!owner || owner.isDead)) {
         // Herr tot: er muss sich neu beweisen. Nur abgemeldet: die Wuerde bleibt.
-        if(owner ? owner.isDead : world.fallen && world.fallen.has(champion.ownerName!)) {
+        const died = owner ? owner.isDead : Boolean(world.fallen && world.fallen.has(champion.ownerName!));
+        if(died) {
             champion.worthy.delete(champion.ownerName!);
             if(owner) { world.pushToPlayer(owner, {serialize: function() { return [Types.Messages.ANNOUNCEMENT, 'Du bist gefallen. Der Krieger folgt dir erst nach einem neuen Bosskill.']; }}); }
         }
         champion.owner = null;
         champion.hitPoints = champion.maxHitPoints;
-        warp(world, champion, champion.home.x, champion.home.y);
+        // nach einem Tod laeuft er heim; ohne Weg (z. B. aus einer Hoehle) oder nach Abmeldung springt er
+        if(!died || !Homeward.send(world, champion, champion.home)) { warp(world, champion, champion.home.x, champion.home.y); }
         return;
     }
-    if(!owner) { return; }
+    if(!owner) { Homeward.step(world, champion, now); return; }
     if(distance(champion, owner) > LOST) { return warp(world, champion, owner.x, owner.y); }
 
     var mob = enemy(world, champion, owner),
