@@ -2,7 +2,7 @@
 import Weather from '../weather.js';
 import {zoneAt} from '../ambient.js';
 import {BURST_MS, ball, blastRadius} from '../hexfx.js';
-import {buildIndex, isOutside} from './tiles.js';
+import {buildIndex, caveExits, isDark, isOutside} from './tiles.js';
 import type {MapIndex, Spot} from './tiles.js';
 import type {Emitter, Figure, Frame, Light, Shock, TileMasks} from './types.js';
 import type {Game, Thing} from '../game.js';
@@ -27,6 +27,7 @@ const HIT_MS = 150,
     WINDOW: Color = [1, 0.76, 0.4],
     CAVE: Color = [0.95, 0.6, 0.34],
     LAVA: Color = [1, 0.36, 0.08],
+    LAVAGLOW: Color = [1.9, 1.05, 0.2],
     COMET: Color = [1, 0.55, 0.16],
     RED: Color = [1, 0.16, 0.16],
     GOLD: Color = [1, 0.85, 0.47],
@@ -34,7 +35,10 @@ const HIT_MS = 150,
     MANA: Color = [0.35, 0.67, 1],
     BOLT: Color = [0.62, 0.78, 1],
     HOLO: Color = [0.3, 0.65, 1],
+    SKY: Color = [1, 0.95, 0.78],
+    MOON: Color = [0.5, 0.66, 1],
     DOWN: readonly [number, number] = [0, 1],
+    UP: readonly [number, number] = [0, -1],
     SWORDS: Record<string, Color | undefined> = {redsword: FLAME, bluesword: ICE, goldensword: GOLD};
 
 const clamp = (value: number, low = 0, high = 1) => Math.max(low, Math.min(high, value));
@@ -72,6 +76,7 @@ export default class Scene {
     private lastTime = -1;
     private boss = 0;
     private indoors = false;
+    private cave = false;
     private snowing = false;
 
     constructor(game: SceneGame) { this.game = game; }
@@ -91,12 +96,14 @@ export default class Scene {
     read(time: number): SceneState {
         const game = this.game, {camera: view, scale, canvas} = game.renderer, now = game.currentTime, wall = Date.now(), index = this.tiles(),
             camera = {x: view.x, y: view.y, width: canvas.width / scale, height: canvas.height / scale},
-            dt = this.lastTime < 0 ? 0 : clamp(time - this.lastTime, 0, 0.1), night = clamp(game.nightDark || 0),
+            dt = this.lastTime < 0 ? 0 : clamp(time - this.lastTime, 0, 0.1), outdoorNight = clamp(game.nightDark || 0),
             lights: Light[] = [], emitters: Emitter[] = [], figures: Figure[] = [], shocks: Shock[] = [];
         this.lastTime = time;
         if(game.player) { this.indoors = !isOutside(game.map, game.player.gridX, game.player.gridY); }
+        if(game.player) { this.cave = isDark(game.map, game.player.gridX, game.player.gridY); }
         this.snowing = Boolean(game.player) && zoneAt(game.map, game.player!.gridX, game.player!.gridY) === 'snow';
-        const weather = this.weather(wall, night);
+        // In Hoehlen ist es immer Nacht; wie hell der Tag draussen ist, sieht man nur an den Ausgaengen.
+        const night = this.cave ? 1 : outdoorNight, weather = this.weather(wall, night);
 
         function near(x: number, y: number, reach: number) {
             return x > camera.x - reach && y > camera.y - reach && x < camera.x + camera.width + reach && y < camera.y + camera.height + reach;
@@ -112,6 +119,13 @@ export default class Scene {
         }
 
         this.readMap(index, night, light, emit);
+        if(this.cave) {
+            for(const exit of caveExits(game.map)) {
+                const color = !exit.day ? CAVE : outdoorNight > 0.5 ? MOON : SKY, power = exit.day ? 1.2 : 0.45;
+                light('window', exit.x, exit.y, exit.day ? 46 : 30, color, power, false);
+                light('cave', exit.x, exit.y, exit.day ? 72 : 40, color, power, false, exit.up ? UP : DOWN);
+            }
+        }
         const boss = this.readFigures(now, night, near, figures, light, emit, shock);
         this.boss = dt ? this.boss + clamp(boss - this.boss, -dt * 0.8, dt * 0.8) : boss;
 
@@ -175,7 +189,7 @@ export default class Scene {
         this.rainDrops(weather, time, camera, emit);
         this.updateMasks(index);
 
-        return {time, dt, camera, scale, night, indoors: this.indoors, boss: this.boss, weather, lights, emitters, figures, shocks, sun: this.sun(night, weather)};
+        return {time, dt, camera, scale, night, cave: this.cave, indoors: this.indoors, boss: this.boss, weather, lights, emitters, figures, shocks, sun: this.sun(night, weather)};
     }
 
     private readMap(index: MapIndex, night: number, light: LightFn, emit: EmitFn): void {
@@ -191,7 +205,8 @@ export default class Scene {
             emit('fire', 'fire:' + id, spot.x, spot.y, 0.7);
         });
         spots(index.lava, (spot, id) => {
-            light('lava', spot.x, spot.y, 56, LAVA, 0.55, false);
+            // Im Dunkeln ist Lava selbst eine Lichtquelle: weiter Schein in Gelborange.
+            light('lava', spot.x, spot.y, 56 + 52 * night, night > 0.5 ? LAVAGLOW : LAVA, 0.55 + 0.65 * night, false);
             emit('lava', 'lava:' + id, spot.x, spot.y, 0.5);
         });
         // Fenster und Hoehlen leuchten erst mit der Daemmerung.

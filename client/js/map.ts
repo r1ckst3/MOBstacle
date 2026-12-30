@@ -20,6 +20,7 @@ export interface GameMap extends Pick<MapData, 'width' | 'height' | 'tilesize' |
     // Fehlt in der Datei: null (dragon, outdoor, voyage: Vorgabe).
     dayNight: Loaded<'dayNight'> | null;
     cave: Loaded<'cave'> | null;
+    dark?: Loaded<'dark'> | null;
     witch: Loaded<'witch'> | null;
     furniture: Loaded<'furniture'> | null;
     saloon?: Loaded<'saloon'> | null;
@@ -156,6 +157,7 @@ export interface GameMap extends Pick<MapData, 'width' | 'height' | 'tilesize' |
             this.animated = map.animated;
 
             this.cave = map.cave || null;
+            this.dark = map.dark || null;
             this.witch = map.witch || null;
             this.homes = map.homes || [];
             this.furniture = map.furniture || null;

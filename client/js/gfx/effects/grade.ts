@@ -117,7 +117,7 @@ export default function grade(): Effect {
                 kit.drawFullscreen();
             }
             final.run(output, {image: input.texture, pools: map.texture}, {
-                camera, mood: [frame.night, frame.boss, frame.indoors ? 1 : 0, weather.rain], day: [...sun.color, sun.strength],
+                camera, mood: [frame.cave ? 0 : frame.night, frame.boss, frame.indoors ? 1 : 0, weather.rain], day: [...sun.color, sun.strength],
                 extra: [weather.storm, frame.reducedMotion ? 0 : weather.flash], veiled: veiled ? 1 : 0
             });
             return true;

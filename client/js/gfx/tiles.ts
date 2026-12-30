@@ -96,7 +96,8 @@ export function buildIndex(map: IndexedMap): MapIndex {
         }
     }
     for(const pool of pools.values()) {
-        if(pool.n >= 5) { index.lava.push({x: pool.x / pool.n * 16 + 8, y: pool.y / pool.n * 16 + 8}); }
+        // auch schmale Stroeme leuchten
+        if(pool.n >= 2) { index.lava.push({x: pool.x / pool.n * 16 + 8, y: pool.y / pool.n * 16 + 8}); }
     }
     shapeCoast(map, mask);
     findCaves(map, index);
@@ -127,6 +128,22 @@ function findCaves(map: IndexedMap, index: MapIndex): void {
                 map.homes.some(home => Math.abs(home.arch.x - px) < 24 && Math.abs(home.arch.y - py) < 40);
         if(!house) { index.caves.push({x: px, y: py}); }
     }
+}
+
+/** Liegt das Feld in einer dunklen Hoehle (tools/map/torches.cts)? */
+export function isDark(map: {dark?: readonly {x: number; y: number; w: number; h: number}[] | null}, x: number, y: number): boolean {
+    return (map.dark || []).some(area => x >= area.x && x < area.x + area.w && y >= area.y && y < area.y + area.h);
+}
+
+/** Lichtschein an einem Ein- oder Ausgang einer Hoehle, in Weltpixeln. `day`: fuehrt ins Freie; `up`: er faellt nach oben ein. */
+export interface Exit {x: number; y: number; day: boolean; up: boolean}
+
+export function caveExits(map: Pick<GameMap, 'width' | 'grid' | 'doors' | 'outdoor' | 'dark'>): Exit[] {
+    return Object.keys(map.doors).flatMap(key => {
+        const i = Number(key) - 1, x = i % map.width, y = Math.floor(i / map.width), to = map.doors[key]!;
+        if(!isDark(map, x, y)) { return []; }
+        return [{x: x * 16 + 8, y: y * 16 + 8, day: isOutside(map, to.x, to.y), up: map.grid?.[y - 1]?.[x] !== 1}];
+    });
 }
 
 /** Haeuser und Hoehlen liegen rechts bzw. unterhalb der Oberwelt (wie in weather.ts). */

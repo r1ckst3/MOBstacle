@@ -144,6 +144,7 @@ export interface Game {
     questSpots?: QuestSpot[];
     lights?: (Point & {radius: number})[];
     nightDark?: number;
+    caveDark?: boolean;
     nightCovered?: boolean;
     /** Nebel am Ort der eigenen Figur, 0..1 (fog.ts). */
     fogNow?: number;

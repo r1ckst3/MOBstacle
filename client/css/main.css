@@ -154,7 +154,7 @@ footer, header, hgroup, menu, nav, section {
 
     #weapon, #armor {image-rendering:pixelated;}
 
-    #achievements, #achievements li, .coin, #achievement-notification, #coinsparks, #previous, #next {background:url('../img/1/achievements.png?v=20261230-schwert-3');image-rendering:pixelated;}
+    #achievements, #achievements li, .coin, #achievement-notification, #coinsparks, #previous, #next {background:url('../img/1/achievements.png?v=20261230-hoehlen-2');image-rendering:pixelated;}
     #achievements {font-family:'GraphicPixel'; position:absolute;top:50%;left:50%;z-index:1000;opacity:0;pointer-events:none;transition:0.4s top ease, 0.4s opacity linear;}
     #achievements li {clear:both;position:relative;}
     #achievements li .coin, #achievements li .achievement-name {float:left;}
@@ -315,7 +315,7 @@ footer, header, hgroup, menu, nav, section {
 
 	    .upscaled #logo, .upscaled #logosparks, .upscaled .left-ornament, .upscaled .right-ornament, .upscaled #character, .upscaled #character div, .upscaled .button, .upscaled .button div, .upscaled #respawn, .upscaled #scroll, .upscaled #instructions, .upscaled .icon, .upscaled #tilt, .upscaled .parchment-left, .upscaled .parchment-middle, .upscaled .parchment-right, .upscaled .avatar, .upscaled .close, .upscaled .ribbon .top, .upscaled .ribbon .bottom {background-image:url('../img/3/spritesheet.png?v=mob1');}
 	    .upscaled #bar-container, .upscaled #healthbar, .upscaled .barbutton, .upscaled #chatbox {background-image:url('../img/3/barsheet.png');}
-	    .upscaled #achievements, .upscaled #achievements li, .upscaled .coin, .upscaled #achievement-notification, .upscaled #coinsparks, .upscaled #previous, .upscaled #next {background:url('../img/3/achievements.png?v=20261230-schwert-3');}
+	    .upscaled #achievements, .upscaled #achievements li, .upscaled .coin, .upscaled #achievement-notification, .upscaled #coinsparks, .upscaled #previous, .upscaled #next {background:url('../img/3/achievements.png?v=20261230-hoehlen-2');}
 
         body {background:radial-gradient(circle, rgba(0,0,0,0) 360px, rgba(0,0,0,1) 1200px), url('../img/3/wood2.png') no-repeat 1587px 138px, url('../img/3/wood2.png') no-repeat 51px 519px, url('../img/3/wood3.png') no-repeat 228px 219px, url('../img/3/wood.png') repeat, #000; background-size:auto, 15px auto, 15px auto, 60px auto, 384px;}
         #logo, #logosparks, .left-ornament, .right-ornament, #character, #character div, .button, .button div, #respawn, #scroll, #instructions, .icon, .avatar, .close, #note, .ribbon .top, .ribbon .bottom {background-size:1266px auto;}
@@ -453,7 +453,7 @@ footer, header, hgroup, menu, nav, section {
 
 	    .upscaled #logo, .upscaled #logosparks, .upscaled .left-ornament, .upscaled .right-ornament, .upscaled #character, .upscaled #character div, .upscaled .button, .upscaled .button div, .upscaled #respawn, .upscaled #scroll, .upscaled #instructions, .upscaled .icon, .upscaled #tilt, .upscaled .parchment-left, .upscaled .parchment-middle, .upscaled .parchment-right, .upscaled .avatar, .upscaled .close, .upscaled .ribbon .top, .upscaled .ribbon .bottom {background-image:url('../img/2/spritesheet.png?v=mob1');}
 	    .upscaled #bar-container, .upscaled #healthbar, .upscaled .barbutton, .upscaled #chatbox {background-image:url('../img/2/barsheet.png');}
-	    .upscaled #achievements, .upscaled #achievements li, .upscaled .coin, .upscaled #achievement-notification, .upscaled #coinsparks, .upscaled #previous, .upscaled #next {background:url('../img/2/achievements.png?v=20261230-schwert-3');}
+	    .upscaled #achievements, .upscaled #achievements li, .upscaled .coin, .upscaled #achievement-notification, .upscaled #coinsparks, .upscaled #previous, .upscaled #next {background:url('../img/2/achievements.png?v=20261230-hoehlen-2');}
 
         body {background:radial-gradient(circle, rgba(0,0,0,0) 240px, rgba(0,0,0,1) 800px), url('../img/2/wood.png') repeat, #000; background-size:auto, 256px;}
         #logo, #logosparks, .left-ornament, .right-ornament, #character, #character div, .button, .button div, #respawn, #scroll, #instructions, .icon, .avatar, .close, #note, .ribbon .top, .ribbon .bottom {background-size:844px auto;}
@@ -592,7 +592,7 @@ footer, header, hgroup, menu, nav, section {
 
 	    .upscaled #logo, .upscaled #logosparks, .upscaled .left-ornament, .upscaled .right-ornament, .upscaled #character, .upscaled #character div, .upscaled .button, .upscaled .button div, .upscaled #respawn, .upscaled #scroll, .upscaled #instructions, .upscaled .icon, .upscaled #tilt, .upscaled .parchment-left, .upscaled .parchment-middle, .upscaled .parchment-right, .upscaled .avatar, .upscaled .close, .upscaled .ribbon .top, .upscaled .ribbon .bottom {background-image:url('../img/2/spritesheet.png?v=mob1');}
 	    .upscaled #bar-container, .upscaled #healthbar, .upscaled .barbutton, .upscaled #chatbox {background-image:url('../img/2/barsheet.png');}
-	    .upscaled #achievements, .upscaled #achievements li, .upscaled .coin, .upscaled #achievement-notification, .upscaled #coinsparks, .upscaled #previous, .upscaled #next {background:url('../img/2/achievements.png?v=20261230-schwert-3');}
+	    .upscaled #achievements, .upscaled #achievements li, .upscaled .coin, .upscaled #achievement-notification, .upscaled #coinsparks, .upscaled #previous, .upscaled #next {background:url('../img/2/achievements.png?v=20261230-hoehlen-2');}
 
         body {background:radial-gradient(circle, rgba(0,0,0,0) 240px, rgba(0,0,0,1) 800px), url('../img/2/wood.png') repeat, #000; background-size:auto, 256px;}
         #logo, #logosparks, .left-ornament, .right-ornament, #character, #character div, .button, .button div, #respawn, #scroll, #instructions, .icon, .avatar, .close, #note, .ribbon .top, .ribbon .bottom {background-size:844px auto;}

@@ -312,7 +312,7 @@ export default function water(): Effect {
             programs.glint.use();
             programs.glint.world(frame);
             programs.glint.texture('field', b.texture);
-            const sun = frame.sun.strength * 0.75, moon = frame.night * (1 - Math.min(1, rain + storm)) * 0.6;
+            const sun = frame.sun.strength * 0.75, moon = (frame.cave ? 0 : frame.night) * (1 - Math.min(1, rain + storm)) * 0.6;
             programs.glint.set('sky', sun * frame.sun.color[0] + moon * 0.6 + flash * 0.4, sun * frame.sun.color[1] + moon * 0.78 + flash * 0.45,
                 sun * frame.sun.color[2] + moon + flash * 0.5);
             programs.glint.set('amount', frame.reducedMotion ? 0 : frame.quality === 3 ? 0.55 : 0.35);

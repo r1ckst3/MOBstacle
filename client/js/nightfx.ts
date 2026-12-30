@@ -1,4 +1,6 @@
 import nextFrame from './frames.js';
+import {buildIndex, caveExits, isDark} from './gfx/tiles.js';
+import type {Exit, MapIndex} from './gfx/tiles.js';
 const DayCycle = window.BQDayCycle;
 
 const TORCH = 1747,
@@ -19,7 +21,7 @@ function darkness(now: number, value?: unknown) {
 function start(game: NightGame) {
     const canvas = document.createElement('canvas'),
         context = canvas.getContext('2d')!;
-    let last = 0, night = 0;
+    let last = 0, night = 0, cave = false, indexed: unknown = null, index: MapIndex | null = null, exits: Exit[] = [];
 
     canvas.id = 'bq-night-fx';
     // Groesse auch ohne frisches Stylesheet richtig.
@@ -63,8 +65,8 @@ function start(game: NightGame) {
         context.clearRect(0, 0, width, height);
         if(!game.nightCovered) {
             const sky = context.createLinearGradient(0, 0, 0, height);
-            sky.addColorStop(0, 'rgba(6,10,48,' + 0.74 * dark + ')');
-            sky.addColorStop(1, 'rgba(18,8,44,' + 0.64 * dark + ')');
+            sky.addColorStop(0, cave ? 'rgba(5,4,9,.95)' : 'rgba(6,10,48,' + 0.74 * dark + ')');
+            sky.addColorStop(1, cave ? 'rgba(5,4,9,.95)' : 'rgba(18,8,44,' + 0.64 * dark + ')');
             context.fillStyle = sky;
             context.fillRect(0, 0, width, height);
             // Abend- und Morgenrot waehrend der Uebergaenge.
@@ -112,6 +114,26 @@ function start(game: NightGame) {
                 for(const dx of [-44, 44]) { for(const dy of [-30, 30]) { light(x + dx, y + dy, 80 * flicker, '255,170,70'); } }
             }
         }
+        // Lava ist auch eine Lichtquelle: gelboranger Schein.
+        for(const pool of index!.lava) {
+            const x = pool.x - camera.x, y = pool.y - camera.y;
+            if(x > -100 && y > -100 && x < width + 100 && y < height + 100) { light(x, y, 92, '255,165,35'); }
+        }
+        if(cave) {
+            // Durch Ein- und Ausgaenge faellt ein Lichtschein.
+            const moon = (window.MobstacleNight !== undefined ? window.MobstacleNight : darkness(now, game.map!.dayNight)) > 0.5;
+            for(const exit of exits) {
+                const x = exit.x - camera.x, y = exit.y - camera.y;
+                if(x < -80 || y < -80 || x > width + 80 || y > height + 80) { continue; }
+                const color = !exit.day ? '255,170,90' : moon ? '130,170,255' : '255,244,200', step = exit.up ? -1 : 1;
+                light(x, y, exit.day ? 44 : 30, color);
+                if(exit.day) {
+                    // der Schein reicht ein Stueck in den Raum hinein
+                    light(x, y + step * 18, 40, color);
+                    light(x, y + step * 36, 30, color);
+                }
+            }
+        }
         game.forEachVisibleTileIndex(function(index) {
             const tile = game.map!.data[index];
             if(tile === TORCH || (Array.isArray(tile) && tile.indexOf(TORCH) >= 0)) {
@@ -124,7 +146,7 @@ function start(game: NightGame) {
             }
         }, 2);
 
-        if(game.nightCovered) { return; }
+        if(game.nightCovered || cave) { return; }
         // Gluehwuermchen, an die Welt geheftet.
         context.globalCompositeOperation = 'lighter';
         for(i = 0; i < 26; i += 1) {
@@ -149,14 +171,21 @@ function start(game: NightGame) {
             foreground.parentNode!.insertBefore(canvas, foreground);
         }
         game.nightDark = dark;
-        night = dark;
+        if(indexed !== game.map.data) {
+            indexed = game.map.data;
+            index = buildIndex(game.map);
+            exits = caveExits(game.map);
+        }
+        const player = game.player;
+        cave = game.caveDark = !!player && isDark(game.map, player.gridX!, player.gridY!);
+        night = cave ? 1 : dark;
         // Am Tag nichts zeichnen: nur einmal leeren (spart Akku).
-        if(dark <= 0) {
+        if(night <= 0) {
             game.lights = [];
             context.clearRect(0, 0, canvas.width, canvas.height);
             return;
         }
-        draw(dark, now);
+        draw(night, now);
     }
     nextFrame(frame);
 }
@@ -164,6 +193,8 @@ function start(game: NightGame) {
 interface Lit {
     x: number;
     y: number;
+    gridX?: number;
+    gridY?: number;
     kind?: number;
     itemKind?: string;
     flame?: unknown;
@@ -173,12 +204,14 @@ interface Lit {
 interface NightGame {
     started: boolean;
     nightDark?: number;
+    /** Der Spieler steht in einer dunklen Hoehle. */
+    caveDark?: boolean;
     /** Die HD-2D-Ebene zeichnet die Nacht selbst (gfx/layer.ts). */
     nightCovered?: boolean;
     lights?: {x: number; y: number; radius: number}[];
     player?: Lit | null;
     renderer?: {camera: {x: number; y: number}; scale: number; canvas?: HTMLCanvasElement} | null;
-    map?: Pick<import('./map.js').GameMap, 'width' | 'data' | 'dayNight' | 'homes' | 'arena' | 'dragon'> | null;
+    map?: Pick<import('./map.js').GameMap, 'width' | 'height' | 'data' | 'grid' | 'doors' | 'outdoor' | 'dark' | 'coast' | 'dayNight' | 'homes' | 'arena' | 'dragon'> | null;
     marks?: {x: number; y: number; impact: number}[];
     fireballs: {x: number; y: number; step: [number, number]; length: number; startedAt: number; msPerTile: number; spell?: string}[];
     forEachEntity(callback: (entity: Lit) => void): void;

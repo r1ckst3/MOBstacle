@@ -16,7 +16,9 @@ const MAX_FIGURES = 24,
 
 /** Nachtschleier aus nightfx.ts: Farbe und Deckkraft oben und unten. */
 const NIGHT = `
+uniform float cave;
 vec4 veil(float y, float night) {
+    if(cave > .5) { return vec4(vec3(5., 4., 9.) / 255. * .95, .95); }
     float alpha = mix(.74, .64, y) * night, dusk = .8 * night * (1. - night);
     vec3 sky = mix(vec3(6., 10., 48.), vec3(18., 8., 44.), y) / 255.;
     return vec4(vec3(1., .47, .157) * dusk + sky * alpha * (1. - dusk), dusk + alpha * (1. - dusk));
@@ -179,7 +181,7 @@ void main() {
 // Lichtkarte: RGB farbiger Schein, A wie weit der Nachtschleier offen ist.
 const LIGHTMAP = `
 uniform vec2 size;
-uniform float night;
+uniform float night, moonlight;
 uniform vec4 lights[${MAX_LIGHTS}];
 uniform vec4 tint[${MAX_LIGHTS}];
 uniform int lightCount;
@@ -214,7 +216,7 @@ void main() {
     edge = step(.9, r.z);
     // Mond von links oben: Form und Lichtrand bleiben auch ohne Fackel lesbar
     float moon = max(0., dot(n, vec2(-.55, -.83)));
-    glow += vec3(.3, .42, .75) * night * moon * (.14 + .3 * edge);
+    glow += vec3(.3, .42, .75) * moonlight * moon * (.14 + .3 * edge);
 #endif
 #if QUALITY > 2
     // Kronen, Daecher und Figuren stehen ueber dem Boden und bekommen nur wenig Schatten ab
@@ -442,8 +444,11 @@ class LightEffect implements Effect {
                 power = light.intensity * weight * (light.direction ? 0.5 : 1);
             this.place.set([light.x, light.y, light.radius * beat, Math.min(1.2, power)], i * 4);
             // Fenster und Hoehlen sind Flaechen, ihr Schatten waere nur stoerend hart
-            this.tint.set([light.color[0] * power * day, light.color[1] * power * day, light.color[2] * power * day,
-                weight * (light.kind === 'window' || light.kind === 'cave' ? 0.5 : 0.95)], i * 4);
+            // Lava faerbt ihre Umgebung im Dunkeln deutlich gelborange, nicht nur heller
+            const warm = light.kind === 'lava' ? day * (1 + 2.4 * frame.night) : day;
+            this.tint.set([light.color[0] * power * warm, light.color[1] * power * warm, light.color[2] * power * warm,
+                // Lavaglut steigt ueber die Randfelsen: fast ohne Schatten
+                weight * (light.kind === 'lava' ? 0.15 : light.kind === 'window' || light.kind === 'cave' ? 0.5 : 0.95)], i * 4);
             // Wer das Licht selbst traegt, wirft darin keinen Schatten
             this.skip[i] = figures.findIndex(figure => holds(figure, light)) + 1;
             // Getragenes Licht und Fenster strahlen in den Kaskaden schwaecher, sonst ueberstrahlt der Kern Gesicht und Wand
@@ -550,6 +555,7 @@ class LightEffect implements Effect {
         lit.place(frame, originX, originY, width, height);
         this.uniforms(lit, count);
         gl.uniform1f(lit.at('night'), frame.night);
+        gl.uniform1f(lit.at('moonlight'), frame.cave ? 0 : frame.night);
         if(level > 2) {
             gl.uniform4fv(lit.at('maskRect'), maskRect(frame.masks));
             gl.uniform4f(lit.at('probeRect'), probes ? probes[0] : 0, probes ? probes[1] : 0, 0, 0);
@@ -565,6 +571,7 @@ class LightEffect implements Effect {
         compose.use(output.framebuffer, output.width, output.height, final);
         compose.place(frame, originX, originY, width, height);
         gl.uniform1f(compose.at('night'), frame.night);
+        gl.uniform1f(compose.at('cave'), frame.cave ? 1 : 0);
         if(relief) {
             const power = sun.strength / (Math.hypot(sun.direction[0], sun.direction[1]) || 1);
             gl.uniform2f(compose.at('sunFrom'), -sun.direction[0] * power, -sun.direction[1] * power);

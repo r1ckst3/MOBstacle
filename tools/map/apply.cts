@@ -143,6 +143,9 @@ function build(clientMap: ClientMap, serverMap: ServerMap, originalClient: Clien
     // Auch die uebrigen Blumen duerfen unter nichts liegen, sonst stehen sie als Grasfleck auf Daechern.
     clientMap.data = clientMap.data.map(v => (Array.isArray(v) && v.length > 1 && [606, 626, 646].includes(v[0]!) ? [155].concat(v.slice(1)) : v));
     console.log('Wegraender: ' + (require('./paths.cts') as import('./paths.cts').Api).smooth(clientMap) + ' harte Kanten geglaettet');
+    // Nach der Streckung (Zeilen stehen fest), vor der Arena: Hoehlen verdunkeln und sparsam beleuchten.
+    const light = (require('./torches.cts') as import('./torches.cts').Api).apply(clientMap, serverMap, seed());
+    console.log('Hoehlenlicht: ' + light.dark.length + ' dunkle Bereiche, ' + light.torches + ' Fackeln und ' + light.stands + ' Kerzenstaender neu, ' + light.lit + ' Bosshoehlen');
     // Nach der Streckung: die Kellerarena kommt in eigene Zeilen ganz unten.
     (require('./arena.cts') as import('./arena.cts').Api).apply(clientMap, serverMap);
 }

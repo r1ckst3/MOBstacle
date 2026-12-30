@@ -134,6 +134,7 @@ export interface RendererGame {
     questSpots?: (Point & {icon: number})[];
     lights?: (Point & {radius: number})[];
     nightDark?: number;
+    caveDark?: boolean;
     updater?: {updateCameraView?(x: number, y: number): boolean} | null;
     /** Nebel: an dieser Weltstelle nichts beschriften (fog.ts). */
     fogHides?: (x: number, y: number) => boolean;
@@ -972,7 +973,7 @@ export interface Renderer {
                     this.context.restore();
                 }
 
-                if(this.game.nightDark! > 0.5 && entity.kind === Types.Entities.WARRIOR && !entity.isDead && this.drawTorch) {
+                if((this.game.caveDark || this.game.nightDark! > 0.5) && entity.kind === Types.Entities.WARRIOR && !entity.isDead && !entity.frog && this.drawTorch) {
                     this.drawTorch(entity);
                 }
             }
@@ -1488,7 +1489,7 @@ export interface Renderer {
                     context.restore();
                 }
                 if(entity.crown && self.drawCrown) { self.drawCrown(entity); }
-                if(game.nightDark! > 0.5 && entity.kind === Types.Entities.WARRIOR && !entity.frog && self.drawTorch) { self.drawTorch(entity); }
+                if((game.caveDark || game.nightDark! > 0.5) && entity.kind === Types.Entities.WARRIOR && !entity.frog && self.drawTorch) { self.drawTorch(entity); }
                 context.restore();
             });
             // Glanz auf dem Glas
@@ -2035,7 +2036,7 @@ export interface Renderer {
         // Jede Figur hat hoechstens einen Schatten: Sonne und fremde Lichter werden als Richtungen addiert.
         // So kippt er weich mit; heben sich zwei Seiten auf, verblasst er, statt doppelt zu erscheinen.
         figureShadow: function(x, y) {
-            var night = this.game.nightDark || 0, sun = this.sun(), day = sun.alpha * (1 - night),
+            var night = this.game.caveDark ? 1 : this.game.nightDark || 0, sun = this.sun(), day = sun.alpha * (1 - night),
                 reach = Math.hypot(sun.lean, sun.length) || 1,
                 // nach hinten (oben), wie bei Haeusern und Baeumen
                 vx = day * sun.lean / reach, vy = -day * sun.length / reach,
@@ -2153,7 +2154,7 @@ export interface Renderer {
         drawShades: function() {
             var self = this, m = this.game.map, camera = this.camera, s = this.scale, layer: HTMLCanvasElement, paint: CanvasRenderingContext2D, sun: Sun, night: boolean, objects: ShadowObject[], left: number, top: number;
             if(!m || !m.grid || !this.tileset || typeof document === 'undefined' || !document.createElement) { return; }
-            night = this.game.nightDark! > 0.5;
+            night = !!this.game.caveDark || this.game.nightDark! > 0.5;
             sun = this.sun();
             objects = this.shadowObjects();
             layer = this.shadeLayer || (this.shadeLayer = document.createElement('canvas'));

@@ -94,6 +94,8 @@ export interface Frame {
     /** 0 Tag bis 1 tiefe Nacht. */
     night: number;
     indoors: boolean;
+    /** In einer dunklen Hoehle: `night` ist dann 1, und der Schleier ist viel dichter. */
+    cave?: boolean;
     /** Boss oder Endgegner in der Naehe, 0..1 weich eingeblendet. */
     boss: number;
     weather: {rain: number; storm: number; fog: number; /** Wind in Weltpixeln je Sekunde. */ wind: number; /** 0..1, klingt nach einem Blitz ab. */ flash: number};

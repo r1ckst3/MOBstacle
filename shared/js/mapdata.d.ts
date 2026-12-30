@@ -104,6 +104,8 @@ export interface ClientMapData extends MapData {
     animated: {[tile: string]: {l: number; d?: number}};
     musicAreas?: MapArea[];
     cave?: ClientCave;
+    /** Dunkle Hoehlen (tools/map/torches.cts). */
+    dark?: Rect[];
     witch?: ClientWitch;
     coast?: Coast;
     furniture?: Furniture;
