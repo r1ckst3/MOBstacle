@@ -57,6 +57,7 @@ function mimeType(filepath: string) {
             '.jpeg': 'image/jpeg',
             '.gif': 'image/gif',
             '.svg': 'image/svg+xml',
+            '.xml': 'application/xml; charset=utf-8',
             '.ico': 'image/x-icon',
             '.mp3': 'audio/mpeg',
             '.ogg': 'audio/ogg',

@@ -1,0 +1,18 @@
+# Mobstacle
+
+> Free multiplayer browser game (MMO) in pixel art. Play at https://mobstacle.rickert.cc/ - no download, no account. German and English.
+
+Mobstacle is a fork of Mozilla BrowserQuest (by Little Workshop), heavily reworked and extended by Stefan Rickert with his children and Claude Sonnet 5.6. It is not an official Mozilla release.
+
+- Features: quests with a journal, monsters and boss fights, achievements, day/night and weather, chess, memory and a tavern with card games
+- Devices: PC, phone and tablet with a current browser
+- How to start: open https://mobstacle.rickert.cc/, choose a hero name, press play
+
+## Deutsch
+
+Mobstacle ist ein kostenloses Mehrspieler-Browserspiel (MMO) in Pixelgrafik. Spielen unter https://mobstacle.rickert.cc/, ohne Download und ohne Konto.
+
+## Links
+
+- [Play](https://mobstacle.rickert.cc/)
+- [Source code and documentation](https://github.com/r1ckst3/MOBstacle)
