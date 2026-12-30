@@ -232,7 +232,28 @@ export interface Updater {
                     start = late >= 0 && late < 50 ? c.stepCarry : now,
                     horizontal = c.orientation === Types.Orientations.LEFT || c.orientation === Types.Orientations.RIGHT,
                     sign = c.orientation === Types.Orientations.LEFT || c.orientation === Types.Orientations.UP ? -1 : 1,
-                    axis: 'x' | 'y' = horizontal ? 'x' : 'y';
+                    axis: 'x' | 'y' = horizontal ? 'x' : 'y',
+                    to = c.path && c.path[c.step], from = c.path && c.path[c.step - 1];
+
+                if(to && from && to[0] !== from[0] && to[1] !== from[1]) {
+                    var x0 = c.x, y0 = c.y, stepX = to[0] - from[0], stepY = to[1] - from[1];
+                    duration *= Math.SQRT2;
+                    c.movement.start(start,
+                        function(value) {
+                            c.x = x0 + stepX * value;
+                            c.y = y0 + stepY * value;
+                            c.hasMoved();
+                        },
+                        function() {
+                            c.x = x0 + stepX * 16;
+                            c.y = y0 + stepY * 16;
+                            c.stepCarry = c.movement.startTime + duration;
+                            c.hasMoved();
+                            c.nextStep();
+                        },
+                        0, 16, duration);
+                    return;
+                }
 
                 c.movement.start(start,
                                  function(value) {

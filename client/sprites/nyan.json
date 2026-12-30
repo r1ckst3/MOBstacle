@@ -7,6 +7,10 @@
 			"length": 6,
 			"row": 0
 		},
+		"walk_downright": {"length": 4, "row": 6},
+		"idle_downright": {"length": 6, "row": 7},
+		"walk_upright": {"length": 4, "row": 8},
+		"idle_upright": {"length": 2, "row": 9},
 		"walk_down": {
 			"length": 4,
 			"row": 1

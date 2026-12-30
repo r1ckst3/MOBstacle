@@ -1,5 +1,5 @@
 var names = [
-    'agent', 'axe', 'bat', 'beachnpc', 'bluesword',
+    'agent', 'axe', 'bat', 'spider', 'spiderboss', 'beachnpc', 'bluesword',
     'boss', 'chest', 'clotharmor', 'coder', 'crab', 'death',
     'deathknight', 'desertnpc', 'eye', 'firefox', 'forestnpc', 'goblin',
     'witch', 'goldenarmor', 'goldensword', 'guard', 'hand',

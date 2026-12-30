@@ -417,6 +417,10 @@ class Brain {
             {x: this.entity.x, y: this.entity.y + 1},
             {x: this.entity.x, y: this.entity.y - 1}
         ];
+        ([[1, 1], [-1, 1], [1, -1], [-1, -1]] as [number, number][]).forEach(function(this: Brain, d) {
+            var x = this.entity.x + d[0], y = this.entity.y + d[1];
+            if(this.isWalkable(x, this.entity.y) && this.isWalkable(this.entity.x, y)) { choices.push({x: x, y: y}); }
+        }, this);
 
         choices.sort(function() { return Math.random() - 0.5; });
         for(var i = 0; i < choices.length; i += 1) {
@@ -482,7 +486,7 @@ class Brain {
             queue = [start],
             gap = function(tile: Point) { return Math.abs(tile.x - targetX) + Math.abs(tile.y - targetY); },
             best = start,
-            offsets = NEIGHBOURS.slice().sort(function(a, b) {
+            offsets = NEIGHBOURS.concat([[1, 1], [-1, 1], [1, -1], [-1, -1]] as [number, number][]).sort(function(a, b) {
                 var towards = function(offset: [number, number]) {
                     return (offset[0] * (targetX - start.x) + offset[1] * (targetY - start.y) > 0 ? 2 : 0) +
                         (Boolean(offset[0]) === horizontal ? 1 : 0);
@@ -504,6 +508,8 @@ class Brain {
             for(j = 0; j < offsets.length; j += 1) {
                 next = {x: tile.x + offsets[j]![0], y: tile.y + offsets[j]![1], first: null};
                 key = tileKey(next.x, next.y);
+                if(offsets[j]![0] && offsets[j]![1] && ((next.x === targetX && next.y === targetY) ||
+                   !this.isWalkable(next.x, tile.y) || !this.isWalkable(tile.x, next.y))) { continue; }
                 next.first = tile.first || next;
                 if(next.x === targetX && next.y === targetY) {
                     return taken.has(key) && tile === start ? null : next.first;

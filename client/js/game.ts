@@ -372,7 +372,7 @@ export interface Game {
             this.mana = 0;
 
             this.spriteNames = ["hand", "sword", "loot", "target", "talk", "sparks", "shadow16", "rat", "skeleton", "skeleton2", "spectre", "boss", "deathknight",
-                                "ogre", "crab", "snake", "eye", "bat", "goblin", "witch", "wizard", "guard", "king", "villagegirl", "villager", "coder", "agent", "rick", "scientist", "nyan", "priest",
+                                "ogre", "crab", "snake", "eye", "bat", "spider", "spiderboss", "goblin", "witch", "wizard", "guard", "king", "villagegirl", "villager", "coder", "agent", "rick", "scientist", "nyan", "priest",
                                 "sorcerer", "octocat", "beachnpc", "forestnpc", "desertnpc", "lavanpc", "sheep", "blacksheep", "chick", "hen", "rooster", "clotharmor", "leatherarmor", "mailarmor",
                                 "platearmor", "redarmor", "goldenarmor", "firefox", "death", "sword1", "axe", "chest",
                                 "sword2", "redsword", "bluesword", "goldensword", "item-sword2", "item-axe", "item-redsword", "item-bluesword", "item-goldensword", "item-leatherarmor", "item-mailarmor",
@@ -1978,6 +1978,16 @@ export interface Game {
                 entity.disengage();
             }
             if(entity instanceof Npc) { entity.paceStep(this.currentTime); }
+            if((entity as {leaps?: boolean}).leaps && Math.max(Math.abs(entity.gridY - y), Math.abs(entity.gridX - x)) > 1) {
+                var fromX = entity.x, fromY = entity.y;
+                this.settleEntity(entity);
+                var toX = entity.x, toY = entity.y;
+                entity.movement.start(this.currentTime, function(t: number) {
+                    entity.x = fromX + (toX - fromX) * t / 100;
+                    entity.y = fromY + (toY - fromY) * t / 100 - Math.sin(t / 100 * Math.PI) * 12;
+                }, function() { entity.x = toX; entity.y = toY; }, 0, 100, 260);
+                return;
+            }
             if(!entity.followStep(x, y)) {
                 this.settleEntity(entity);
             }
@@ -2017,7 +2027,7 @@ export interface Game {
             if(dx === undefined) {
                 var facing = ({1: [0, -16], 2: [0, 16], 3: [-16, 0], 4: [16, 0]} as Record<number, [number, number]>)[this.player.orientation] || [0, 16];
                 dx = facing[0];
-                dy = facing[1];
+                dy = this.player.slant ? this.player.slant * 16 : facing[1];
             }
             this.client.sendCast(Math.round(dx), Math.round(dy!));
             return true;
@@ -2567,7 +2577,7 @@ export interface Game {
             if(!character.isAttacking() || character.isMoving() || !character.canAttack(this.currentTime)) {
                 return;
             }
-            if(character.getOrientationTo(target!) !== character.orientation) {
+            if(character.slant || character.getOrientationTo(target!) !== character.orientation) {
                 character.lookAtTarget();
             }
             character.hit();

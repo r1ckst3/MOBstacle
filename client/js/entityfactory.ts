@@ -75,6 +75,14 @@ var EntityFactory = {} as {
         return new Mobs.Eye(id);
     };
 
+    EntityFactory.builders[Types.Entities.SPIDERBOSS] = function(id) {
+        return new Mobs.Spiderboss(id);
+    };
+
+    EntityFactory.builders[Types.Entities.SPIDER] = function(id) {
+        return new Mobs.Spider(id);
+    };
+
     EntityFactory.builders[Types.Entities.BAT] = function(id) {
         return new Mobs.Bat(id);
     };

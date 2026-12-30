@@ -3,7 +3,7 @@
 type Table<K extends string> = {[key in K]: number};
 type MessageIds = import('./protocol').MessageIds;
 type EntityName =
-    | 'WARRIOR' | 'RAT' | 'SKELETON' | 'GOBLIN' | 'OGRE' | 'SPECTRE' | 'CRAB' | 'BAT' | 'WIZARD' | 'EYE' | 'SNAKE'
+    | 'WARRIOR' | 'RAT' | 'SKELETON' | 'GOBLIN' | 'OGRE' | 'SPECTRE' | 'CRAB' | 'BAT' | 'SPIDER' | 'SPIDERBOSS' | 'WIZARD' | 'EYE' | 'SNAKE'
     | 'SKELETON2' | 'BOSS' | 'DEATHKNIGHT' | 'FIREFOX' | 'CLOTHARMOR' | 'LEATHERARMOR' | 'MAILARMOR' | 'PLATEARMOR'
     | 'REDARMOR' | 'GOLDENARMOR' | 'FLASK' | 'BURGER' | 'CHEST' | 'FIREPOTION' | 'CAKE' | 'GUARD' | 'KING'
     | 'OCTOCAT' | 'VILLAGEGIRL' | 'VILLAGER' | 'PRIEST' | 'SCIENTIST' | 'AGENT' | 'RICK' | 'NYAN' | 'SORCERER'
@@ -210,7 +210,9 @@ Types = {
         INVISPOTION: 87,
         CHICK: 88,
         HEN: 89,
-        ROOSTER: 90
+        ROOSTER: 90,
+        SPIDER: 91,
+        SPIDERBOSS: 92
     } satisfies Table<EntityName>,
 
     Orientations: {
@@ -234,6 +236,8 @@ var kinds = {
     crab: [Types.Entities.CRAB, "mob"],
     snake: [Types.Entities.SNAKE, "mob"],
     bat: [Types.Entities.BAT, "mob"],
+    spider: [Types.Entities.SPIDER, "mob"],
+    spiderboss: [Types.Entities.SPIDERBOSS, "mob"],
     wizard: [Types.Entities.WIZARD, "mob"],
     eye: [Types.Entities.EYE, "mob"],
     skeleton2: [Types.Entities.SKELETON2, "mob"],
@@ -383,6 +387,8 @@ Types.MobStepMs = {
     snake: 200,
     eye: 200,
     bat: 120,
+    spider: 150,
+    spiderboss: 220,
     wizard: 200,
     boss: 300
 };

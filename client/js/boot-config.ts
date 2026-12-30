@@ -1,1 +1,1 @@
-window.MOBSTACLE_CLIENT_BUILD = '20261230-hoehlen-2';
+window.MOBSTACLE_CLIENT_BUILD = '20261230-spinne-5';

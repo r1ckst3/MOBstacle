@@ -44,6 +44,7 @@ export interface Player extends Character_, Looter {
             this.nameOffsetY = -10;
 
             this.spriteName = "clotharmor";
+            this.diagonalSteps = true;
             this.weaponName = "sword1";
 
             this.isLootMoving = false;

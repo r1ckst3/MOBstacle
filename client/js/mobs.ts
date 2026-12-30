@@ -150,6 +150,28 @@ export interface Boss extends MobType {
             }
         }),
 
+        Spiderboss: Mob.extend<MobType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.SPIDERBOSS);
+                (this as {leaps?: boolean}).leaps = true;
+                this.atkSpeed = 110;
+                this.idleSpeed = 350;
+                this.walkSpeed = 100;
+                this.isAggressive = false;
+            }
+        }),
+
+        Spider: Mob.extend<MobType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.SPIDER);
+                (this as {leaps?: boolean}).leaps = true;
+                this.atkSpeed = 80;
+                this.idleSpeed = 300;
+                this.walkSpeed = 70;
+                this.isAggressive = false;
+            }
+        }),
+
         Bat: Mob.extend<MobType, [id: number]>({
             init: function(id) {
                 this._super(id, Types.Entities.BAT);

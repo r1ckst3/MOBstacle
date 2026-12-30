@@ -1,3 +1,4 @@
+import {isDark} from './gfx/tiles.js';
 import {tr} from './i18n/i18n.js';
 import Class from './lib/class.js';
 import Decor from './decor.js';
@@ -258,6 +259,7 @@ export interface Renderer {
     drawClock(col: number, row: number): void;
     drawReflections(col: number, row: number): void;
     drawWitch(): void;
+    drawWebs(): void;
     drawDragon(): void;
     drawProc(entity: Drawn): void;
     drawSign(entity: Drawn): void;
@@ -916,11 +918,11 @@ export interface Renderer {
                     var weapon = this.game.sprites[(entity as CharacterType & {getWeaponName(): string}).getWeaponName()];
 
                     if(weapon) {
-                        var weaponAnimData = weapon.animationData[anim!.name]!,
+                        var weaponAnimData = (weapon.animationData[anim!.name] || weapon.animationData[anim!.name.replace('right', '')])!,
                             index = frame.index < weaponAnimData.length ? frame.index : frame.index % weaponAnimData.length;
                         // Strikter Modus: frueher stillschweigend globale Variablen.
                         var wx = weapon.width * index * os,
-                            wy = weapon.height * (held ? weaponAnimData : anim as Animation).row * os,
+                            wy = weapon.height * (held || !weapon.animationData[anim!.name] ? weaponAnimData : anim as Animation).row * os,
                             ww = weapon.width * os,
                             wh = weapon.height * os;
 
@@ -1504,6 +1506,36 @@ export interface Renderer {
         },
 
         // Hexenhaus, Kessel und fliegende Traenke.
+        // Spinnweben an den Hoehlenwaenden; dieselbe Streuung wie server/js/spiders.cts.
+        drawWebs: function() {
+            var map = this.game.map as unknown as {dark?: {x: number; y: number; w: number; h: number}[]; isColliding(x: number, y: number): boolean} | null | undefined, camera = this.camera, context = this.context, s = this.scale;
+            if(!map || !map.dark || !camera) { return; }
+            context.save();
+            context.strokeStyle = 'rgba(225, 230, 240, .55)';
+            context.lineWidth = Math.max(1, s / 2);
+            for(var y = camera.gridY - 1; y <= camera.gridY + camera.gridH; y += 1) {
+                for(var x = camera.gridX - 1; x <= camera.gridX + camera.gridW; x += 1) {
+                    var h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+                    if(h % 9 > 1 || !map.isColliding(x, y) || map.isColliding(x, y + 1) || !isDark(map, x, y + 1)) { continue; }
+                    var flip = h % 2 ? -1 : 1, ox = (x * 16 + (flip < 0 ? 16 : 0)) * s, oy = y * 16 * s,
+                        angles = [0, .39, .79, 1.18, 1.57];
+                    context.beginPath();
+                    angles.forEach(function(a) {
+                        context.moveTo(ox, oy);
+                        context.lineTo(ox + flip * Math.cos(a) * 17 * s, oy + Math.sin(a) * 17 * s);
+                    });
+                    [5, 10, 15].forEach(function(r) {
+                        angles.forEach(function(a, i) {
+                            var px = ox + flip * Math.cos(a) * r * s, py = oy + Math.sin(a) * r * s;
+                            if(i) { context.lineTo(px, py); } else { context.moveTo(px, py); }
+                        });
+                    });
+                    context.stroke();
+                }
+            }
+            context.restore();
+        },
+
         drawWitch: function() {
             var context = this.context, s = this.scale, camera = this.camera, witch = this.game.map && this.game.map.witch,
                 now = Date.now(), image = this.witchHouse, list = this.game.witchPotions;
@@ -2398,6 +2430,7 @@ export interface Renderer {
                 this.drawArena?.(false);
                 this.drawPen(false);
                 this.drawMarks();
+                this.drawWebs();
                 this.drawEntities();
                 KingFx.draw(this);
                 this.drawHomes(true);

@@ -134,6 +134,25 @@ var Properties = {
         weapon: 3
     },
 
+    spiderboss: {
+        drops: {
+            firepotion: 100
+        },
+        hp: 900,
+        armor: 4,
+        weapon: 5
+    },
+
+    spider: {
+        drops: {
+            flask: 50,
+            firepotion: 5
+        },
+        hp: 90,
+        armor: 2,
+        weapon: 3
+    },
+
     bat: {
         drops: {
             flask: 50,

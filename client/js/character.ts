@@ -10,6 +10,8 @@ export interface Character extends EntityType {
     nextGridX: number;
     nextGridY: number;
     orientation: number;
+    slant?: number;
+    diagonalSteps?: boolean;
     atkSpeed: number;
     moveSpeed: number;
     walkSpeed: number;
@@ -110,6 +112,7 @@ export interface Character extends EntityType {
             this.nextGridX = -1;
             this.nextGridY = -1;
             this.orientation = Types.Orientations.DOWN;
+            this.diagonalSteps = true;
 
             this.atkSpeed = 50;
             this.moveSpeed = 120;
@@ -177,8 +180,14 @@ export interface Character extends EntityType {
                         this.animations[animation + "_left"];
                     direction = authoredLeft ? "left" :
                         (o === Types.Orientations.LEFT ? "right" : Types.getOrientationAsString(o));
-                    animation += "_" + direction;
-                    this.flipSpriteX = (o === Types.Orientations.LEFT && !authoredLeft);
+                    var slanted = this.slant ? animation + (this.slant > 0 ? "_downright" : "_upright") : '';
+                    if(slanted && this.animations && this.animations[slanted]) {
+                        animation = slanted;
+                        this.flipSpriteX = o === Types.Orientations.LEFT;
+                    } else {
+                        animation += "_" + direction;
+                        this.flipSpriteX = (o === Types.Orientations.LEFT && !authoredLeft);
+                    }
                 }
 
                 if(this.animations && !this.animations[animation]) {
@@ -204,12 +213,14 @@ export interface Character extends EntityType {
 
         turnTo: function(orientation) {
             this.orientation = orientation;
+            this.slant = 0;
             this.idle();
         },
 
         setOrientation: function(orientation) {
             if(orientation) {
                 this.orientation = orientation;
+                this.slant = 0;
             }
         },
 
@@ -294,7 +305,8 @@ export interface Character extends EntityType {
 
         followStep: function(x, y) {
             var last = this.isMoving() ? this.path![this.path!.length - 1]! : [this.gridX, this.gridY] as Point,
-                distance = Math.abs(last[0] - x) + Math.abs(last[1] - y);
+                dx = Math.abs(last[0] - x), dy = Math.abs(last[1] - y),
+                distance = this.diagonalSteps ? Math.max(dx, dy) : dx + dy;
 
             if(distance > 1 || this.newDestination) {
                 return false;
@@ -326,6 +338,12 @@ export interface Character extends EntityType {
             var p = this.path!,
                 i = this.step;
 
+            if(p[i]![0] !== p[i-1]![0] && p[i]![1] !== p[i-1]![1]) {
+                this.orientation = p[i]![0] < p[i-1]![0] ? Types.Orientations.LEFT : Types.Orientations.RIGHT;
+                this.slant = p[i]![1] < p[i-1]![1] ? -1 : 1;
+                this.walk();
+                return;
+            }
             if(p[i]![0] < p[i-1]![0]) {
                 this.walk(Types.Orientations.LEFT);
             }

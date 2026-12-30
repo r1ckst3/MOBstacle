@@ -83,11 +83,13 @@ function route(world: Town, life: Life, from: Point, to: Point, avoid?: string |
     for(i = 0; i < queue.length; i += 1) {
         tile = queue[i]!;
         if(tile.steps >= (limit || MAX_STEPS)) { continue; }
-        for(j = 0; j < 4; j += 1) {
-            x = tile.x + STEPS[j]![0]!;
-            y = tile.y + STEPS[j]![1]!;
+        var around = STEPS.concat([[1, 1], [-1, 1], [1, -1], [-1, -1]]);
+        for(j = 0; j < around.length; j += 1) {
+            x = tile.x + around[j]![0]!;
+            y = tile.y + around[j]![1]!;
             k = key(x, y);
             if(seen.has(k)) { continue; }
+            if(x !== tile.x && y !== tile.y && (!walkable(world, life, x, tile.y) || !walkable(world, life, tile.x, y))) { continue; }
             seen.add(k);
             if(k === avoid || !walkable(world, life, x, y)) { continue; }
             var next: Step = {x: x, y: y, steps: tile.steps + 1, from: tile};
@@ -394,8 +396,8 @@ function step(world: Town, life: Life, m: Member, now: number, night: boolean) {
     if(!next) { return arrive(world, life, m, now, night); }
     if(now < m.next) { return; }
     m.next = now + STEP_MS;
-    if(world.isPositionOccupied(next.x, next.y, npc.id) || gap(npc, next) !== 1) {
-        if(++m.blocked < 4 && gap(npc, next) === 1) { return; }
+    if(world.isPositionOccupied(next.x, next.y, npc.id) || Math.max(Math.abs(npc.x - next.x), Math.abs(npc.y - next.y)) !== 1) {
+        if(++m.blocked < 4 && Math.max(Math.abs(npc.x - next.x), Math.abs(npc.y - next.y)) === 1) { return; }
         var around = m.replans < 3 && route(world, life, npc, m.target!, key(next.x, next.y));
         if(around && inside(around, m.leash)) {
             m.replans += 1;
@@ -404,7 +406,7 @@ function step(world: Town, life: Life, m: Member, now: number, night: boolean) {
             return;
         }
         // Kein Umweg (Engpass): an anderen Figuren vorbeischluepfen, nie an Spielern.
-        var past = gap(npc, next) === 1 ? squeeze(world, m) : -1;
+        var past = Math.max(Math.abs(npc.x - next.x), Math.abs(npc.y - next.y)) === 1 ? squeeze(world, m) : -1;
         if(past < 0) { return rest(m, now, 1500); }
         m.path.splice(0, past);
         next = m.path[0]!;

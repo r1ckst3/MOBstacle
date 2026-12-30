@@ -41,6 +41,7 @@ export interface Controls {
     actionPointerId: number | null;
     actionOrigin: ScreenPoint | null;
     autoRunActive: boolean;
+    settleUntil?: number;
     holding?: boolean;
     holdPoint: ScreenPoint;
     holdTimer?: number | null;
@@ -64,12 +65,39 @@ export interface Controls {
     var RUN_TILES = 4;
     var TOUCH_DEAD_ZONE = 16;
     var HOLD_MS = 220;
+    var SETTLE_MS = 45;
     var DIRECTION: Record<string, Direction> = {
         KeyW: [0, -1], ArrowUp: [0, -1],
         KeyS: [0, 1], ArrowDown: [0, 1],
         KeyA: [-1, 0], ArrowLeft: [-1, 0],
         KeyD: [1, 0], ArrowRight: [1, 0]
     };
+
+    // Zuletzt gedrueckte Taste je Achse: zwei zusammen laufen schraeg.
+    function combine(pressed: string[]): Direction | null {
+        var x = 0, y = 0;
+        pressed.forEach(function(code) {
+            var d = DIRECTION[code]!;
+            if(d[0]) { x = d[0]; } else { y = d[1]; }
+        });
+        return x || y ? [x, y] : null;
+    }
+
+    // Acht Sektoren zu je 45 Grad.
+    function eightWay(dx: number, dy: number): Direction {
+        var sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+        return [Math.round(Math.cos(sector * Math.PI / 4)) || 0, Math.round(Math.sin(sector * Math.PI / 4)) || 0];
+    }
+
+    function canStep(game: ControlsGame, x: number, y: number, direction: Direction) {
+        var map = game.map!, player = game.player!, nx = x + direction[0], ny = y + direction[1],
+            grid = (game as ControlsGame & {pathingGrid?: number[][]}).pathingGrid;
+        function free(tx: number, ty: number) {
+            return !map.isOutOfBounds(tx, ty) && !map.isColliding(tx, ty) &&
+                !(map.isPlateau && map.isPlateau(tx, ty) !== Boolean(player.isOnPlateau));
+        }
+        return free(nx, ny) && free(nx, y) && free(x, ny) && !(grid && grid[ny]![nx]);
+    }
 
     function isEditable(target: EventTarget | null) {
         var element = target as HTMLElement | null;
@@ -139,14 +167,19 @@ export interface Controls {
                     self.game.player!.stop();
                 }
                 self.pressed.push(code);
+                // Kurz auf die zweite Taste warten, sonst beginnt jeder Schraeglauf mit einem geraden Schritt.
+                if(event.timeStamp) { self.settleUntil = Date.now() + SETTLE_MS; }
             }, true);
             document.addEventListener('keyup', function(event) {
                 var code = event.code,
                     index = self.pressed.indexOf(code);
                 if(index !== -1) {
-                    var wasActive = index === self.pressed.length - 1;
+                    var before = String(combine(self.pressed));
                     self.pressed.splice(index, 1);
-                    if(wasActive && self.game.player && self.game.player.isMoving() &&
+                    // Beim Loslassen von zwei Tasten nicht noch gerade weiterlaufen.
+                    var rest = combine(self.pressed);
+                    if(event.timeStamp && rest && !(rest[0] && rest[1])) { self.settleUntil = Date.now() + SETTLE_MS * 2; }
+                    if(String(combine(self.pressed)) !== before && self.game.player && self.game.player.isMoving() &&
                        self.autoRunActive) {
                         self.game.player.stop();
                     }
@@ -243,11 +276,7 @@ export interface Controls {
                     Math.round(dy * ratio) + 'px)';
                 if(distance >= TOUCH_DEAD_ZONE) {
                     self.touchDragged = true;
-                    if(Math.abs(dx) >= Math.abs(dy)) {
-                        direction = dx > 0 ? [1, 0] : [-1, 0];
-                    } else {
-                        direction = dy > 0 ? [0, 1] : [0, -1];
-                    }
+                    direction = eightWay(dx, dy);
                 }
                 if(previous && (!direction ||
                    previous[0] !== direction[0] || previous[1] !== direction[1]) &&
@@ -362,7 +391,7 @@ export interface Controls {
                 dx = this.holdPoint.x - (rect.left + (player.x + 8 - camera.x) * zoom),
                 dy = this.holdPoint.y - (rect.top + (player.y + 8 - camera.y) * zoom);
             if(Math.abs(dx) < 10 * zoom && Math.abs(dy) < 10 * zoom) { return null; }
-            return Math.abs(dx) >= Math.abs(dy) ? [dx > 0 ? 1 : -1, 0] : [0, dy > 0 ? 1 : -1];
+            return eightWay(dx, dy);
         },
 
         releaseJoystick: function() {
@@ -396,8 +425,7 @@ export interface Controls {
 
         currentDirection: function() {
             if(this.touchDirection) { return this.touchDirection; }
-            if(!this.pressed.length) { return null; }
-            return DIRECTION[this.pressed[this.pressed.length - 1]!];
+            return combine(this.pressed);
         },
 
         extendRun: function(direction) {
@@ -409,7 +437,8 @@ export interface Controls {
             if(last[0] - before[0] !== direction[0] || last[1] - before[1] !== direction[1] ||
                map.isOutOfBounds(x, y) || map.isColliding(x, y) ||
                (map.isDoor && map.isDoor(last[0], last[1])) ||
-               (map.isPlateau && map.isPlateau(x, y) !== Boolean(player.isOnPlateau))) { return; }
+               (map.isPlateau && map.isPlateau(x, y) !== Boolean(player.isOnPlateau)) ||
+               (direction[0] && direction[1] && !canStep(this.game, last[0], last[1], direction))) { return; }
             path.push([x, y]);
         },
 
@@ -433,10 +462,30 @@ export interface Controls {
             var direction = this.currentDirection(),
                 game = this.game,
                 player = game.player!;
-            if(!direction) { return; }
+            if(!direction || (this.settleUntil && !this.touchDirection && Date.now() < this.settleUntil)) { return; }
             if(player.isMoving()) {
                 this.extendRun(direction);
                 return;
+            }
+            if(direction[0] && direction[1]) {
+                var steps: [number, number][] = [[player.gridX, player.gridY]], at = steps[0]!;
+                while(steps.length <= RUN_TILES && canStep(game, at[0], at[1], direction)) {
+                    at = [at[0] + direction[0], at[1] + direction[1]];
+                    steps.push(at);
+                    if(game.map!.isDoor && game.map!.isDoor(at[0], at[1])) { break; }
+                }
+                if(steps.length > 1) {
+                    var walker = player as Player & {isAttacking?(): boolean; disengage?(): void; followingMode?: boolean;
+                        target?: unknown; destination?: unknown; followPath(path: [number, number][]): void};
+                    if(walker.isAttacking && walker.isAttacking()) { walker.disengage!(); }
+                    else if(walker.followingMode) { walker.followingMode = false; walker.target = null; }
+                    walker.destination = {gridX: at[0], gridY: at[1]};
+                    this.autoRunActive = true;
+                    walker.followPath(steps);
+                    return;
+                }
+                // Ecke im Weg: an der Wand entlang in eine der beiden Richtungen.
+                direction = canStep(game, player.gridX, player.gridY, [direction[0], 0]) ? [direction[0], 0] : [0, direction[1]];
             }
             var map = game.map!,
                 x0 = player.gridX,

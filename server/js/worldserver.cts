@@ -662,6 +662,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
         Feast.tick(this, now);
         Life.tick(this as unknown as Parameters<typeof Life.tick>[0], now);
         Poultry.tick(this, now);
+        (require('./spiders.cts') as import('./spiders.cts').Api).tick(this, now);
         (require('../daily/daily.cts') as import('../daily/daily.cts').Api).tick(this, now);
         (require('./journal.cts') as import('./journal.cts').Api).tick(this, now);
         if(this.map && (this.map.forEachAdjacentGroup as unknown) && now - (this.enchantTickAt || 0) >= 1500) {
