@@ -1,1 +1,71 @@
-{	"id": "rat",	"width": 48,	"height": 48,	"animations": {		"death": {			"length": 4,			"row": 0		},		"atk_right": {			"length": 6,			"row": 1		},		"walk_right": {			"length": 3,			"row": 2		},		"idle_right": {			"length": 2,			"row": 3		},		"atk_up": {			"length": 4,			"row": 4		},		"walk_up": {			"length": 4,			"row": 5		},		"idle_up": {			"length": 4,			"row": 6		},		"atk_down": {			"length": 4,			"row": 7		},		"walk_down": {			"length": 4,			"row": 8		},		"idle_down": {			"length": 4,			"row": 9		},		"walk_downright": {"length": 4, "row": 10},		"idle_downright": {"length": 4, "row": 11},		"atk_downright": {"length": 4, "row": 12},		"walk_upright": {"length": 4, "row": 13},		"idle_upright": {"length": 4, "row": 14},		"atk_upright": {"length": 4, "row": 15}	}}
+{
+	"id": "rat",
+	"width": 48,
+	"height": 48,
+	"animations": {
+		"death": {
+			"length": 4,
+			"row": 0
+		},
+		"atk_right": {
+			"length": 6,
+			"row": 1
+		},
+		"walk_right": {
+			"length": 3,
+			"row": 2
+		},
+		"idle_right": {
+			"length": 2,
+			"row": 3
+		},
+		"atk_up": {
+			"length": 4,
+			"row": 4
+		},
+		"walk_up": {
+			"length": 4,
+			"row": 5
+		},
+		"idle_up": {
+			"length": 4,
+			"row": 6
+		},
+		"atk_down": {
+			"length": 4,
+			"row": 7
+		},
+		"walk_down": {
+			"length": 4,
+			"row": 8
+		},
+		"idle_down": {
+			"length": 4,
+			"row": 9
+		},
+		"walk_downright": {
+			"length": 4,
+			"row": 10
+		},
+		"idle_downright": {
+			"length": 4,
+			"row": 11
+		},
+		"atk_downright": {
+			"length": 4,
+			"row": 12
+		},
+		"walk_upright": {
+			"length": 4,
+			"row": 13
+		},
+		"idle_upright": {
+			"length": 4,
+			"row": 14
+		},
+		"atk_upright": {
+			"length": 4,
+			"row": 15
+		}
+	}
+}

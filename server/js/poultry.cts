@@ -23,8 +23,8 @@ var SPOT = {x: 38, y: 214},      // Zeile der Originalkarte
     RUN_MS = 150,                // Grundtempo des Hahns
     CHASE_MS = RUN_MS / 2,       // attackiert er einen Spieler, rennt er doppelt so schnell
     PECK_MS = 1200,
-    PECK_SHARE = 0.55,           // zwei Treffer sind toedlich, mit jeder Ruestung
-    STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+    PECK_SHARE = 0.55;           // zwei Treffer sind toedlich, mit jeder Ruestung
+const Steps = require('./steps.cts') as import('./steps.cts').Api;
 
 var nextId = 860000000;
 var gap = function(a: Point, b: Point) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); };
@@ -130,9 +130,10 @@ function path(world: YardWorld, from: Point, to: Point): Point | null {
     var queue: {x: number; y: number; first: Point | null}[] = [{x: from.x, y: from.y, first: null}],
         seen = new Set([from.x + ',' + from.y]);
     for(var i = 0; i < queue.length && i < 8000; i += 1) {
-        for(var j = 0; j < 4; j += 1) {
-            var x = queue[i]!.x + STEPS[j]![0], y = queue[i]!.y + STEPS[j]![1];
-            if(seen.has(x + ',' + y) || !walkable(world, x, y)) { continue; }
+        for(var j = 0; j < Steps.AROUND.length; j += 1) {
+            var d = Steps.AROUND[j]!, x = queue[i]!.x + d[0], y = queue[i]!.y + d[1];
+            if(seen.has(x + ',' + y) || !walkable(world, x, y) ||
+               !Steps.open(queue[i]!, d, function(i, k) { return walkable(world, i, k); })) { continue; }
             seen.add(x + ',' + y);
             if(x === to.x && y === to.y) { continue; }
             var first = queue[i]!.first || {x: x, y: y};
@@ -148,7 +149,8 @@ function wander(world: YardWorld, mob: Fowl, centre: Point, reach: number, now: 
     if(now < mob.at || now < mob.frozenUntil) { return; }
     var far = gap(mob, centre) > reach;
     mob.at = now + (far ? 350 : between(900, 3000));
-    var options = STEPS.map(function(s) { return {x: mob.x + s[0], y: mob.y + s[1]}; }).filter(function(p) {
+    var options = Steps.AROUND.filter(function(s) { return Steps.open(mob, s, function(x, y) { return walkable(world, x, y); }); })
+        .map(function(s) { return {x: mob.x + s[0], y: mob.y + s[1]}; }).filter(function(p) {
         return free(world, p.x, p.y) && (far ? gap(p, centre) < gap(mob, centre) : gap(p, centre) <= reach);
     });
     var to: Point | null = (far ? path(world, mob, centre) : null) || options[Utils.random(options.length)] || null;
@@ -172,7 +174,11 @@ function chase(world: YardWorld, yard: Yard, player: Target, now: number) {
     if(now < rooster.at || gap(rooster, player) === 1) { return; }
     rooster.at = now + CHASE_MS;
     var next = path(world, rooster, player);
-    if(next) { world.moveBrainEntity(rooster, next.x, next.y); }
+    if(next) {
+        // der schraege Schritt ist laenger, sonst wird der Hahn dabei schneller
+        if(next.x !== rooster.x && next.y !== rooster.y) { rooster.at = now + Math.round(CHASE_MS * Math.SQRT2); }
+        world.moveBrainEntity(rooster, next.x, next.y);
+    }
 }
 
 // Nur der Taeter, unabhaengig von der Ruestung; wird von Player.applyMobHit nach den Kampfregeln gefragt.

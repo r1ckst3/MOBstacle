@@ -35,6 +35,7 @@ var SHEEP = [{name: 'Cosmo', kind: 'BLACKSHEEP'}, {name: 'Wanda', kind: 'BLACKSH
     STROLL_MS = 500,
     GREET = 3,
     STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+const Steps = require('./steps.cts') as import('./steps.cts').Api;
 
 var file = path.join(path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json')), 'sheep.json');
 var state: Saved = {round: 0, active: false, nextAt: 0, food: {}, penned: {}};
@@ -82,9 +83,9 @@ function step(world: World, from: Point, goal: (p: Point) => boolean, limit: num
     for(var i = 0; i < queue.length; i += 1) {
         var tile = queue[i]!;
         if(tile.steps >= limit) { continue; }
-        for(var j = 0; j < 4; j += 1) {
-            var x = tile.x + STEPS[j]![0], y = tile.y + STEPS[j]![1];
-            if(seen.has(x + ',' + y) || !walkable(world, x, y)) { continue; }
+        for(var j = 0; j < Steps.AROUND.length; j += 1) {
+            var d = Steps.AROUND[j]!, x = tile.x + d[0], y = tile.y + d[1];
+            if(seen.has(x + ',' + y) || !walkable(world, x, y) || !Steps.open(tile, d, function(i, k) { return walkable(world, i, k); })) { continue; }
             seen.add(x + ',' + y);
             var first = tile.first || {x: x, y: y};
             if(goal({x: x, y: y})) { return first; }
@@ -165,9 +166,10 @@ function stroll(world: SheepWorld, pen: Pen, farmer: Farmer, now: number) {
     var goal = farmer.goal, queue: {p: Point; first: Point | null}[] = [{p: farmer, first: null}], seen = new Set([farmer.x + ',' + farmer.y]);
     var next: Point | null = null;
     for(var i = 0; i < queue.length && !next; i += 1) {
-        for(var j = 0; j < 4; j += 1) {
-            var p = {x: queue[i]!.p.x + STEPS[j]![0], y: queue[i]!.p.y + STEPS[j]![1]};
-            if(seen.has(p.x + ',' + p.y) || !beside(pen, p) || !walkable(world, p.x, p.y)) { continue; }
+        for(var j = 0; j < Steps.AROUND.length; j += 1) {
+            var d = Steps.AROUND[j]!, p = {x: queue[i]!.p.x + d[0], y: queue[i]!.p.y + d[1]};
+            if(seen.has(p.x + ',' + p.y) || !beside(pen, p) || !walkable(world, p.x, p.y) ||
+               !Steps.open(queue[i]!.p, d, function(x, y) { return walkable(world, x, y); })) { continue; }
             seen.add(p.x + ',' + p.y);
             var first = queue[i]!.first || p;
             if(p.x === goal.x && p.y === goal.y) { next = first; break; }
@@ -376,7 +378,8 @@ function wander(world: SheepWorld, pen: Pen, sheep: Sheep, now: number) {
     sheep.at = now + between(WANDER_MS);
     // wer daneben steht, soll das Schaf antippen koennen
     if(!sheep.penned && players(world).some(function(p) { return gap(p, sheep) <= 2; })) { return; }
-    var d = STEPS[Utils.random(4)]!, to = {x: sheep.x + d[0], y: sheep.y + d[1]};
+    var d = Steps.AROUND[Utils.random(8)]!, to = {x: sheep.x + d[0], y: sheep.y + d[1]};
+    if(!Steps.open(sheep, d, function(x, y) { return walkable(world, x, y); })) { return; }
     if(sheep.penned) {
         if(!freeInPen(world, pen, world.flock!.sheep, sheep)(to)) { return; }
     } else if(!walkable(world, to.x, to.y) || inside(pen, to) || gap(to, sheep.spot) > ROAM) { return; }

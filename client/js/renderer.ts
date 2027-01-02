@@ -49,6 +49,7 @@ type TintCanvas = HTMLCanvasElement & {source?: HTMLImageElement | HTMLCanvasEle
 export type Drawn = Entity & {
     sprite: DrawnSprite;
     frog?: boolean;
+    slant?: number;
     label?: boolean;
     proc?: (Span & {kind: number}) | null;
     dance?: {until: number} | null;
@@ -1205,10 +1206,14 @@ export interface Renderer {
                 views = {
                     front: ['..ee....ee..', '.ewke..ekwe.', '.eggeggegge.', '..gggggggg..', '.gggllllggg.', 'ggdgllllgdgg', 'gdd.gllg.ddg', 'dd........dd'],
                     back: ['..ee....ee..', '.egge..egge.', '.eggeggegge.', '..ggdggdgg..', '.ggggggggdg.', 'ggdggddggdgg', 'gddggggggddg', 'dd........dd'],
-                    side: ['.......ee...', '......ewke..', '....gggeggg.', '..ggdggggggg', '.gggggggllll', 'ggddddgglll.', 'gdddddg..g..', 'ddd..dd..dd.']
+                    side: ['.......ee...', '......ewke..', '....gggeggg.', '..ggdggggggg', '.gggggggllll', 'ggddddgglll.', 'gdddddg..g..', 'ddd..dd..dd.'],
+                    // schraeg nach rechts: ein Auge vorn, das andere am Rand; Bauch bzw. Ruecken nur halb zu sehen
+                    downright: ['.....ee..ee.', '....ewke.ewk', '...geggeggeg', '..gdggggggg.', '.ggggggllll.', 'ggddggglllg.', 'gdddggll.dd.', 'ddd..dd...dd'],
+                    upright: ['......ee..ee', '.....eggeegw', '....ggeggegg', '..ggdggdggg.', '.gggggggdgg.', 'ggdggddgggg.', 'gddgggggddd.', 'dd..dd....dd']
                 },
                 side = entity.orientation === 3 || entity.orientation === 4, flip = entity.orientation === 3,
-                rows = side ? views.side : entity.orientation === 1 ? views.back : views.front,
+                rows = side && entity.slant ? (entity.slant > 0 ? views.downright : views.upright) :
+                    side ? views.side : entity.orientation === 1 ? views.back : views.front,
                 colors = {e: '#2f6b1c', w: '#ffffff', k: '#101010', g: '#5fbf2f', l: '#c8e86a', d: '#3f8f22'},
                 spot = entity.gridX + ',' + entity.gridY;
             if(entity.hopSpot !== spot) {
@@ -1468,7 +1473,7 @@ export interface Renderer {
                 if(entity.frog) {
                     var o = entity.orientation;
                     self.drawFrog({x: entity.x, y: entity.y, gridX: entity.gridX, gridY: entity.gridY, hopSpot: entity.gridX + ',' + entity.gridY,
-                        orientation: o === 1 ? 2 : o === 2 ? 1 : o, isMoving: function() { return Boolean(entity.isMoving && entity.isMoving()); }} as Drawn);
+                        orientation: o === 1 ? 2 : o === 2 ? 1 : o, slant: -(entity.slant || 0), isMoving: function() { return Boolean(entity.isMoving && entity.isMoving()); }} as Drawn);
                 } else if(anim && sprite) {
                     var view = Decor.mirrored(anim.name, Boolean(entity.flipSpriteX));
                     var part = function(of: DrawnSprite, tint: string | null | undefined) {

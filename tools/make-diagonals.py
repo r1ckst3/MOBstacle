@@ -32,7 +32,9 @@ def turned(f, side):
             out.putpixel((x, y), tuple(min(255, round(v * k)) for v in p[:3]) + (p[3],))
     return out
 
-others = sorted(p.stem for p in (client / 'sprites').glob('*.json') if '"walk_down"' in p.read_text() and p.stem not in ARMORS and not re.search('sword|axe|morningstar|spider', p.stem))
+# Tiere mit eigenen Schraegbildern (make-creatures.py, make-chickens.cts, make-sheep.cts, make-spider.py)
+HANDMADE = ['rat', 'bat', 'crab', 'snake', 'eye', 'chick', 'hen', 'rooster', 'sheep', 'blacksheep']
+others = sorted(p.stem for p in (client / 'sprites').glob('*.json') if '"walk_down"' in p.read_text() and p.stem not in ARMORS + HANDMADE and not re.search('sword|axe|morningstar|spider', p.stem))
 for name in ARMORS + others:
     meta = client / 'sprites' / f'{name}.json'
     if not meta.exists():

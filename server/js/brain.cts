@@ -538,6 +538,11 @@ class Brain {
             dy = this.entity.y - target.y,
             candidates: Point[] = [];
 
+        // erst schraeg weg, wenn die Gefahr schraeg steht und die Ecke frei ist
+        if(dx !== 0 && dy !== 0 && this.isWalkable(this.entity.x + Math.sign(dx), this.entity.y) &&
+           this.isWalkable(this.entity.x, this.entity.y + Math.sign(dy))) {
+            candidates.push({x: this.entity.x + Math.sign(dx), y: this.entity.y + Math.sign(dy)});
+        }
         if(Math.abs(dx) >= Math.abs(dy)) {
             if(dx !== 0) { candidates.push({x: this.entity.x + Math.sign(dx), y: this.entity.y}); }
             if(dy !== 0) { candidates.push({x: this.entity.x, y: this.entity.y + Math.sign(dy)}); }

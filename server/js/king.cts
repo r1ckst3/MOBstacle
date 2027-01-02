@@ -213,6 +213,10 @@ function resolve(world: World, king: Mob, now: number) {
             var dx = prey.x - king.x, dy = prey.y - king.y,
                 ways: [number, number][] = [[Math.sign(dx), 0], [0, Math.sign(dy)]];
             if(Math.abs(dy) > Math.abs(dx)) { ways.reverse(); }
+            // schraeg hinterher, wenn die Ecke frei ist
+            if(dx && dy && world.isValidPosition(king.x + Math.sign(dx), king.y) && world.isValidPosition(king.x, king.y + Math.sign(dy))) {
+                ways.unshift([Math.sign(dx), Math.sign(dy)]);
+            }
             attack.step = ways.filter(function(w) { return (w[0] || w[1]) && world.isValidPosition(king.x + w[0], king.y + w[1]); })[0] || attack.step;
         }
         var x = king.x + attack.step[0], y = king.y + attack.step[1],

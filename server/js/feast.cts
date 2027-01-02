@@ -30,8 +30,9 @@ var CENTRE = {x: 38, y: 210},
     MUSIC_EVERY_MS = 5000,
     SPREAD = 8,                  // wer weiter voraus ist, wartet auf die anderen
     INDOORS = 112,               // ab dieser Spalte liegen die Innenraeume
-    STEPS = [[0, 1], [-1, 0], [1, 0], [0, -1]],
     CHEERS = ['Hurra!', 'Der König ist gefallen!', 'Juhu!', 'Ein Hoch auf unseren Helden!', 'Wir sind frei!', 'Tanzt mit!'];
+
+const Steps = require('./steps.cts') as import('./steps.cts').Api;
 
 var centre = function(world: World) { return Stretch.point(world.map && world.map.stretch, CENTRE); };
 var voyage = function() { return require('./voyage.cts') as import('./voyage.cts').Api; };
@@ -89,9 +90,10 @@ function paths(world: World, goal: Point, starts: Point[]): (Point[] | null)[] {
         wanted = new Set(starts.map(key)), queue: Point[] = [goal];
     wanted.delete(key(goal));
     for(var i = 0; i < queue.length && wanted.size; i += 1) {
-        for(var j = 0; j < 4; j += 1) {
-            var next = {x: queue[i]!.x + STEPS[j]![0]!, y: queue[i]!.y + STEPS[j]![1]!};
-            if(towards.has(key(next)) || shut.has(key(next)) || !world.isValidPosition(next.x, next.y)) { continue; }
+        var walkable = function(x: number, y: number) { return !shut.has(key({x: x, y: y})) && world.isValidPosition(x, y); };
+        for(var j = 0; j < Steps.AROUND.length; j += 1) {
+            var d = Steps.AROUND[j]!, next = {x: queue[i]!.x + d[0], y: queue[i]!.y + d[1]};
+            if(towards.has(key(next)) || !walkable(next.x, next.y) || !Steps.open(queue[i]!, d, walkable)) { continue; }
             towards.set(key(next), queue[i]!);
             wanted.delete(key(next));
             queue.push(next);
