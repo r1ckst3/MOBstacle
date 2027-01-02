@@ -2,7 +2,7 @@
 import Weather from '../weather.js';
 import {zoneAt} from '../ambient.js';
 import {BURST_MS, ball, blastRadius} from '../hexfx.js';
-import {buildIndex, caveExits, isDark, isOutside} from './tiles.js';
+import {buildIndex, caveExits, isDark, isLit, isOutside} from './tiles.js';
 import type {MapIndex, Spot} from './tiles.js';
 import type {Emitter, Figure, Frame, Light, Shock, TileMasks} from './types.js';
 import type {Game, Thing} from '../game.js';
@@ -101,7 +101,8 @@ export default class Scene {
             lights: Light[] = [], emitters: Emitter[] = [], figures: Figure[] = [], shocks: Shock[] = [];
         this.lastTime = time;
         if(game.player) { this.indoors = !isOutside(game.map, game.player.gridX, game.player.gridY); }
-        if(game.player) { this.cave = isDark(game.map, game.player.gridX, game.player.gridY); }
+        const lit = Boolean(game.player) && isLit(game.map, game.player!.gridX, game.player!.gridY);
+        if(game.player) { this.cave = lit || isDark(game.map, game.player.gridX, game.player.gridY); }
         this.snowing = Boolean(game.player) && zoneAt(game.map, game.player!.gridX, game.player!.gridY) === 'snow';
         // In Hoehlen ist es immer Nacht; wie hell der Tag draussen ist, sieht man nur an den Ausgaengen.
         const night = this.cave ? 1 : outdoorNight, weather = this.weather(wall, night);
@@ -189,8 +190,10 @@ export default class Scene {
         }
         this.rainDrops(weather, time, camera, emit);
         this.updateMasks(index);
+        // Boss-Saal: nur Zauber leuchten; Flammen und Lava werfen weder Schein noch Schatten
+        const shining = lit ? lights.filter(l => l.kind === 'spell' || l.kind === 'comet' || l.kind === 'lightning') : lights;
 
-        return {time, dt, camera, scale, night, cave: this.cave, indoors: this.indoors, boss: this.boss, weather, lights, emitters, figures, shocks, sun: this.sun(night, weather)};
+        return {time, dt, camera, scale, night, cave: this.cave, hall: lit, indoors: this.indoors, boss: lit ? 0 : this.boss, weather, lights: shining, emitters, figures, shocks, sun: this.sun(night, weather)};
     }
 
     private readMap(index: MapIndex, night: number, light: LightFn, emit: EmitFn): void {

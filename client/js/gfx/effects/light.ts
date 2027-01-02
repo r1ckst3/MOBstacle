@@ -3,6 +3,7 @@
 //  Stufe 2: dazu Normalen aus Helligkeit und Silhouette, Lichtrand an Figuren.
 //  Stufe 3: dazu Schatten per Strahlverfolgung (je Licht eine Zeile Abstaende) und Radiance Cascades.
 // Die Bildfarben sind die des Canvas (nicht linearisiert), damit die Nacht genau so dunkel ist wie bisher.
+import {HALL_VEIL} from '../tiles.js';
 import type {Effect, Figure, Frame, Light, TileMasks, Toolkit} from '../types.js';
 
 export const MAX_LIGHTS = 32;
@@ -16,8 +17,9 @@ const MAX_FIGURES = 24,
 
 /** Nachtschleier aus nightfx.ts: Farbe und Deckkraft oben und unten. */
 const NIGHT = `
-uniform float cave;
+uniform float cave, hall;
 vec4 veil(float y, float night) {
+    if(hall > .5) { return vec4(vec3(5., 4., 9.) / 255. * ${HALL_VEIL}, ${HALL_VEIL}); }
     if(cave > .5) { return vec4(vec3(5., 4., 9.) / 255. * .72, .72); }  // Hoehle: bleibt dunkel, aber nicht mehr russisch schwarz
     float alpha = mix(.74, .64, y) * night, dusk = .8 * night * (1. - night);
     vec3 sky = mix(vec3(6., 10., 48.), vec3(18., 8., 44.), y) / 255.;
@@ -572,6 +574,7 @@ class LightEffect implements Effect {
         compose.place(frame, originX, originY, width, height);
         gl.uniform1f(compose.at('night'), frame.night);
         gl.uniform1f(compose.at('cave'), frame.cave ? 1 : 0);
+        gl.uniform1f(compose.at('hall'), frame.hall ? 1 : 0);
         if(relief) {
             const power = sun.strength / (Math.hypot(sun.direction[0], sun.direction[1]) || 1);
             gl.uniform2f(compose.at('sunFrom'), -sun.direction[0] * power, -sun.direction[1] * power);

@@ -1,5 +1,5 @@
 import nextFrame from './frames.js';
-import {buildIndex, caveExits, isDark} from './gfx/tiles.js';
+import {buildIndex, caveExits, isDark, isLit, HALL_VEIL} from './gfx/tiles.js';
 import type {Exit, MapIndex} from './gfx/tiles.js';
 const DayCycle = window.BQDayCycle;
 
@@ -65,6 +65,14 @@ function start(game: NightGame) {
         }
         context.globalCompositeOperation = 'source-over';
         context.clearRect(0, 0, width, height);
+        if(game.litArea) {
+            game.lights = [];
+            if(!game.nightCovered) {
+                context.fillStyle = 'rgba(5,4,9,' + HALL_VEIL + ')';
+                context.fillRect(0, 0, width, height);
+            }
+            return;
+        }
         if(!game.nightCovered) {
             const sky = context.createLinearGradient(0, 0, 0, height);
             sky.addColorStop(0, cave ? 'rgba(5,4,9,.72)' : 'rgba(6,10,48,' + 0.74 * dark + ')');
@@ -209,8 +217,9 @@ function start(game: NightGame) {
             exits = caveExits(game.map);
         }
         const player = game.player;
-        cave = game.caveDark = !!player && isDark(game.map, player.gridX!, player.gridY!);
-        night = cave ? 1 : dark;
+        const lit = game.litArea = !!player && isLit(game.map, player.gridX!, player.gridY!);
+        cave = game.caveDark = !lit && !!player && isDark(game.map, player.gridX!, player.gridY!);
+        night = lit || cave ? 1 : dark;
         // Am Tag nichts zeichnen: nur einmal leeren (spart Akku).
         if(night <= 0) {
             game.lights = [];
@@ -238,12 +247,14 @@ interface NightGame {
     nightDark?: number;
     /** Der Spieler steht in einer dunklen Hoehle. */
     caveDark?: boolean;
+    /** Der Spieler steht in einem Boss-Saal: keine Nacht, keine Schatten. */
+    litArea?: boolean;
     /** Die HD-2D-Ebene zeichnet die Nacht selbst (gfx/layer.ts). */
     nightCovered?: boolean;
     lights?: {x: number; y: number; radius: number}[];
     player?: Lit | null;
     renderer?: {camera: {x: number; y: number}; scale: number; canvas?: HTMLCanvasElement} | null;
-    map?: Pick<import('./map.js').GameMap, 'width' | 'height' | 'data' | 'grid' | 'doors' | 'outdoor' | 'dark' | 'coast' | 'dayNight' | 'homes' | 'arena' | 'dragon' | 'witch'> | null;
+    map?: Pick<import('./map.js').GameMap, 'width' | 'height' | 'data' | 'grid' | 'doors' | 'outdoor' | 'dark' | 'lit' | 'coast' | 'dayNight' | 'homes' | 'arena' | 'dragon' | 'witch'> | null;
     marks?: {x: number; y: number; impact: number}[];
     fireballs: {x: number; y: number; step: [number, number]; length: number; startedAt: number; msPerTile: number; spell?: string}[];
     forEachEntity(callback: (entity: Lit) => void): void;

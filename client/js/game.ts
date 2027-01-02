@@ -145,6 +145,7 @@ export interface Game {
     lights?: (Point & {radius: number})[];
     nightDark?: number;
     caveDark?: boolean;
+    litArea?: boolean;
     nightCovered?: boolean;
     /** Nebel am Ort der eigenen Figur, 0..1 (fog.ts). */
     fogNow?: number;
@@ -374,7 +375,7 @@ export interface Game {
 
             this.spriteNames = ["hand", "sword", "loot", "target", "talk", "sparks", "shadow16", "rat", "skeleton", "skeleton2", "spectre", "boss", "deathknight",
                                 "ogre", "crab", "snake", "eye", "bat", "spider", "spiderboss", "goblin", "witch", "wizard", "guard", "king", "villagegirl", "villager", "coder", "agent", "rick", "scientist", "nyan", "priest",
-                                "sorcerer", "octocat", "beachnpc", "forestnpc", "desertnpc", "lavanpc", "sheep", "blacksheep", "chick", "hen", "rooster", "clotharmor", "leatherarmor", "mailarmor",
+                                "sorcerer", "octocat", "beachnpc", "forestnpc", "desertnpc", "lavanpc", "sheep", "blacksheep", "lumberjack", "log", "wood", "chick", "hen", "rooster", "clotharmor", "leatherarmor", "mailarmor",
                                 "platearmor", "redarmor", "goldenarmor", "firefox", "death", "sword1", "axe", "chest",
                                 "sword2", "redsword", "bluesword", "goldensword", "item-sword2", "item-axe", "item-redsword", "item-bluesword", "item-goldensword", "item-leatherarmor", "item-mailarmor",
                                 "item-platearmor", "item-redarmor", "item-goldenarmor", "item-flask", "item-gold", "item-cake", "item-burger", "morningstar", "item-morningstar", "item-firepotion", "item-invispotion", "item-manapotion", "champion", "chainarmor", "steelarmor", "spikedarmor", "item-chainarmor", "item-steelarmor", "item-spikedarmor", "item-ring-health", "item-ring-mana", "item-ring-knockback", "item-ring-speed", "item-amulet-health", "item-amulet-mana", "item-amulet-knockback", "item-amulet-speed", "item-scroll-fire", "item-scroll-ice", "item-scroll-bolt"];
@@ -2278,11 +2279,23 @@ export interface Game {
             if(!this.started || !player || player.isDead || player.frog ||
                !player.attackCooldown.isOver(this.currentTime) || !player.swing()) { return false; }
             this.audioManager.playSound("hit"+Math.floor(Math.random()*2+1));
+            const x = player.gridX, y = player.gridY;
+            const log = this.getEntityAt && ([[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const)
+                .map(d => this.getEntityAt(x + d[0], y + d[1])).find(e => e && (e as {itemKind?: string}).itemKind === 'log');
+            if(log) { this.client.sendNpcInteract(log as Parameters<typeof this.client.sendNpcInteract>[0]); }
             return true;
         },
 
         makeNpcTalk: function(npc) {
             var msg;
+
+            if(npc && npc.kind === Types.Entities.LOG) {
+                this.player.turnTo(this.player.getOrientationTo(npc));
+                this.swingSword();
+                this.client.sendNpcInteract(npc);
+                this.previousClickPosition = {};
+                return;
+            }
 
             // Wer im Bett liegt, schlaeft: keine Antwort, kein Ton, kein Umdrehen.
             if(npc && !(this.map && this.map.homes && this.map.homes.some(function(home) {

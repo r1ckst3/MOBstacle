@@ -57,6 +57,19 @@ const show = (world: World, entity: Entity, effect: keyof typeof Types.Effects, 
 function playerKey(player: Player): string {
     return 'name:' + String(player.name || '').toLowerCase();
 }
+// Faktor fuer Feuer, Eis, Stacheln usw.: Spielerstaerke (2..14) je +3 %, Fundort (0..4) je +8 %.
+function power(player: Player, slot: Slot) {
+    const p = state.players[playerKey(player)] || {}, kind = slot === 'w' ? player.weapon : player.armor;
+    const strength = (player.weaponLevel || 0) + (player.armorLevel || 0), tier = p[slot === 'w' ? 'blessW' : 'blessA'] ? 0 : Number(p['t' + slot + kind]) || 0;
+    return 1 + 0.03 * Math.max(0, strength - 2) + 0.08 * tier;
+}
+// Fundstueck aufgehoben: der beste Fundort je Art zaehlt.
+function found(player: Player, item: {kind: number; magicTier?: number}) {
+    const slot: Slot | null = Types.isWeapon(item.kind) ? 'w' : Types.isArmor(item.kind) ? 'a' : null;
+    if(!slot || !item.magicTier) return;
+    const key = playerKey(player), p = state.players[key] || (state.players[key] = {}), id = 't' + slot + item.kind;
+    if(item.magicTier > (Number(p[id]) || 0)) { p[id] = item.magicTier; save(); }
+}
 function magic(player: Player, slot: Slot): string | null | undefined {
     const key = playerKey(player), p = state.players[key] || (state.players[key] = {}),
         bless = p[slot === 'w' ? 'blessW' : 'blessA'];
@@ -90,8 +103,8 @@ function hurt(world: World, player: Player, mob: Mob, amount: number) {
     bossCheck(mob, killed);
 }
 // Laehmt 3 bis 5 Sekunden: kein Schritt, kein Schlag.
-function freeze(world: World, mob: Mob) {
-    const duration = 3000 + crypto.randomInt(2001);
+function freeze(world: World, mob: Mob, strength = 1) {
+    const duration = Math.round((3000 + crypto.randomInt(2001)) * strength);
     mob.icedUntil = Date.now() + duration;
     mob.frozenUntil = Math.max(mob.frozenUntil || 0, mob.icedUntil);
     mob.panicUntil = 0;
@@ -105,6 +118,7 @@ function onHit(world: World, player: Player, mob: Mob, dmg: number, killed: bool
     if(killed) { creditKill(world, player, mob, helpers); bossCheck(mob, true); return; }
     const fx = magic(player, 'w');
     if(fx) {
+        const strong = power(player, 'w');
         if(fx === 'lifesteal') show(world, mob, 'DRAIN', 800);
         if(fx === 'poison') show(world, mob, 'POISON', 4000);
         if(fx === 'fire' && !mob.burning) {
@@ -113,12 +127,12 @@ function onHit(world: World, player: Player, mob: Mob, dmg: number, killed: bool
             world.burnMob!(mob, burn * 1000 + 500);
             const b = setInterval(() => {
                 if(burn <= 0 || mob.isDead || mob.hitPoints <= 0 || world.getEntityById(mob.id) !== mob) { mob.burning = false; return clearInterval(b); }
-                hurt(world, player, mob, burn--);
+                hurt(world, player, mob, Math.round(burn-- * strong));
             }, 1000);
         }
-        if(fx === 'ice') freeze(world, mob);
+        if(fx === 'ice') freeze(world, mob, strong);
         if(fx === 'lifesteal' && !player.isDead) {
-            player.hitPoints = Math.min(player.maxHitPoints, player.hitPoints + Math.ceil(dmg * LIFESTEAL));
+            player.hitPoints = Math.min(player.maxHitPoints, player.hitPoints + Math.ceil(dmg * LIFESTEAL * strong));
             world.pushToPlayer(player, player.health());
         }
         if(fx === 'poison' && !mob.poisoned) {
@@ -126,7 +140,7 @@ function onHit(world: World, player: Player, mob: Mob, dmg: number, killed: bool
             let ticks = 4;
             const t = setInterval(() => {
                 if(--ticks < 0 || mob.isDead || world.getEntityById(mob.id) !== mob) { mob.poisoned = false; return clearInterval(t); }
-                hurt(world, player, mob, Math.ceil(dmg * 0.2));
+                hurt(world, player, mob, Math.ceil(dmg * 0.2 * strong));
             }, 1000);
         }
     }
@@ -154,8 +168,9 @@ function onHurt(world: World, player: Player, mob: Mob) {
     if(!fx) return;
     if(fx === 'thorns_fire') world.burnMob!(mob, Math.max(1500, (mob.burningUntil || 0) - Date.now()));
     else if(fx === 'spikes') show(world, mob, 'SPIKES', 600);
-    if(fx === 'frost') freeze(world, mob);
-    else hurt(world, player, mob, fx === 'spikes' ? 6 : 10);
+    const strong = power(player, 'a');
+    if(fx === 'frost') freeze(world, mob, strong);
+    else hurt(world, player, mob, Math.round((fx === 'spikes' ? 6 : 10) * strong));
 }
 function apply(world: World) {
     const scale = 1 + (state.level - 1) * 0.2;
@@ -173,7 +188,7 @@ function onEnter(world: World) {
     const day = today();
     if(world.dailyApplied !== day) { world.dailyApplied = day; apply(world); }
 }
-const api = {spiked: (player: Player) => magic(player, 'a') === 'spikes', freeze, enchant, onEnter, onHit, onHurt, onTalk: quests.talk, tick: quests.tick, quests: quests, _state: state};
+const api = {spiked: (player: Player) => magic(player, 'a') === 'spikes', freeze, enchant, power, found, onEnter, onHit, onHurt, onTalk: quests.talk, tick: quests.tick, quests: quests, _state: state};
 module.exports = api;
 export type Api = typeof api;
 

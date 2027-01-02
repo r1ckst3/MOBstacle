@@ -96,6 +96,8 @@ export interface Frame {
     indoors: boolean;
     /** In einer dunklen Hoehle: `night` ist dann 1, und der Schleier ist viel dichter. */
     cave?: boolean;
+    /** Im Boss-Saal: statt des Hoehlenschleiers nur ein duenner. */
+    hall?: boolean;
     /** Boss oder Endgegner in der Naehe, 0..1 weich eingeblendet. */
     boss: number;
     weather: {rain: number; storm: number; fog: number; /** Wind in Weltpixeln je Sekunde. */ wind: number; /** 0..1, klingt nach einem Blitz ab. */ flash: number};

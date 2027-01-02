@@ -136,6 +136,14 @@ function findCaves(map: IndexedMap, index: MapIndex): void {
     }
 }
 
+/** Deckkraft des duennen Schleiers im Boss-Saal: zwischen taghell (0) und Hoehle (0.72). */
+export const HALL_VEIL = 0.2;
+
+/** Boss-Saal (tools/map/torches.cts): gleichmaessig beleuchtet, ohne Schatten. */
+export function isLit(map: {lit?: readonly {x: number; y: number; w: number; h: number}[] | null}, x: number, y: number): boolean {
+    return (map.lit || []).some(area => x >= area.x && x < area.x + area.w && y >= area.y && y < area.y + area.h);
+}
+
 /** Liegt das Feld in einer dunklen Hoehle (tools/map/torches.cts)? */
 export function isDark(map: {dark?: readonly {x: number; y: number; w: number; h: number}[] | null}, x: number, y: number): boolean {
     return (map.dark || []).some(area => x >= area.x && x < area.x + area.w && y >= area.y && y < area.y + area.h);

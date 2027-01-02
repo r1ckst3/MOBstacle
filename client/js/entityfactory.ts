@@ -299,6 +299,18 @@ var EntityFactory = {} as {
         return new NPCs.BlackSheep(id);
     };
 
+    EntityFactory.builders[Types.Entities.LUMBERJACK] = function(id) {
+        return new NPCs.Lumberjack(id);
+    };
+
+    EntityFactory.builders[Types.Entities.LOG] = function(id) {
+        return new NPCs.Log(id);
+    };
+
+    EntityFactory.builders[Types.Entities.WOOD] = function(id) {
+        return new NPCs.Wood(id);
+    };
+
     EntityFactory.builders[Types.Entities.BEACHNPC] = function(id) {
         return new NPCs.BeachNpc(id);
     };

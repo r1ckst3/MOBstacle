@@ -121,6 +121,27 @@ import type {Npc as NpcType} from './npc.js';
             }
         }),
 
+        Lumberjack: Npc.extend<NpcType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.LUMBERJACK, 1);
+            }
+        }),
+
+        // Baumstamm und Holzstuecke des Holzfaellers: stehen einfach da.
+        Log: Npc.extend<NpcType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.LOG, 1);
+                this.restsFacingDown = false;
+            }
+        }),
+
+        Wood: Npc.extend<NpcType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.WOOD, 1);
+                this.restsFacingDown = false;
+            }
+        }),
+
         Octocat: Npc.extend<NpcType, [id: number]>({
             init: function(id) {
                 this._super(id, Types.Entities.OCTOCAT, 1);

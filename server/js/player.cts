@@ -26,9 +26,10 @@ var Progress = require('./progress.cts') as import('./progress.cts').Api,
 // auch Vertipper wie "\pin" oder "/ PIN" abfangen, damit keine PIN im Chat landet
 var PIN_COMMAND = /^\s*[\/\\]\s*pin/i;
 // Wie im Client: gleiche oder schlechtere Ausruestung wird nicht aufgehoben. Nie ein Rueckschritt.
-function worse(player: {armor: number; weapon: number}, kind: number) {
+function worse(player: {armor: number; weapon: number; questWeapon?: number | null}, kind: number) {
     if(Types.isArmor(kind)) { return Types.getArmorRank(kind) <= Types.getArmorRank(player.armor); }
-    return Types.isWeapon(kind) && Types.getWeaponRank(kind) <= Types.getWeaponRank(player.weapon);
+    // geliehene Axt: verglichen wird mit der eigenen Waffe
+    return Types.isWeapon(kind) && Types.getWeaponRank(kind) <= Types.getWeaponRank(player.questWeapon || player.weapon);
 }
 var CLAIM_REFUSED: {[claim: string]: string} = {taken: 'name_taken', pin_required: 'pin_required', pin_wrong: 'pin_wrong', pin_locked: 'pin_locked', pin_locked_day: 'pin_locked_day', name_limit: 'name_limit'};
 
@@ -310,8 +311,11 @@ module.exports = Player = Character.extend<PlayerClass>({
                                 self.server.pushToPlayer(self, self.health());
                             }
                         } else if(Types.isArmor(kind) || Types.isWeapon(kind)) {
-                            self.equipItem(item);
-                            self.broadcast(self.equip(kind));
+                            (require('../daily/daily.cts') as import('../daily/daily.cts').Api).found(self, item);
+                            if(!(require('./woodcutter.cts') as import('./woodcutter.cts').Api).loot(self.server, self, kind)) {
+                                self.equipItem(item);
+                                self.broadcast(self.equip(kind));
+                            }
                         }
                     }
                 }
@@ -534,6 +538,7 @@ module.exports = Player = Character.extend<PlayerClass>({
         if(revived) { Progress.revive(this); }
         this.send(this.equip(this.armor).serialize());
         this.send(this.equip(this.weapon).serialize());
+        (require('./woodcutter.cts') as import('./woodcutter.cts').Api).join(this.server, this);
         if(!revived) { this.remindPin(); }
         this.hasEnteredGame = true;
         this.handshakePending = false;
@@ -711,6 +716,12 @@ module.exports = Player = Character.extend<PlayerClass>({
     equipWeapon: function(kind) {
         this.weapon = kind;
         this.weaponLevel = Properties.getWeaponLevel(kind)!;
+    },
+
+    // Waffe nur merken, nicht in die Hand nehmen (Holzfaeller: die Axt ist gerade geliehen).
+    keepWeapon: function(kind) {
+        this.schedulePersistence({weaponKind: kind});
+        if(this.guest) { Identity.saveGear(this.name, {weapon: kind}); }
     },
 
     equipItem: function(item) {

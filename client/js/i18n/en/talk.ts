@@ -104,6 +104,22 @@ const talk: Record<string, string> = {
 
     'Du hast schon genug offene Aufgaben. Erledige zuerst eine davon!': 'You already have enough open quests. Finish one of them first!',
 
+    // Holzfaeller
+    'Baumstamm': 'Log',
+    'Holz': 'Wood',
+    'Das Feuer brennt. Danke noch einmal!': 'The fire is burning. Thank you again!',
+    'Zerhacke drei Baumstämme im Wald und sammle das Holz ein. ({n}/6)': 'Chop three logs in the forest and collect the wood. ({n}/6)',
+    'Ach, mir fehlt die Kraft zum Holzhacken. Nimm meine Axt und zerhacke drei Baumstämme, die im Wald liegen!': 'Oh, I have no strength left to chop wood. Take my axe and chop three logs lying in the forest!',
+    'Ein dicker Baumstamm. Ohne Axt geht hier nichts.': 'A thick log. No chance without an axe.',
+    'Genug gehackt. Sammle das Holz ein!': 'Enough chopping. Collect the wood!',
+    'Tschak! {n}/5': 'Chop! {n}/5',
+    'Holz eingesammelt: {n}/6': 'Wood collected: {n}/6',
+    'Alles Holz beisammen. Bring es Holzfäller Stefan!': 'You have all the wood. Take it to Stefan the Woodcutter!',
+    'Deine neue Waffe wartet, bis du die Axt zurückgibst.': 'Your new weapon waits until you return the axe.',
+    'Dein Holz wärmt meine alten Knochen. Du hast schon eine bessere Waffe, also nehme ich die Axt zurück.': 'Your wood warms my old bones. You already have a better weapon, so I will take the axe back.',
+    'Dein Holz wärmt meine alten Knochen. Behalte die Axt, sie gehört jetzt dir!': 'Your wood warms my old bones. Keep the axe, it is yours now!',
+    'Aufgabe erledigt: Das Holz ist gebracht. Du erhältst 30 Gold.': 'Quest complete: the wood is delivered. You get 30 gold.',
+
     // Schafe
     'Schafhirte Jan': 'Shepherd Jan',
     'Ein Schafhirte am Dorfrand hat seine Schafe Cosmo, Wanda und Wolly verloren!': 'A shepherd at the edge of the village has lost his sheep Cosmo, Wanda and Wolly!',

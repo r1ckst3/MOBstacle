@@ -8,7 +8,8 @@ function entries(world: World, player: Player): JournalEntry[] {
     const Daily = require('../daily/daily.cts') as import('../daily/daily.cts').Api,
         Village = require('./village.cts') as import('./village.cts').Api,
         Sheep = require('./sheep.cts') as import('./sheep.cts').Api;
-    return Daily.quests.journal(player).concat(Village.journal(player), Sheep.journal(world, player));
+    return Daily.quests.journal(player).concat(Village.journal(player), Sheep.journal(world, player),
+        (require('./woodcutter.cts') as import('./woodcutter.cts').Api).journal(player));
 }
 
 // Harte Obergrenze im Anzeigeweg: auch Alt-Bestaende (z. B. aus einer Zeit vor dem Limit oder

@@ -106,6 +106,8 @@ export interface ClientMapData extends MapData {
     cave?: ClientCave;
     /** Dunkle Hoehlen (tools/map/torches.cts). */
     dark?: Rect[];
+    /** Boss-Saele: trotz `dark` gleichmaessig hell. */
+    lit?: Rect[];
     witch?: ClientWitch;
     coast?: Coast;
     furniture?: Furniture;

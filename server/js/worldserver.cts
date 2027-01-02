@@ -127,7 +127,8 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
                 if(Life.inBed(self as unknown as Parameters<typeof Life.inBed>[0], npc)) { return; }
                 // Botengaenge auch an die Dorfbewohner, die sonst nur ihre eigene Aufgabe kennen
                 if((require('../daily/daily.cts') as import('../daily/daily.cts').Api).quests.deliver(player, npc)) { return; }
-                if(Village.talk(self, player, npc) || Sheep.talk(self, player, npc)) { return; }
+                if(Village.talk(self, player, npc) || Sheep.talk(self, player, npc) ||
+                   (require('./woodcutter.cts') as import('./woodcutter.cts').Api).talk(self, player, npc)) { return; }
                 (require('../daily/daily.cts') as import('../daily/daily.cts').Api).onTalk(player, npc);
                 var story = npc && npc.editorData ? String(npc.editorData.storyId || '').trim() : '',
                     mission = npc && npc.editorData ? String(npc.editorData.missionId || '').trim() : '';
@@ -232,6 +233,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
             Champion.spawn(self);
             (require('./healer.cts') as import('./healer.cts').Api).spawn(self);
             Village.spawn(self);
+            (require('./woodcutter.cts') as import('./woodcutter.cts').Api).spawn(self);
             Life.spawn(self as unknown as Parameters<typeof Life.spawn>[0]);
             Poultry.spawn(self);
         });
@@ -650,6 +652,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
         King.tick(this, now);
         Sorcery.tick(this, now);
         Village.tick(this, now);
+        (require('./woodcutter.cts') as import('./woodcutter.cts').Api).tick(this, now);
         Jewels.tick(this, now);
         Witch.tick(this, now);
         (require('./invisibility.cts') as import('./invisibility.cts').Api).tick(this, now);
@@ -796,6 +799,8 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
                 if(Voyage.onKill(this, attacker as PlayerClass, mob)) { Feast.start(this); }
                 this.pushToAdjacentGroups(mob.group, mob.despawn());
                 if(item) {
+                    // je weiter im Norden, desto staerker die Magie eines Fundstuecks
+                    item.magicTier = Loot.tier(mob.spawningX, Stretch.original(this.map.stretch, mob.spawningX, mob.spawningY), this.map.cave && this.map.cave.top);
                     // fuer "Beutedieb": wer an diesem Monster beteiligt war
                     item.involved = (mob.hatelist || []).map(function(entry) { return entry.id; }).concat(attacker ? attacker.id : []);
                     this.pushToAdjacentGroups(mob.group, mob.drop(item)!);

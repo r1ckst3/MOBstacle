@@ -136,6 +136,7 @@ export interface RendererGame {
     lights?: (Point & {radius: number})[];
     nightDark?: number;
     caveDark?: boolean;
+    litArea?: boolean;
     updater?: {updateCameraView?(x: number, y: number): boolean} | null;
     /** Nebel: an dieser Weltstelle nichts beschriften (fog.ts). */
     fogHides?: (x: number, y: number) => boolean;
@@ -2101,6 +2102,7 @@ export interface Renderer {
         // Jede Figur hat hoechstens einen Schatten: Sonne und fremde Lichter werden als Richtungen addiert.
         // So kippt er weich mit; heben sich zwei Seiten auf, verblasst er, statt doppelt zu erscheinen.
         figureShadow: function(x, y) {
+            if(this.game.litArea) { return null; }
             var night = this.game.caveDark ? 1 : this.game.nightDark || 0, sun = this.sun(), day = sun.alpha * (1 - night),
                 reach = Math.hypot(sun.lean, sun.length) || 1,
                 // nach hinten (oben), wie bei Haeusern und Baeumen
@@ -2458,7 +2460,7 @@ export interface Renderer {
                 }
                 if(!small) { this.drawPathingCells(); }
                 this.drawDock();
-                if(!this.gfx || !this.gfx.ownShadows) { this.drawShades(); }
+                if((!this.gfx || !this.gfx.ownShadows) && !this.game.litArea) { this.drawShades(); }
                 this.drawHomes(false);
                 this.drawArena?.(false);
                 this.drawPen(false);

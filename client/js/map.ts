@@ -21,6 +21,7 @@ export interface GameMap extends Pick<MapData, 'width' | 'height' | 'tilesize' |
     dayNight: Loaded<'dayNight'> | null;
     cave: Loaded<'cave'> | null;
     dark?: Loaded<'dark'> | null;
+    lit?: Loaded<'lit'> | null;
     witch: Loaded<'witch'> | null;
     furniture: Loaded<'furniture'> | null;
     saloon?: Loaded<'saloon'> | null;
@@ -158,6 +159,7 @@ export interface GameMap extends Pick<MapData, 'width' | 'height' | 'tilesize' |
 
             this.cave = map.cave || null;
             this.dark = map.dark || null;
+            this.lit = map.lit || null;
             this.witch = map.witch || null;
             this.homes = map.homes || [];
             this.furniture = map.furniture || null;

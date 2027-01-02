@@ -11,7 +11,7 @@ type EntityName =
     | 'GOLDENSWORD' | 'MORNINGSTAR' | 'AXE' | 'BLUESWORD' | 'MANAPOTION' | 'CHAMPION' | 'CHAINARMOR' | 'STEELARMOR'
     | 'SPIKEDARMOR' | 'RING_HEALTH' | 'RING_MANA' | 'RING_KNOCKBACK' | 'RING_SPEED' | 'AMULET_HEALTH'
     | 'AMULET_MANA' | 'AMULET_KNOCKBACK' | 'AMULET_SPEED' | 'SCROLL_FIRE' | 'SCROLL_ICE' | 'SCROLL_BOLT' | 'WITCH'
-    | 'SHEEP' | 'BLACKSHEEP' | 'GOLD' | 'INVISPOTION' | 'CHICK' | 'HEN' | 'ROOSTER';
+    | 'SHEEP' | 'BLACKSHEEP' | 'GOLD' | 'INVISPOTION' | 'CHICK' | 'HEN' | 'ROOSTER' | 'LUMBERJACK' | 'LOG' | 'WOOD';
 type EffectName =
     | 'FIRE' | 'GIANT' | 'SPIN' | 'SLASH' | 'CHAMPION' | 'STRIKE' | 'ICE' | 'RAISE' | 'HEALTH' | 'ENCHANT' | 'SIGN'
     | 'SPIKES' | 'POISON' | 'DRAIN' | 'ZAP' | 'DANCE' | 'INVISIBLE'
@@ -212,7 +212,10 @@ Types = {
         HEN: 89,
         ROOSTER: 90,
         SPIDER: 91,
-        SPIDERBOSS: 92
+        SPIDERBOSS: 92,
+        LUMBERJACK: 93,
+        LOG: 94,
+        WOOD: 95
     } satisfies Table<EntityName>,
 
     Orientations: {
@@ -300,6 +303,9 @@ var kinds = {
     desertnpc: [Types.Entities.DESERTNPC, "npc"],
     lavanpc: [Types.Entities.LAVANPC, "npc"],
     sheep: [Types.Entities.SHEEP, "npc"],
+    lumberjack: [Types.Entities.LUMBERJACK, "npc"],
+    log: [Types.Entities.LOG, "npc"],
+    wood: [Types.Entities.WOOD, "npc"],
     blacksheep: [Types.Entities.BLACKSHEEP, "npc"],
     chick: [Types.Entities.CHICK, "mob"],
     hen: [Types.Entities.HEN, "mob"],

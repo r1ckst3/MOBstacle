@@ -37,6 +37,9 @@ export interface Character extends Entity {
     isDead: boolean;
     target: number | null;
     weaponLevel: number;
+    /** Eigene Waffe, solange die Axt des Holzfaellers geliehen ist. */
+    questWeapon?: number | null;
+    keepWeapon(kind: number): void;
     armorLevel: number;
     attackers: Dict<Character>;
     lastDamagedAt?: number;
@@ -48,6 +51,8 @@ export interface Character extends Entity {
 }
 
 export interface Item extends Entity {
+    /** Fundort 0..4 (loot.cts): Staerke der Magie. */
+    magicTier?: number;
     isStatic?: boolean;
     treasure?: boolean;
     involved?: number[];

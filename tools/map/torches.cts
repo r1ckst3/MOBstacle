@@ -177,6 +177,8 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
 
     const found = caves(client, shut, top), bosses = bossSpots(server, width, top);
     let lit = 0;
+    // Boss-Saele: im Spiel gleichmaessig hell (client.lit), ohne Schatten und Lavaschein
+    const bright: Rect[] = [{x: hall.x - 3, y: hall.y - 3, w: hall.w + 6, h: hall.h + 7}];
     // Im Thronsaal immer auch Fackeln an der Wand (kommt der Gang von oben, bleiben oft nur die Ecken).
     const hallCells: number[] = [], hung: number[] = [];
     for(let y = hall.y; y < hall.y + hall.h; y += 1) {
@@ -200,8 +202,8 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
         if(here.length) {
             lit += 1;
             spread(cells, wall, torch, Math.max(3, Math.round(cells.length / 25)) - old, 4, taken);
-            // Staender dort, wo der Endgegner steht (Lavakammern haben keine Wand fuer Fackeln)
-            if(!throned) { spread(here.length > 8 ? here : cells, i => wide(i) && room(i), stand, 4, 4, taken); }
+            // keine Staender im Raum: der Saal ist ohnehin hell
+            bright.push(area);
         } else {
             // eher selten: etwa jede zweite Hoehle eine Fackel je 70 Felder, jede vierte ein Kerzenstaender
             if(rand(2) && !old) { spread(cells, wall, torch, Math.max(1, Math.round(cells.length / 70)), 9, taken); }
@@ -209,6 +211,15 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
         }
     }
 
+    // In den Boss-Saelen fallen alle Staender weg; die neben dem Thron kommen gleich wieder.
+    for(const area of bright) {
+        for(let y = area.y; y < area.y + area.h; y += 1) {
+            for(let x = area.x; x < area.x + area.w; x += 1) {
+                if(has(at(x, y), STAND) && has(at(x, y - 1), CANDLES)) { unstand(at(x, y)); }
+            }
+        }
+    }
+    client.lit = bright;
     // Jeder Thron bekommt links und rechts einen Kerzenstaender.
     for(let i = 0; i < client.data.length; i += 1) {
         if(!has(i, THRONE)) { continue; }
