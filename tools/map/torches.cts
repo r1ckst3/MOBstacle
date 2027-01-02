@@ -149,13 +149,22 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
     const torch = (i: number) => { put(i - 2 * width, TORCH); put(i - width, HOLDER); torches += 1; };
 
     // Zufallshoehle: die vielen Fackeln und Kerzen bleiben nur im Saal des Endgegners, sonst jede vierte.
-    const boss = server.cave!.rooms.find(r => r.boss)!, hall: Rect = {x: boss.x - 1, y: boss.y - 3, w: boss.w + 2, h: boss.h + 4};
+    const boss = server.cave!.rooms.find(r => r.boss)!, hall: Rect = {x: boss.x - 1, y: boss.y - 3, w: boss.w + 2, h: boss.h + 4},
+        // Die gewollten Kerzenstaender der Hexenkammer ueberstehen das Ausduennen.
+        witch = server.witch, keep = new Set<number>();
+    if(witch) {
+        const room = witch.room;
+        for(let i = width * top; i < client.data.length; i += 1) {
+            const x = i % width, y = Math.floor(i / width);
+            if(x >= room.x - 1 && x < room.x + room.w + 1 && y >= room.y - 1 && y < room.y + room.h + 1) { keep.add(i); }
+        }
+    }
     for(let i = width * top; i < client.data.length; i += 1) {
         const x = i % width, y = Math.floor(i / width);
         if(within(hall, x, y)) { continue; }
         // nur blosse Flammen ausduennen: zweiteilige Fackeln der alten Karte bleiben ganz
         if(has(i, TORCH) && !has(i + width, HOLDER) && rand(4)) { take(i, [TORCH]); }
-        if(has(i, STAND) && has(i - width, CANDLES) && (rand(4) || !wide(i))) { unstand(i); }
+        if(!keep.has(i) && has(i, STAND) && has(i - width, CANDLES) && (rand(4) || !wide(i))) { unstand(i); }
     }
     // Der Hoehlenbau haengt nur die Flamme an die Wand: eine Reihe hoeher, darunter der Halter.
     for(let i = width * top; i < client.data.length; i += 1) {
@@ -186,15 +195,17 @@ function apply(client: ClientMap, server: ServerMap, seed: number): {dark: Rect[
             for(let x = area.x; x < area.x + area.w; x += 1) { if(has(at(x, y), TORCH)) { taken.push(at(x, y + 2)); } }
         }
         const old = taken.length;
+        // Thronkammern (Skelettkoenig) behalten nur die beiden Staender neben dem Thron, keine Zufallsstaender.
+        const throned = cells.some(i => has(i, THRONE));
         if(here.length) {
             lit += 1;
             spread(cells, wall, torch, Math.max(3, Math.round(cells.length / 25)) - old, 4, taken);
             // Staender dort, wo der Endgegner steht (Lavakammern haben keine Wand fuer Fackeln)
-            spread(here.length > 8 ? here : cells, i => wide(i) && room(i), stand, 4, 4, taken);
+            if(!throned) { spread(here.length > 8 ? here : cells, i => wide(i) && room(i), stand, 4, 4, taken); }
         } else {
             // eher selten: etwa jede zweite Hoehle eine Fackel je 70 Felder, jede vierte ein Kerzenstaender
             if(rand(2) && !old) { spread(cells, wall, torch, Math.max(1, Math.round(cells.length / 70)), 9, taken); }
-            if(!rand(4)) { spread(cells, i => wide(i) && room(i), stand, 1, 9, taken); }
+            if(!rand(4) && !throned) { spread(cells, i => wide(i) && room(i), stand, 1, 9, taken); }
         }
     }
 

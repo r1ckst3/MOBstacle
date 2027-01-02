@@ -17,10 +17,12 @@ const LOOPS = {village: {url: 'audio/music/village.mp3', start: 0.5, end: 97.515
     // Thronsaal des Skelettkoenigs (Gebiet 'boss'): Klaus Obermaier, 37 Takte bei 125 BPM
     boss: {url: 'audio/music/king.mp3', start: 0.5, end: 71.537958},
     // Leise Klangkulisse im Norden: Trommeln im Wald (nachts mit Grillen und Eule), Wind im Oedland,
-    // Grollen im Lavagebiet, Tropfen in den Hoehlen
-    forest: {url: 'audio/music/forest.mp3', start: 0.5, end: 56.970590},
-    forestNight: {url: 'audio/music/forest-night.mp3', start: 0.5, end: 56.970590},
-    desert: {url: 'audio/music/desert.mp3', start: 0.5, end: 53.5},
+    // Grollen im Lavagebiet, Tropfen in den Hoehlen. Die nordischen Schleifen sind gegenueber Dorf/Strand
+    // deutlich leiser gemischt, daher ein eigener Pegel ueber `boost`.
+    forest: {url: 'audio/music/forest.mp3', start: 0.5, end: 56.970590, boost: 4},
+    // forestNight bleibt bei 2: der Nachtklang passte so schon.
+    forestNight: {url: 'audio/music/forest-night.mp3', start: 0.5, end: 56.970590, boost: 2},
+    desert: {url: 'audio/music/desert.mp3', start: 0.5, end: 53.5, boost: 4},
     lavaland: {url: 'audio/music/lavaland.mp3', start: 0.5, end: 46.5},
     cave: {url: 'audio/music/cave.mp3', start: 0.5, end: 57.5}};
 // Diese blenden weich ein statt mit voller Lautstaerke zu beginnen.

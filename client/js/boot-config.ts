@@ -1,1 +1,1 @@
-window.MOBSTACLE_CLIENT_BUILD = '20261230-spinne-7';
+window.MOBSTACLE_CLIENT_BUILD = '20270102-pflege';

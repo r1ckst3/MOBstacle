@@ -19,6 +19,8 @@ state = StateFile.load(file, state);
 
 // Markierungen ueber den Figuren (Client): 0 = keine, 1 = Aufgabe, 2 = Witze.
 var MARKS = {none: 0, quest: 1, joker: 2};
+// Obergrenze fuer offene Auftraege (server/js/quest-limit.cts): ab MAX keine neuen mehr.
+var questFull = function(world: World, player: Player) { return (require('./quest-limit.cts') as import('./quest-limit.cts').Api).full(world, player); };
 var NPCS: {[name: string]: {kind: string; x: number; y: number; mark: number}} = {
     finder: {kind: 'VILLAGEGIRL', x: 33, y: 207, mark: MARKS.quest},
     farmer: {kind: 'VILLAGER', x: 42, y: 207, mark: MARKS.quest},
@@ -177,6 +179,7 @@ function talk(world: World, player: Player, npc: Npc) {
             say(world, npc, player, 'Da ist er ja! Danke, dass du ihn heimgebracht hast.');
             reward(world, player, 'finder', 'Der Mann mit dem Cowboyhut ist zurück.');
         } else if(village.cowboy.leader === player.name) { say(world, npc, player, 'Bring ihn zu mir ins Dorf, du hast es fast geschafft!'); }
+        else if(!p.cowboy && questFull(world, player)) { say(world, npc, player, 'Du hast schon genug offene Aufgaben. Erledige zuerst eine davon!'); }
         else { p.cowboy = true; save(); say(world, npc, player, 'Finde den Mann mit dem Cowboyhut und bring ihn zurück ins Dorf! Zuletzt wurde er im Ödland gesehen.'); }
     } else if(npc.village === 'cowboy') {
         if(!p.cowboy) { say(world, npc, player, 'Howdy! Ich genieße nur die Aussicht.'); }
@@ -188,6 +191,7 @@ function talk(world: World, player: Player, npc: Npc) {
             reward(world, player, 'farmer', 'Der Rattenboss ist besiegt.');
             return true;
         }
+        if(!p.rat && questFull(world, player)) { say(world, npc, player, 'Du hast schon genug offene Aufgaben. Erledige zuerst eine davon!'); return true; }
         p.rat = true; save();
         say(world, npc, player, 'Töte den Rattenboss! Eine riesige Ratte frisst unsere Vorräte.');
         // Beim ersten Mal holt der Auftrag eine schon erlegte Riesenratte rasch zurueck; Wiederholungen warten.
@@ -206,6 +210,8 @@ function talk(world: World, player: Player, npc: Npc) {
             p.mother = false;
             say(world, npc, player, 'Drei Heiltränke! Mama wird wieder gesund. Danke!');
             reward(world, player, 'child', 'Die kranke Mutter ist versorgt.');
+        } else if(!p.mother && questFull(world, player)) {
+            say(world, npc, player, 'Du hast schon genug offene Aufgaben. Erledige zuerst eine davon!');
         } else {
             p.mother = true; save();
             say(world, npc, player, 'Meine Mutter ist krank. Bring mir drei Heiltränke! (' + (player.potions || 0) + '/3)');
@@ -228,12 +234,14 @@ function onKill(world: World, killer: Player, mob: Mob) {
     });
 }
 
-function markFor(player: Player, name: string) {
+function markFor(player: Player, name: string, world?: World) {
     var npc = NPCS[name], saved = state[key(player)] || {};
     if(!npc) { return MARKS.none; }
     if(npc.mark !== MARKS.quest) { return npc.mark; }
     if(isReady(player, saved, name)) { return MARKS.quest; }
-    return saved[FLAG[name]!] || saved.fin && saved.fin[name] ? MARKS.none : MARKS.quest;
+    if(saved[FLAG[name]!] || saved.fin && saved.fin[name]) { return MARKS.none; }
+    // Limit erreicht: fuer eine neue Aufgabe gibt es kein Ausrufezeichen mehr.
+    return world && questFull(world, player) ? MARKS.none : MARKS.quest;
 }
 
 var FLAG: {[name: string]: 'cowboy' | 'rat' | 'mother'} = {finder: 'cowboy', farmer: 'rat', child: 'mother'};
@@ -294,7 +302,7 @@ function tick(world: World, now: number) {
             Object.keys(world.players).forEach(function(id: string) {
                 var player = world.players[id]!;
                 if(Math.abs(npc.x - player.x) < 60 && Math.abs(npc.y - player.y) < 40) {
-                    world.pushToPlayer(player, new Messages.Effect(npc, Types.Effects.SIGN, markFor(player, name)));
+                    world.pushToPlayer(player, new Messages.Effect(npc, Types.Effects.SIGN, markFor(player, name, world)));
                 }
             });
         });

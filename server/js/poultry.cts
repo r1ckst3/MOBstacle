@@ -20,7 +20,8 @@ var SPOT = {x: 38, y: 214},      // Zeile der Originalkarte
     RESPAWN_MS = 60000,
     GIVE_UP_MS = 45000,
     LEASH = 60,                  // weiter vom Hof weg laeuft der Hahn nicht
-    RUN_MS = 150,
+    RUN_MS = 150,                // Grundtempo des Hahns
+    CHASE_MS = RUN_MS / 2,       // attackiert er einen Spieler, rennt er doppelt so schnell
     PECK_MS = 1200,
     PECK_SHARE = 0.55,           // zwei Treffer sind toedlich, mit jeder Ruestung
     STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -169,7 +170,7 @@ function chase(world: YardWorld, yard: Yard, player: Target, now: number) {
         world.broadcastAttacker(rooster);
     }
     if(now < rooster.at || gap(rooster, player) === 1) { return; }
-    rooster.at = now + RUN_MS;
+    rooster.at = now + CHASE_MS;
     var next = path(world, rooster, player);
     if(next) { world.moveBrainEntity(rooster, next.x, next.y); }
 }

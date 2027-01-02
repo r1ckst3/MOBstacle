@@ -11,13 +11,21 @@ function entries(world: World, player: Player): JournalEntry[] {
     return Daily.quests.journal(player).concat(Village.journal(player), Sheep.journal(world, player));
 }
 
+// Harte Obergrenze im Anzeigeweg: auch Alt-Bestaende (z. B. aus einer Zeit vor dem Limit oder
+// geerbte Geraete-States) zeigen niemals mehr als MAX offene Aufgaben; Abholbares bleibt zuerst.
+function capped(world: World, player: Player): JournalEntry[] {
+    const list = entries(world, player);
+    const Limit = require('./quest-limit.cts') as import('./quest-limit.cts').Api;
+    return list.length > Limit.MAX ? list.sort((a, b) => b[5] - a[5]).slice(0, Limit.MAX) : list;
+}
+
 function tick(world: World, now: number) {
     const w = world as World & {journalAt?: number};
     if(now - (w.journalAt || 0) < 500) { return; }
     w.journalAt = now;
     Object.values(world.players).forEach(function(player) {
         if(!player.name) { return; }
-        const list = entries(world, player), text = JSON.stringify(list), told = player as Player & {journalShown?: string};
+        const list = capped(world, player), text = JSON.stringify(list), told = player as Player & {journalShown?: string};
         if(told.journalShown === text) { return; }
         told.journalShown = text;
         player.send([Types.Messages.QUESTBOARD, list] as ServerMessage<'QUESTBOARD'>);

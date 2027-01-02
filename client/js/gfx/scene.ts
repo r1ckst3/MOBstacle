@@ -26,6 +26,7 @@ const HIT_MS = 150,
     FLAME: Color = [1, 0.47, 0.12],
     WINDOW: Color = [1, 0.76, 0.4],
     CAVE: Color = [0.95, 0.6, 0.34],
+    CAULDRON: Color = [0.15, 1, 0.3],
     LAVA: Color = [1, 0.36, 0.08],
     LAVAGLOW: Color = [1.9, 1.05, 0.2],
     COMET: Color = [1, 0.55, 0.16],
@@ -206,12 +207,17 @@ export default class Scene {
         });
         spots(index.lava, (spot, id) => {
             // Im Dunkeln ist Lava selbst eine Lichtquelle: weiter Schein in Gelborange.
-            light('lava', spot.x, spot.y, 56 + 52 * night, night > 0.5 ? LAVAGLOW : LAVA, 0.55 + 0.65 * night, false);
+            light('lava', spot.x, spot.y, 48 + 36 * night, night > 0.5 ? LAVAGLOW : LAVA, 0.4 + 0.3 * night, false); // gedimmt: Lavafelder sollen nicht blenden
             emit('lava', 'lava:' + id, spot.x, spot.y, 0.5);
         });
         // Fenster und Hoehlen leuchten erst mit der Daemmerung.
         spots(index.windows, spot => light('window', spot.x, spot.y, 44, WINDOW, 0.75 * night, false, DOWN));
         spots(index.caves, spot => light('cave', spot.x, spot.y, 52, CAVE, 0.7 * night, false, DOWN));
+        // Thronsaale sind dunkel; jeder Thron steht im eigenen warmen Licht, damit die Kammer sichtbar bleibt
+        spots(index.thrones, (spot, id) => light('cave', spot.x, spot.y, 120, CAVE, 1, false));
+        // Der Kessel der Hexe dampft gruen und laesst die sonst dunkle Kammer lesen
+        const cauldron = map.witch?.cauldron;
+        if(cauldron) { light('cave', cauldron.x * 16 + 8, cauldron.y * 16 + 8, 104, CAULDRON, 1.8); }
         for(const home of map.homes) {
             light('torch', (home.room.x + home.room.w / 2) * 16, (home.room.y + home.room.h / 2) * 16, 96, HAND, night, false);
             // die Laterne neben der Haustuer (Renderer.drawHomes)

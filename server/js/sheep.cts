@@ -19,7 +19,7 @@ var fs = require('fs') as typeof import('fs'),
     Types = require('../../shared/js/gametypes') as typeof import('../../shared/js/gametypes');
 
 var SHEEP = [{name: 'Cosmo', kind: 'BLACKSHEEP'}, {name: 'Wanda', kind: 'BLACKSHEEP'}, {name: 'Wolly', kind: 'SHEEP'}],
-    FARMER = 'Bauer Hannes',
+    FARMER = 'Schafhirte Jan',
     ACHIEVEMENT = 29,
     POTIONS = 3,
     FIRST_MS = [2 * 60000, 6 * 60000] as const,
@@ -39,6 +39,8 @@ var SHEEP = [{name: 'Cosmo', kind: 'BLACKSHEEP'}, {name: 'Wanda', kind: 'BLACKSH
 var file = path.join(path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json')), 'sheep.json');
 var state: Saved = {round: 0, active: false, nextAt: 0, food: {}, penned: {}};
 Object.assign(state, StateFile.load(file, {}));
+// Obergrenze fuer offene Auftraege (server/js/quest-limit.cts): ab MAX kein neues Schaf-Futter.
+var questFull = function(world: World, player: Player) { return (require('./quest-limit.cts') as import('./quest-limit.cts').Api).full(world, player); };
 var save = function() { StateFile.save(file, state); };
 
 (require('./inactive.cts') as import('./inactive.cts').Api).register(function(gone) {
@@ -220,7 +222,7 @@ function tell(world: SheepWorld, player: Player) {
     var told = player as Player & {sheepTold?: number};
     if(told.sheepTold === state.round || !player.name) { return; }
     told.sheepTold = state.round;
-    announce(world, player, 'Ein Bauer am Dorfrand hat seine Schafe Cosmo, Wanda und Wolly verloren!');
+    announce(world, player, 'Ein Schafhirte am Dorfrand hat seine Schafe Cosmo, Wanda und Wolly verloren!');
 }
 
 function vanish(world: SheepWorld) {
@@ -262,7 +264,7 @@ function complete(world: SheepWorld, now: number) {
     });
     save();
     players(world).forEach(function(player) {
-        announce(world, player, 'Alle Schafe sind wieder zu Hause! Danke an ' + helpers.join(' und ') + '. Für jedes gebrachte Schaf gibt es ' + GOLD + ' Gold. Die Belohnung wartet beim Bauern.');
+        announce(world, player, 'Alle Schafe sind wieder zu Hause! Danke an ' + helpers.join(' und ') + '. Für jedes gebrachte Schaf gibt es ' + GOLD + ' Gold. Die Belohnung wartet beim Schafhirten.');
     });
     world.flock!.until = now + THANKS_MS;
 }
@@ -285,9 +287,9 @@ function journal(world: World, player: Player): JournalEntry[] {
     var flock = (world as SheepWorld).flock, name = key(player.name), owed = state.owed && state.owed[name], list: JournalEntry[] = [];
     var ask = 'Meine drei Schafe sind weggelaufen! Hier hast du Futter, um sie anzulocken. Bitte bring sie mir zurück!';
     var reward = 'Belohnung: ' + GOLD + ' Gold je gebrachtem Schaf';
-    if(owed) { list.push(['Die verlorenen Schafe', ask, 'Fortschritt: 3/3', reward, 'Schafbauer', 1]); }
+    if(owed) { list.push(['Die verlorenen Schafe', ask, 'Fortschritt: 3/3', reward, 'Schafhirte', 1]); }
     if(flock && !flock.until && state.food[name]) {
-        list.push(['Die verlorenen Schafe', ask, 'Fortschritt: ' + Object.keys(state.penned).length + '/3', reward, 'Schafbauer', 0]);
+        list.push(['Die verlorenen Schafe', ask, 'Fortschritt: ' + Object.keys(state.penned).length + '/3', reward, 'Schafhirte', 0]);
     }
     return list;
 }
@@ -304,6 +306,7 @@ function talk(world: World, player: Player, npc: Npc) {
     if(npc === flock.farmer) {
         var missing = SHEEP.filter(function(s) { return !state.penned[s.name]; }).map(function(s) { return s.name; });
         if(!missing.length) { say(world, npc, player, 'Alle drei sind wieder da. Tausend Dank!'); }
+        else if(!state.food[name] && questFull(world, player)) { say(world, npc, player, 'Du hast schon genug offene Aufgaben. Erledige zuerst eine davon!'); }
         else if(!state.food[name]) {
             state.food[name] = true;
             save();
@@ -388,7 +391,7 @@ function mark(world: SheepWorld) {
         ((flock ? flock.sheep : []) as Npc[]).concat(farmer).forEach(function(npc) {
             if(Math.abs(npc.x - player.x) < HEAR && Math.abs(npc.y - player.y) < HEAR) {
                 var name = key(player.name);
-                var sign = npc === farmer && (state.owed && state.owed[name] || flock && !flock.until && !state.food[name]) ? 1 : 0;
+                var sign = npc === farmer && ((state.owed && state.owed[name]) || flock && !flock.until && !state.food[name] && !questFull(world, player)) ? 1 : 0;
                 world.pushToPlayer(player, new Messages.Effect(npc, Types.Effects.SIGN, sign));
             }
         });

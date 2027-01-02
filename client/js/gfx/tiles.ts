@@ -16,7 +16,12 @@ export interface MapIndex {
     caves: Spot[];
     /** Mitten zusammenhaengender Lavaflecken, hoechstens eine je 5x5 Kacheln. */
     lava: Spot[];
+    /** Sitze jeder Thronkachel-Reihe (Thronkammern der Endgegner). */
+    thrones: Spot[];
 }
+
+/** Der Thron des Skelettkoenigs (Karten-Tile 886, tools/map/throne.cts): jede solche Kachel traegt Licht. */
+const THRONE = 886;
 
 // FLAT: gesperrt, aber ohne etwas Stehendes (Gelaender und Schatten neben einem Steg): spiegelt sich nicht
 const FULL = 255, FLAT = 192, SHORE = 128, ROCK = 64;
@@ -64,7 +69,7 @@ const isLavaShore = (id: number) => id > 1280 && id <= 1400 && (id - 1) % 20 >= 
 
 export function buildIndex(map: IndexedMap): MapIndex {
     const {width, height} = map, mask = new Uint8Array(width * height * 4),
-        index: MapIndex = {width, height, mask, torches: [], fires: [], candles: [], windows: [], caves: [], lava: []},
+        index: MapIndex = {width, height, mask, torches: [], fires: [], candles: [], windows: [], caves: [], lava: [], thrones: []},
         pools = new Map<string, {x: number; y: number; n: number}>();
 
     for(let i = 0; i < width * height; i += 1) {
@@ -73,6 +78,7 @@ export function buildIndex(map: IndexedMap): MapIndex {
         const x = i % width, y = (i - x) / width, layers = Array.isArray(cell) ? cell : [cell];
         let water = 0, lava = 0, plant = 0;
         for(const id of layers) {
+            if(id === THRONE && !index.thrones.some(t => Math.abs((t.x - 8) / 16 - x) < 4 && Math.abs((t.y - 8) / 16 - y) < 4)) { index.thrones.push({x: x * 16 + 8, y: y * 16 + 8}); }
             // die oberste Kachel entscheidet: Ufer macht aus Lava eine Randkachel, Steg oder Klippe verdecken sie
             if(WATER.has(id)) { water = FULL; lava = 0; }
             else if(LAVA.has(id)) { lava = FULL; water = 0; }

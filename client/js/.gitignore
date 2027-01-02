@@ -147,6 +147,8 @@
 /boot-config.js.map
 /i18n/**/*.js
 /i18n/**/*.js.map
+/fog.js
+/fog.js.map
 /frames.js
 /frames.js.map
 /sleepfx.js

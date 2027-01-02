@@ -18,6 +18,30 @@ type State = {level: number; players: {[key: string]: Record_}};
 let state: State = {level:1, players:{}};
 state = Object.assign(state, StateFile.load(FILE, {}));
 const save = () => { StateFile.save(FILE, state); };
+// Alte Staende hingen an der Geraete-ID: einmalig auf den zuletzt gesehenen Namen dieses Geraets umziehen,
+// damit niemand seinen Fortschritt verliert. Ein spaeter angelegter Held erbt nichts mehr.
+function migrateKeys(): boolean {
+    const beside = <T,>(name: string) => StateFile.load<T>(path.join(path.dirname(FILE), name), {} as T);
+    const names = Object.entries(beside<{[name: string]: string[]}>('names.json')),
+        seen = beside<{[name: string]: number}>('seen.json');
+    let changed = false;
+    for(const key of Object.keys(state.players)) {
+        let next = '';
+        if(key.startsWith('name:')) {
+            next = key.toLowerCase();
+        } else {
+            const last = names.filter(([, devices]) => devices.includes(key)).map(([name]) => name)
+                .sort((a, b) => (seen[b] || 0) - (seen[a] || 0))[0];
+            if(last) { next = 'name:' + last; }
+        }
+        if(!next || next === key) { continue; }
+        state.players[next] = state.players[next] || state.players[key]!;
+        delete state.players[key];
+        changed = true;
+    }
+    return changed;
+}
+if(migrateKeys()) { save(); }
 (require('../js/inactive.cts') as import('../js/inactive.cts').Api).register(function(gone, devices) {
     for(const key of Object.keys(state.players)) {
         if(devices.has(key) || (key.startsWith('name:') && gone.has(key.slice(5).toLowerCase()))) { delete state.players[key]; }
@@ -28,16 +52,10 @@ const say = (world: World, player: Player, entity: Entity, text: string) => worl
 // Wirkung direkt an der Figur zeigen.
 const show = (world: World, entity: Entity, effect: keyof typeof Types.Effects, ms: number) => world.pushToAdjacentGroups(entity.group, new Messages.Effect(entity, Types.Effects[effect], ms));
 
-// Die Geraete-Signatur je Cookie nur einmal pruefen: die Ticks fragen mehrmals je Sekunde.
-const deviceIds = new WeakMap<Player, {cookie: string | undefined; id: string | null}>();
+// Die Aufgabe des Helden haengt an seinem Namen, nicht an einem Geraet/Cookie: neue Helden starten leer,
+// statt die Aufgaben desselben Browses zu erben. Der Name ist der einzige Schluessel.
 function playerKey(player: Player): string {
-    const c = player.connection && player.connection._request && player.connection._request.headers.cookie;
-    let known = deviceIds.get(player);
-    if(!known || known.cookie !== c) {
-        known = {cookie: c, id: (require('../js/identity.cts') as import('../js/identity.cts').Api).deviceId(c)};
-        deviceIds.set(player, known);
-    }
-    return known.id || 'name:' + player.name;
+    return 'name:' + String(player.name || '').toLowerCase();
 }
 function magic(player: Player, slot: Slot): string | null | undefined {
     const key = playerKey(player), p = state.players[key] || (state.players[key] = {}),

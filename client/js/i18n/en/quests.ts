@@ -10,7 +10,7 @@ const quests: Record<string, string> = {
     'Mädchen am Dorfplatz': 'Girl on the village square',
     'Bauer im Dorf': 'Farmer in the village',
     'Kind im Dorf': 'Child in the village',
-    'Schafbauer': 'Sheep farmer',
+    'Schafhirte': 'Shepherd',
     'Der Mann mit dem Cowboyhut': 'The Man in the Cowboy Hat',
     'Der Rattenboss': 'The Rat Boss',
     'Die kranke Mutter': 'The Sick Mother',

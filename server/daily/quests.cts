@@ -268,6 +268,8 @@ const createQuests = function(state: State, save: () => void, keyOf: (player: Pl
     const open = (player: Player, r?: Resident) => {
         const p = peek(player), own = mine(p, player.server, r);
         if(own.length) { return own.some(t => ready(p, t)); }
+        // Limit erreicht: bis eine Aufgabe erledigt ist, bleibt jede neue verborgen.
+        if((require('../js/quest-limit.cts') as import('../js/quest-limit.cts').Api).full(player.server, player)) { return false; }
         return r ? !resting(p, r.key) : Boolean(Q[p.q || 0]);
     };
     const sign = (player: Player, npc: Npc, r?: Resident) =>
@@ -359,11 +361,19 @@ const createQuests = function(state: State, save: () => void, keyOf: (player: Pl
                 const q = taskOf(p, t)!, extra = recall(player, q);
                 tell(player, npc, (extra ? extra + ' ' : '') + q.ask + ' (' + t.n + '/' + q.need + ')');
             } else if(r) {
-                const next = offer(p, player.server, r);
-                if(next) { accept(player, npc, p, next.id!, next, r); }
-                else { tell(player, npc, 'Danke nochmal! Komm später wieder.'); }
+                if((require('../js/quest-limit.cts') as import('../js/quest-limit.cts').Api).full(player.server, player)) {
+                    tell(player, npc, 'Du hast schon genug offene Aufgaben. Erledige zuerst eine davon!');
+                } else {
+                    const next = offer(p, player.server, r);
+                    if(next) { accept(player, npc, p, next.id!, next, r); }
+                    else { tell(player, npc, 'Danke nochmal! Komm später wieder.'); }
+                }
             } else if(Q[p.q || 0]) {
-                accept(player, npc, p, 'story', Q[p.q || 0]!);
+                if((require('../js/quest-limit.cts') as import('../js/quest-limit.cts').Api).full(player.server, player)) {
+                    tell(player, npc, 'Du hast schon genug offene Aufgaben. Erledige zuerst eine davon!');
+                } else {
+                    accept(player, npc, p, 'story', Q[p.q || 0]!);
+                }
             } else {
                 tell(player, npc, 'Meine große Aufgabe ist geschafft. Die Dorfbewohner brauchen noch Hilfe!');
             }

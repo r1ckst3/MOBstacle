@@ -61,7 +61,7 @@ out vec4 color;
 void main() {
     vec4 f = texelFetch(field, cellHere(field), 0);
     if(f.a < 0.5) { discard; }
-    color = vec4(vec3(1.0, 0.36, 0.05) * (0.12 + 0.4 * f.b * f.b), 0.0);
+    color = vec4(vec3(1.0, 0.36, 0.05) * (0.05 + 0.16 * f.b * f.b), 0.0);  // gedimmte Glut, damit Lava nicht blendet
 }`;
 
 export default function lava(): Effect {

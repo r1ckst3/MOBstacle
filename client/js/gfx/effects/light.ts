@@ -18,7 +18,7 @@ const MAX_FIGURES = 24,
 const NIGHT = `
 uniform float cave;
 vec4 veil(float y, float night) {
-    if(cave > .5) { return vec4(vec3(5., 4., 9.) / 255. * .95, .95); }
+    if(cave > .5) { return vec4(vec3(5., 4., 9.) / 255. * .72, .72); }  // Hoehle: bleibt dunkel, aber nicht mehr russisch schwarz
     float alpha = mix(.74, .64, y) * night, dusk = .8 * night * (1. - night);
     vec3 sky = mix(vec3(6., 10., 48.), vec3(18., 8., 44.), y) / 255.;
     return vec4(vec3(1., .47, .157) * dusk + sky * alpha * (1. - dusk), dusk + alpha * (1. - dusk));
@@ -133,7 +133,7 @@ void main() {
     vec4 tile = all(greaterThan(m, vec2(0.))) && all(lessThan(m, vec2(1.))) ? textureLod(masks, m, 0.) : vec4(0.);
     color = vec4(0., 0., 0., smoothstep(.3, .7, tile.a) * .35);
     float lava = smoothstep(.3, .7, tile.g) * .15;
-    color = mix(color, vec4(vec3(1., .33, .06) * .8 * lava, lava), step(.01, lava));
+    color = mix(color, vec4(vec3(1., .33, .06) * .5 * lava, lava), step(.01, lava));  // Lavaglut gedimmt, damit sie nicht blendet
     for(int i = 0; i < lightCount; i += 1) {
         float part = (1. - smoothstep(3., 5., distance(p, lights[i].xy))) * .6;
         color = mix(color, vec4(core[i].rgb, 1.), part);
@@ -444,11 +444,11 @@ class LightEffect implements Effect {
                 power = light.intensity * weight * (light.direction ? 0.5 : 1);
             this.place.set([light.x, light.y, light.radius * beat, Math.min(1.2, power)], i * 4);
             // Fenster und Hoehlen sind Flaechen, ihr Schatten waere nur stoerend hart
-            // Lava faerbt ihre Umgebung im Dunkeln deutlich gelborange, nicht nur heller
-            const warm = light.kind === 'lava' ? day * (1 + 2.4 * frame.night) : day;
+            // Lava faerbt ihre Umgebung im Dunkeln gelborange, uebertreibt den Schein aber nicht
+            const warm = light.kind === 'lava' ? day * (1 + frame.night) : day;
             this.tint.set([light.color[0] * power * warm, light.color[1] * power * warm, light.color[2] * power * warm,
-                // Lavaglut steigt ueber die Randfelsen: fast ohne Schatten
-                weight * (light.kind === 'lava' ? 0.15 : light.kind === 'window' || light.kind === 'cave' ? 0.5 : 0.95)], i * 4);
+                // Lavaglut bleibt hinter den Randfelsen zurueck, wie jedes andere Licht auch
+                weight * (light.kind === 'lava' ? 0.6 : light.kind === 'window' || light.kind === 'cave' ? 0.5 : 0.95)], i * 4);
             // Wer das Licht selbst traegt, wirft darin keinen Schatten
             this.skip[i] = figures.findIndex(figure => holds(figure, light)) + 1;
             // Getragenes Licht und Fenster strahlen in den Kaskaden schwaecher, sonst ueberstrahlt der Kern Gesicht und Wand

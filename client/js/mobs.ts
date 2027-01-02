@@ -30,7 +30,7 @@ export interface Boss extends MobType {
         Rooster: Mob.extend<MobType, [id: number]>({
             init: function(id) {
                 this._super(id, Types.Entities.ROOSTER);
-                this.moveSpeed = 150;
+                this.moveSpeed = 120;
                 this.atkSpeed = 80;
                 this.idleSpeed = 600;
                 this.isAggressive = false;

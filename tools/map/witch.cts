@@ -2,6 +2,7 @@
 // Hexenhaus: zufaellig im Wald (Lichtung wird freigeraeumt), Innenraum neben der Zufallshoehle.
 import type {ClientMap, ServerMap} from './types';
 import type {ServerWitch, MapDoor} from '../../shared/js/mapdata';
+const TORCH = 1747, HOLDER = 1767;
 
 type Spot = {x: number; y: number; clear: Set<number>};
 
@@ -98,15 +99,15 @@ function apply(client: ClientMap, server: ServerMap, seed: number): ServerWitch 
     floor.add(at(exit.x, exit.y - 1));
     floor.add(at(exit.x, exit.y));
     const add = (x: number, y: number, id: number) => { client.data[at(x, y)] = layers(at(x, y)).concat(id); };
-    for(const dx of [-3, 3]) { add(cx + dx, top - 1, 1747); }
-    // zwei Kerzenstaender (Fuss und Krone darueber), an denen man nicht vorbeilaeuft
-    const candles = [ROOM.x + 2, ROOM.x + ROOM.w - 3];
-    for(const x of candles) { add(x, top + 1, 2); add(x, top, 1956); }
+    // Zwei Wandfackeln an der hinteren Wand, ein Kerzenstaender am Kessel.
+    for(const dx of [-3, 3]) { add(cx + dx, top - 1, HOLDER); add(cx + dx, top - 2, TORCH); }
+    add(cx, top + 4, 2); add(cx, top + 3, 1956);
     add(ROOM.x + 1, top + 4, 25);
     add(ROOM.x + ROOM.w - 2, top + 4, 883);
     add(ROOM.x + 2, top + ROOM.h - 2, 1728);
     const cauldron = {x: cx + 2, y: top + 2};
-    const shut = new Set(inner.filter(i => !floor.has(i)).concat(at(cauldron.x, cauldron.y), at(ROOM.x + 1, top + 4), candles.map(x => at(x, top + 1)), walls));
+    const shut = new Set(inner.filter(i => !floor.has(i)).concat(at(cauldron.x, cauldron.y), at(ROOM.x + 1, top + 4),
+        at(cx, top + 4), walls));
 
     const doors: MapDoor[] = [
         {x: door.x, y: door.y, p: 0, to: 'u', tx: exit.x, ty: exit.y - 2},

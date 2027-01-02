@@ -5,6 +5,8 @@ const DayCycle = window.BQDayCycle;
 
 const TORCH = 1747,
     CANDLES = 1956,
+    // Kesselglut: gruener Schein der Hexe, staerker als normale Lichter.
+    CAULDRON_GLOW = '90,255,110',
     FADE_MS = 60000;
 
 // 0 = Tag, 1 = tiefe Nacht; in der Daemmerungsminute weich dazwischen.
@@ -65,8 +67,8 @@ function start(game: NightGame) {
         context.clearRect(0, 0, width, height);
         if(!game.nightCovered) {
             const sky = context.createLinearGradient(0, 0, 0, height);
-            sky.addColorStop(0, cave ? 'rgba(5,4,9,.95)' : 'rgba(6,10,48,' + 0.74 * dark + ')');
-            sky.addColorStop(1, cave ? 'rgba(5,4,9,.95)' : 'rgba(18,8,44,' + 0.64 * dark + ')');
+            sky.addColorStop(0, cave ? 'rgba(5,4,9,.72)' : 'rgba(6,10,48,' + 0.74 * dark + ')');
+            sky.addColorStop(1, cave ? 'rgba(5,4,9,.72)' : 'rgba(18,8,44,' + 0.64 * dark + ')');
             context.fillStyle = sky;
             context.fillRect(0, 0, width, height);
             // Abend- und Morgenrot waehrend der Uebergaenge.
@@ -117,7 +119,37 @@ function start(game: NightGame) {
         // Lava ist auch eine Lichtquelle: gelboranger Schein.
         for(const pool of index!.lava) {
             const x = pool.x - camera.x, y = pool.y - camera.y;
-            if(x > -100 && y > -100 && x < width + 100 && y < height + 100) { light(x, y, 92, '255,165,35'); }
+            if(x > -100 && y > -100 && x < width + 100 && y < height + 100) { light(x, y, 78, '255,165,35'); }  // Lavaglut: rueckhalter Schein als sonst
+        }
+        // Jeder Thron steht im eigenen warmen Licht (wie die HD-2D-Ebene in scene.ts).
+        for(const seat of index!.thrones) {
+            const x = seat.x - camera.x, y = seat.y - camera.y;
+            if(x > -160 && y > -160 && x < width + 160 && y < height + 160) { light(x, y, 130, '255,170,90'); }
+        }
+        // Der Kessel der Hexe dampft gruen: dichter, sichtbarer Gruenschein um den
+        // Kessel herum, damit das Licht aussenrum gruendlich wirkt (wie scene.ts).
+        const cauldron = game.map!.witch?.cauldron;
+        if(cauldron && !game.nightCovered) {
+            const x = cauldron.x * 16 + 8 - camera.x, y = cauldron.y * 16 + 8 - camera.y;
+            if(x > -160 && y > -160 && x < width + 160 && y < height + 160) {
+                const r = 104 * flicker;
+                // Loch in die Dunkelheit, damit die Kammer unter dem Schein lesbar bleibt.
+                const hole = context.createRadialGradient(x, y, r * 0.15, x, y, r);
+                hole.addColorStop(0, 'rgba(0,0,0,1)');
+                hole.addColorStop(0.6, 'rgba(0,0,0,.65)');
+                hole.addColorStop(1, 'rgba(0,0,0,0)');
+                context.globalCompositeOperation = 'destination-out';
+                context.fillStyle = hole;
+                context.fillRect(x - r, y - r, r * 2, r * 2);
+                // Gruener Schein obendrauf: kraeftiger als normale Lichter (0.5 statt 0.22 Alpha).
+                const glow = context.createRadialGradient(x, y, 0, x, y, r * 0.85);
+                glow.addColorStop(0, 'rgba(' + CAULDRON_GLOW + ',' + 0.5 * night + ')');
+                glow.addColorStop(0.55, 'rgba(' + CAULDRON_GLOW + ',' + 0.26 * night + ')');
+                glow.addColorStop(1, 'rgba(' + CAULDRON_GLOW + ',0)');
+                context.globalCompositeOperation = 'source-over';
+                context.fillStyle = glow;
+                context.fillRect(x - r, y - r, r * 2, r * 2);
+            }
         }
         if(cave) {
             // Durch Ein- und Ausgaenge faellt ein Lichtschein.
@@ -211,7 +243,7 @@ interface NightGame {
     lights?: {x: number; y: number; radius: number}[];
     player?: Lit | null;
     renderer?: {camera: {x: number; y: number}; scale: number; canvas?: HTMLCanvasElement} | null;
-    map?: Pick<import('./map.js').GameMap, 'width' | 'height' | 'data' | 'grid' | 'doors' | 'outdoor' | 'dark' | 'coast' | 'dayNight' | 'homes' | 'arena' | 'dragon'> | null;
+    map?: Pick<import('./map.js').GameMap, 'width' | 'height' | 'data' | 'grid' | 'doors' | 'outdoor' | 'dark' | 'coast' | 'dayNight' | 'homes' | 'arena' | 'dragon' | 'witch'> | null;
     marks?: {x: number; y: number; impact: number}[];
     fireballs: {x: number; y: number; step: [number, number]; length: number; startedAt: number; msPerTile: number; spell?: string}[];
     forEachEntity(callback: (entity: Lit) => void): void;

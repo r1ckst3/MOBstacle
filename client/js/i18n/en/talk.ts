@@ -102,13 +102,15 @@ const talk: Record<string, string> = {
     'Da ist er ja! Danke, dass du ihn heimgebracht hast.': 'There he is! Thank you for bringing him home.',
     'Der Mann mit dem Cowboyhut ist zurück.': 'The man with the cowboy hat is back.',
 
+    'Du hast schon genug offene Aufgaben. Erledige zuerst eine davon!': 'You already have enough open quests. Finish one of them first!',
+
     // Schafe
-    'Bauer Hannes': 'Farmer Hannes',
-    'Ein Bauer am Dorfrand hat seine Schafe Cosmo, Wanda und Wolly verloren!': 'A farmer at the edge of the village has lost his sheep Cosmo, Wanda and Wolly!',
+    'Schafhirte Jan': 'Shepherd Jan',
+    'Ein Schafhirte am Dorfrand hat seine Schafe Cosmo, Wanda und Wolly verloren!': 'A shepherd at the edge of the village has lost his sheep Cosmo, Wanda and Wolly!',
     '{$name} ist wieder im Gehege. Noch {n} Schaf fehlt.': '{$name} is back in the pen. {n} sheep still missing.',
     '{$name} ist wieder im Gehege. Noch {n} Schafe fehlen.': '{$name} is back in the pen. {n} sheep still missing.',
-    'Alle Schafe sind wieder zu Hause! Danke an {$names}. Für jedes gebrachte Schaf gibt es {n} Gold.':
-        'All the sheep are home again! Thanks to {$names}. Each sheep brought back earns {n} gold.',
+    'Alle Schafe sind wieder zu Hause! Danke an {$names}. Für jedes gebrachte Schaf gibt es {n} Gold. Die Belohnung wartet beim Schafhirten.':
+        'All the sheep are home again! Thanks to {$names}. Each sheep brought back earns {n} gold. The reward waits for the shepherd.',
     'Ruhig heute. Cosmo, Wanda und Wolly sind draußen auf der Weide.': 'Quiet today. Cosmo, Wanda and Wolly are out in the pasture.',
     'Alle drei sind wieder da. Tausend Dank!': 'All three are back. Thank you so much!',
     'Meine drei Schafe sind weggelaufen! Hier hast du Futter, um sie anzulocken. Bitte bring sie mir zurück!':

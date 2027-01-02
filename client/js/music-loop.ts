@@ -4,7 +4,7 @@
 // Dekodieren alles um ein paar Millisekunden, passt die Naht trotzdem.
 import Sfx from './sfx.js';
 
-export interface LoopTrack {url: string; start: number; end: number}
+export interface LoopTrack {url: string; start: number; end: number; boost?: number}
 interface Playing {source: AudioBufferSourceNode; gain: GainNode}
 
 export default class MusicLoop {
@@ -17,6 +17,7 @@ export default class MusicLoop {
     paused = true;
     private level = 1;
     private share = 1;
+    private boost = 1;
     private buffer: AudioBuffer | null = null;
     private loading = false;
     private playing: Playing | null = null;
@@ -25,6 +26,7 @@ export default class MusicLoop {
 
     constructor(track: LoopTrack) {
         this.track = track;
+        this.boost = track.boost ?? 1;
         // Handy und Tablet: nicht weiterspielen, wenn der Bildschirm aus oder eine andere App vorn ist.
         document.addEventListener('visibilitychange', () => { this.applyVolume(); });
     }
@@ -62,7 +64,7 @@ export default class MusicLoop {
         const context = Sfx.context();
         if(!context || !this.playing) { return; }
         const silent = document.hidden && navigator.maxTouchPoints > 0;
-        this.playing.gain.gain.setTargetAtTime(silent ? 0 : this.level * this.share, context.currentTime, 0.015);
+        this.playing.gain.gain.setTargetAtTime(silent ? 0 : this.level * this.share * this.boost, context.currentTime, 0.015);
     }
 
     private fetchTrack() {

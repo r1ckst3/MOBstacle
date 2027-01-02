@@ -598,7 +598,7 @@ export interface Game {
                 NEW_WORLD: {id: 26, name: "Neue Welt entdeckt!", desc: "Segle als König zur nächsten Insel"},
                 QUAK: {id: 27, name: "Quaaak", desc: "Werde zur Kröte"},
                 WORLD_TRAVELLER: {id: 28, name: "Weltenbummler", desc: "Sieh drei verschiedene Welten"},
-                SHEPHERD: {id: 29, name: "Schäfer", desc: "Bring die Schafe des Bauern heim"},
+                SHEPHERD: {id: 29, name: "Schäfer", desc: "Bring die Schafe des Schafhirten heim"},
                 CHESS_FIRST: {id: 30, name: "Erste Schachpartie", desc: "Spiele eine Partie Schach"},
                 CHESS_MASTER: {id: 31, name: "Schachgroßmeister", desc: "Gewinne dreimal im Schach"},
                 MASTERMIND: {id: 32, name: "Mastermind", desc: "Finde im Memory 10 Paare in einer Partie und gewinne"},

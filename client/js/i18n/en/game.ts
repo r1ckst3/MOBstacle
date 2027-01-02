@@ -29,7 +29,7 @@ const game: Record<string, string> = {
     'Neue Welt entdeckt!': 'New World Discovered!', 'Segle als König zur nächsten Insel': 'Sail to the next island as king',
     'Quaaak': 'Ribbit', 'Werde zur Kröte': 'Get turned into a toad',
     'Weltenbummler': 'Globetrotter', 'Sieh drei verschiedene Welten': 'See three different worlds',
-    'Schäfer': 'Shepherd', "Bring die Schafe des Bauern heim": "Bring the farmer's sheep home",
+    'Schäfer': 'Shepherd', "Bring die Schafe des Schafhirten heim": "Bring the shepherd's sheep home",
     'Erste Schachpartie': 'First Chess Game', 'Spiele eine Partie Schach': 'Play a game of chess',
     'Schachgroßmeister': 'Chess Grandmaster', 'Gewinne dreimal im Schach': 'Win at chess three times',
     'Mastermind': 'Mastermind', 'Finde im Memory 10 Paare in einer Partie und gewinne': 'Win a memory game with 10 pairs or more',
