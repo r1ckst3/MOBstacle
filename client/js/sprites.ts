@@ -12,7 +12,7 @@ var names = [
     'lavanpc', 'leatherarmor', 'loot', 'mailarmor', 'morningstar', 'nyan',
     'octocat', 'ogre', 'platearmor', 'priest', 'rat', 'redarmor',
     'redsword', 'rick', 'scientist', 'shadow16', 'skeleton', 'skeleton2',
-    'sheep', 'blacksheep', 'lumberjack', 'log', 'wood', 'chick', 'hen', 'rooster', 'snake', 'sorcerer', 'sparks', 'spectre', 'sword', 'sword1',
+    'sheep', 'blacksheep', 'lumberjack', 'log', 'wood', 'leo', 'leobeach', 'leosword', 'leoarmor', 'chick', 'hen', 'rooster', 'snake', 'sorcerer', 'sparks', 'spectre', 'sword', 'sword1',
     'sword2', 'talk', 'target', 'villagegirl', 'villager', 'wizard'
 ];
 

@@ -18,7 +18,8 @@ function count(world: World, player: Player): number {
     return safely(() => (require('../daily/daily.cts') as import('../daily/daily.cts').Api).quests.journal(player).length) +
         safely(() => (require('./village.cts') as import('./village.cts').Api).journal(player).length) +
         safely(() => (require('./sheep.cts') as import('./sheep.cts').Api).journal(world, player).length) +
-        safely(() => (require('./woodcutter.cts') as import('./woodcutter.cts').Api).journal(player).length);
+        safely(() => (require('./woodcutter.cts') as import('./woodcutter.cts').Api).journal(player).length) +
+        safely(() => (require('./leo.cts') as import('./leo.cts').Api).journal(player).length);
 }
 
 function full(world: World, player: Player): boolean { return count(world, player) >= MAX; }

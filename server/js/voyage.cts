@@ -19,7 +19,7 @@ var DECK = {x: 57, y: 303, w: 9, h: 3},
 
 var dataDir = function() { return path.dirname(process.env.BQ_DAILY_FILE || path.join((require('os') as typeof import('os')).tmpdir(), 'bq-state.json')); };
 var file = function() { return path.join(dataDir(), 'voyage.json'); };
-var PROGRESS = ['state.json', 'jewels.json', 'spells.json', 'village.json', 'progress.json', 'sheep.json', 'gold.json', 'wood.json'];
+var PROGRESS = ['state.json', 'jewels.json', 'spells.json', 'village.json', 'progress.json', 'sheep.json', 'gold.json', 'wood.json', 'leo.json'];
 
 // Schachsiege gehoeren zum Fortschritt der Welt.
 PROGRESS.push('chess.json');

@@ -142,6 +142,31 @@ import type {Npc as NpcType} from './npc.js';
             }
         }),
 
+        // Leo am Strand, Leo in Ruestung und seine beiden Fundstuecke.
+        Leo: Npc.extend<NpcType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.LEO, 1);
+            }
+        }),
+
+        LeoBeach: Npc.extend<NpcType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.LEOBEACH, 1);
+            }
+        }),
+
+        LeoSword: Npc.extend<NpcType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.LEOSWORD, 1);
+            }
+        }),
+
+        LeoArmor: Npc.extend<NpcType, [id: number]>({
+            init: function(id) {
+                this._super(id, Types.Entities.LEOARMOR, 1);
+            }
+        }),
+
         Octocat: Npc.extend<NpcType, [id: number]>({
             init: function(id) {
                 this._super(id, Types.Entities.OCTOCAT, 1);

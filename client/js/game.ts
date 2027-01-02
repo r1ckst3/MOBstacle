@@ -375,7 +375,7 @@ export interface Game {
 
             this.spriteNames = ["hand", "sword", "loot", "target", "talk", "sparks", "shadow16", "rat", "skeleton", "skeleton2", "spectre", "boss", "deathknight",
                                 "ogre", "crab", "snake", "eye", "bat", "spider", "spiderboss", "goblin", "witch", "wizard", "guard", "king", "villagegirl", "villager", "coder", "agent", "rick", "scientist", "nyan", "priest",
-                                "sorcerer", "octocat", "beachnpc", "forestnpc", "desertnpc", "lavanpc", "sheep", "blacksheep", "lumberjack", "log", "wood", "chick", "hen", "rooster", "clotharmor", "leatherarmor", "mailarmor",
+                                "sorcerer", "octocat", "beachnpc", "forestnpc", "desertnpc", "lavanpc", "sheep", "blacksheep", "lumberjack", "log", "wood", "leo", "leobeach", "leosword", "leoarmor", "chick", "hen", "rooster", "clotharmor", "leatherarmor", "mailarmor",
                                 "platearmor", "redarmor", "goldenarmor", "firefox", "death", "sword1", "axe", "chest",
                                 "sword2", "redsword", "bluesword", "goldensword", "item-sword2", "item-axe", "item-redsword", "item-bluesword", "item-goldensword", "item-leatherarmor", "item-mailarmor",
                                 "item-platearmor", "item-redarmor", "item-goldenarmor", "item-flask", "item-gold", "item-cake", "item-burger", "morningstar", "item-morningstar", "item-firepotion", "item-invispotion", "item-manapotion", "champion", "chainarmor", "steelarmor", "spikedarmor", "item-chainarmor", "item-steelarmor", "item-spikedarmor", "item-ring-health", "item-ring-mana", "item-ring-knockback", "item-ring-speed", "item-amulet-health", "item-amulet-mana", "item-amulet-knockback", "item-amulet-speed", "item-scroll-fire", "item-scroll-ice", "item-scroll-bolt"];
@@ -1777,7 +1777,7 @@ export interface Game {
                         entity.spin = {from: self.currentTime, until: self.currentTime + duration};
                     } else if(entity && effect === Types.Effects.CHAMPION) {
                         entity.healthShare = duration / 100;
-                        entity.sizeFactor = 1.25;
+                        if(entity.kind === Types.Entities.CHAMPION) { entity.sizeFactor = 1.25; }
                     } else if(entity && (effect >= Types.Effects.SPIKES && effect <= Types.Effects.DRAIN || effect === Types.Effects.ZAP)) {
                         entity.proc = {kind: effect, from: self.currentTime, until: self.currentTime + duration};
                     } else if(entity && effect === Types.Effects.SIGN) {

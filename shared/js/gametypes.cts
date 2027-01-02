@@ -11,7 +11,8 @@ type EntityName =
     | 'GOLDENSWORD' | 'MORNINGSTAR' | 'AXE' | 'BLUESWORD' | 'MANAPOTION' | 'CHAMPION' | 'CHAINARMOR' | 'STEELARMOR'
     | 'SPIKEDARMOR' | 'RING_HEALTH' | 'RING_MANA' | 'RING_KNOCKBACK' | 'RING_SPEED' | 'AMULET_HEALTH'
     | 'AMULET_MANA' | 'AMULET_KNOCKBACK' | 'AMULET_SPEED' | 'SCROLL_FIRE' | 'SCROLL_ICE' | 'SCROLL_BOLT' | 'WITCH'
-    | 'SHEEP' | 'BLACKSHEEP' | 'GOLD' | 'INVISPOTION' | 'CHICK' | 'HEN' | 'ROOSTER' | 'LUMBERJACK' | 'LOG' | 'WOOD';
+    | 'SHEEP' | 'BLACKSHEEP' | 'GOLD' | 'INVISPOTION' | 'CHICK' | 'HEN' | 'ROOSTER' | 'LUMBERJACK' | 'LOG' | 'WOOD'
+    | 'LEO' | 'LEOBEACH' | 'LEOSWORD' | 'LEOARMOR';
 type EffectName =
     | 'FIRE' | 'GIANT' | 'SPIN' | 'SLASH' | 'CHAMPION' | 'STRIKE' | 'ICE' | 'RAISE' | 'HEALTH' | 'ENCHANT' | 'SIGN'
     | 'SPIKES' | 'POISON' | 'DRAIN' | 'ZAP' | 'DANCE' | 'INVISIBLE'
@@ -215,7 +216,11 @@ Types = {
         SPIDERBOSS: 92,
         LUMBERJACK: 93,
         LOG: 94,
-        WOOD: 95
+        WOOD: 95,
+        LEO: 96,
+        LEOBEACH: 97,
+        LEOSWORD: 98,
+        LEOARMOR: 99
     } satisfies Table<EntityName>,
 
     Orientations: {
@@ -306,6 +311,10 @@ var kinds = {
     lumberjack: [Types.Entities.LUMBERJACK, "npc"],
     log: [Types.Entities.LOG, "npc"],
     wood: [Types.Entities.WOOD, "npc"],
+    leo: [Types.Entities.LEO, "npc"],
+    leobeach: [Types.Entities.LEOBEACH, "npc"],
+    leosword: [Types.Entities.LEOSWORD, "npc"],
+    leoarmor: [Types.Entities.LEOARMOR, "npc"],
     blacksheep: [Types.Entities.BLACKSHEEP, "npc"],
     chick: [Types.Entities.CHICK, "mob"],
     hen: [Types.Entities.HEN, "mob"],

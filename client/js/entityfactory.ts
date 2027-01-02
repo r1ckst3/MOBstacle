@@ -311,6 +311,22 @@ var EntityFactory = {} as {
         return new NPCs.Wood(id);
     };
 
+    EntityFactory.builders[Types.Entities.LEO] = function(id) {
+        return new NPCs.Leo(id);
+    };
+
+    EntityFactory.builders[Types.Entities.LEOBEACH] = function(id) {
+        return new NPCs.LeoBeach(id);
+    };
+
+    EntityFactory.builders[Types.Entities.LEOSWORD] = function(id) {
+        return new NPCs.LeoSword(id);
+    };
+
+    EntityFactory.builders[Types.Entities.LEOARMOR] = function(id) {
+        return new NPCs.LeoArmor(id);
+    };
+
     EntityFactory.builders[Types.Entities.BEACHNPC] = function(id) {
         return new NPCs.BeachNpc(id);
     };

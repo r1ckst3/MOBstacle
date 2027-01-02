@@ -3,7 +3,7 @@
 const HOLD_MS = 2500, STEP_MS = 180;
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const;
 
-const companion = (world: any, npc: any) => Boolean(npc.leader) || npc.village === 'cowboy' || (npc === world.champion && npc.owner !== null);
+const companion = (world: any, npc: any) => Boolean(npc.leader) || Boolean(npc.companion) || npc.village === 'cowboy' || (npc === world.champion && npc.owner !== null);
 
 function aside(world: any, npc: any, from: {x: number; y: number}): boolean {
     const gap = (x: number, y: number) => Math.abs(x - from.x) + Math.abs(y - from.y);

@@ -41,7 +41,7 @@ function dancers(world: World) {
     var middle = centre(world);
     var cowboy = world.village && world.village.cowboy;
     return Object.keys(world.npcs || {}).map(function(id: string) { return world.npcs[id]!; }).filter(function(npc: Npc) {
-        return !(npc as Npc & {sheepQuest?: boolean}).sheepQuest && npc !== cowboy && npc !== world.healer && !npc.isDead && npc.kind !== Types.Entities.GUARD &&
+        return !(npc as Npc & {sheepQuest?: boolean}).sheepQuest && npc !== cowboy && npc !== world.healer && !(npc as {companion?: boolean}).companion && !npc.isDead && npc.kind !== Types.Entities.GUARD &&
             !(npc === world.champion && (npc as Champion).owner !== null) &&
             Math.abs(npc.x - middle.x) <= AREA.x && Math.abs(npc.y - middle.y) <= AREA.y * 1.5;
     });

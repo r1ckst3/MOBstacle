@@ -150,6 +150,28 @@ const talk: Record<string, string> = {
     'Quak! Du bist ein Frosch. Hüpf zum Heiler ins Dorf!': "Ribbit! You're a frog. Hop to the healer in the village!",
     'Ein Frosch? Die Hexe wieder! Halt still ... so, schon besser.': "A frog? That witch again! Hold still ... there, much better.",
 
+    // Leo am Strand
+    "Hilfe! Beim Baden haben Goblins meine Rüstung und mein Schwert geklaut. Findest du sie?": "Help! While I was swimming, goblins stole my armor and my sword. Will you find them?",
+    "Mein Schwert hast du schon! Die Goblins haben noch meine Rüstung.": "You already have my sword! The goblins still have my armor.",
+    "Meine Rüstung hast du schon! Die Goblins haben noch mein Schwert.": "You already have my armor! The goblins still have my sword.",
+    "Die Goblins haben noch meine Rüstung und mein Schwert.": "The goblins still have my armor and my sword.",
+    "Meine Rüstung und mein Schwert! Danke! Jetzt weiche ich dir nicht mehr von der Seite.": "My armor and my sword! Thank you! I will not leave your side now.",
+    "Da bist du ja! Warte, ich ziehe meine Rüstung an. Ich komme mit!": "There you are! Wait, I will put on my armor. I am coming with you!",
+    "Aufgabe erledigt: Leo kämpft jetzt an deiner Seite.": "Quest complete: Leo now fights at your side.",
+    "Ich bin bei dir. Geh voran!": "I am with you. Lead on!",
+    "Ich kämpfe gerade an der Seite eines anderen Helden.": "I am fighting beside another hero right now.",
+    "Ich bin auf dem Weg zurück zum Strand.": "I am on my way back to the beach.",
+    "Schön, dich zu sehen! Ich komme wieder mit.": "Good to see you! I will come along again.",
+    "Leo wurde niedergestreckt. Er erholt sich am Strand.": "Leo was struck down. He is recovering at the beach.",
+    "Leo trinkt einen Heiltrank! (Noch {n})": "Leo drinks a healing potion! ({n} left)",
+    "Du bist gefallen. Leo läuft zurück zum Strand.": "You fell. Leo is walking back to the beach.",
+    "Der Goblin hat etwas fallen lassen!": "The goblin dropped something!",
+    "Du hast Leos Schwert gefunden!": "You found Leo's sword!",
+    "Du hast Leos Rüstung gefunden!": "You found Leo's armor!",
+    "Beides beisammen. Bring es Leo an den Strand!": "You have both. Take them to Leo at the beach!",
+    "Leos Schwert": "Leo's sword",
+    "Leos Rüstung": "Leo's armor",
+
     // Fest
     'Hurra!': 'Hooray!',
     'Der König ist gefallen!': 'The king has fallen!',

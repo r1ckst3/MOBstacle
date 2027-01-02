@@ -128,7 +128,8 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
                 // Botengaenge auch an die Dorfbewohner, die sonst nur ihre eigene Aufgabe kennen
                 if((require('../daily/daily.cts') as import('../daily/daily.cts').Api).quests.deliver(player, npc)) { return; }
                 if(Village.talk(self, player, npc) || Sheep.talk(self, player, npc) ||
-                   (require('./woodcutter.cts') as import('./woodcutter.cts').Api).talk(self, player, npc)) { return; }
+                   (require('./woodcutter.cts') as import('./woodcutter.cts').Api).talk(self, player, npc) ||
+                   (require('./leo.cts') as import('./leo.cts').Api).talk(self, player, npc)) { return; }
                 (require('../daily/daily.cts') as import('../daily/daily.cts').Api).onTalk(player, npc);
                 var story = npc && npc.editorData ? String(npc.editorData.storyId || '').trim() : '',
                     mission = npc && npc.editorData ? String(npc.editorData.missionId || '').trim() : '';
@@ -234,6 +235,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
             (require('./healer.cts') as import('./healer.cts').Api).spawn(self);
             Village.spawn(self);
             (require('./woodcutter.cts') as import('./woodcutter.cts').Api).spawn(self);
+            (require('./leo.cts') as import('./leo.cts').Api).spawn(self);
             Life.spawn(self as unknown as Parameters<typeof Life.spawn>[0]);
             Poultry.spawn(self);
         });
@@ -330,6 +332,9 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
                 self.pushToPlayer(player, new Messages.Spawn(entity));
                 if(entity === self.champion) {
                     self.pushToPlayer(player, new Messages.Effect(entity, Types.Effects.CHAMPION, Math.max(1, Math.round(100 * (entity as NonNullable<WorldServerClass['champion']>).hitPoints / (entity as NonNullable<WorldServerClass['champion']>).maxHitPoints))));
+                }
+                if((entity as {companion?: boolean}).companion) {
+                    self.pushToPlayer(player, new Messages.Effect(entity, Types.Effects.CHAMPION, (require('./leo.cts') as import('./leo.cts').Api).share(entity as unknown as import('./leo.cts').Knight)));
                 }
                 if(entity.giant && entity.maxHitPoints > 0) {
                     self.pushToPlayer(player, new Messages.Effect(entity, Types.Effects.HEALTH, King.share(entity)));
@@ -619,6 +624,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
     },
 
     updateMobMovement: function(now) {
+        (require('./leo.cts') as import('./leo.cts').Api).run(this, now);
         var self = this;
         Sheep.tick(this, now);
         King.run(this, now);
@@ -653,6 +659,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
         Sorcery.tick(this, now);
         Village.tick(this, now);
         (require('./woodcutter.cts') as import('./woodcutter.cts').Api).tick(this, now);
+        (require('./leo.cts') as import('./leo.cts').Api).tick(this, now);
         Jewels.tick(this, now);
         Witch.tick(this, now);
         (require('./invisibility.cts') as import('./invisibility.cts').Api).tick(this, now);
@@ -796,6 +803,7 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
                 if(attacker && attacker.type === 'player' && this.entities[mob.id] === mob) { Progress.kill(attacker, mob.kind); }
                 Champion.onKill(this, attacker as PlayerClass, mob);
                 Village.onKill(this, attacker as PlayerClass, mob);
+                (require('./leo.cts') as import('./leo.cts').Api).onKill(this, attacker as PlayerClass, mob);
                 if(Voyage.onKill(this, attacker as PlayerClass, mob)) { Feast.start(this); }
                 this.pushToAdjacentGroups(mob.group, mob.despawn());
                 if(item) {
@@ -1206,6 +1214,9 @@ module.exports = World = cls.Class.extend<WorldServerClass>({
                     self.pushToGroup(id, new Messages.Spawn(entity), entity.id);
                     if(entity === self.champion) {
                         self.pushToGroup(id, new Messages.Effect(entity, Types.Effects.CHAMPION, 100), entity.id);
+                    }
+                    if((entity as {companion?: boolean}).companion) {
+                        self.pushToGroup(id, new Messages.Effect(entity, Types.Effects.CHAMPION, (require('./leo.cts') as import('./leo.cts').Api).share(entity as unknown as import('./leo.cts').Knight)), entity.id);
                     }
                     if(entity.giant && entity.maxHitPoints > 0) {
                         self.pushToGroup(id, new Messages.Effect(entity, Types.Effects.HEALTH, King.share(entity)), entity.id);
