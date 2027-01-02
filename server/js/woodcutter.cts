@@ -11,7 +11,7 @@ const fs = require('fs') as typeof import('fs'), path = require('path') as typeo
 
 type Saved = {active?: boolean; chopped?: number; wood?: number; done?: boolean};
 type Log = Npc & {hits: number; lastHit: number};
-type Piece = Npc & {owner: string; at: number};
+type Piece = Npc & {owner: string; at: number; passable: boolean};
 export type Camp = {man: Npc; logs: Log[]; pieces: Piece[]; waiting: number[]; markedAt: number};
 type CampWorld = World & {camp?: Camp | null; addEntity(entity: Npc): void};
 
@@ -55,7 +55,28 @@ function forest(world: World) {
     return world.map && world.map.sheepPen && world.map.sheepPen.grounds.find(a => a.id === 'forest');
 }
 
-// Freier Platz im Wald: ringsum begehbar (ein Stamm sperrt so nie einen Weg) und fern der anderen.
+// Liegt der Platz unter Kronen, Daechern oder dem Hexenhaus? Geprueft wird auch die Nachbarschaft, dorthin faellt das Holz.
+function covered(world: CampWorld, spot: Point): boolean {
+    const w = world as CampWorld & {questArt?: {width: number; data: (number | number[])[]; high?: number[];
+        witch?: {house: Point}} | null; woodHigh?: Set<number>};
+    if(w.questArt === undefined) {
+        try { w.questArt = JSON.parse(fs.readFileSync((require('./client-map.cts') as import('./client-map.cts').Api).file(), 'utf8')); }
+        catch(e) { w.questArt = null; }
+    }
+    const art = w.questArt;
+    if(!art || art.width !== world.map.width) { return false; }
+    const house = art.witch && art.witch.house, size = require('../../tools/map/witch.cts') as {W: number; H: number};
+    if(house && spot.x >= house.x - 1 && spot.x <= house.x + size.W && spot.y >= house.y - 1 && spot.y <= house.y + size.H + 1) { return true; }
+    const high = w.woodHigh || (w.woodHigh = new Set(art.high || []));
+    for(let y = spot.y - 2; y <= spot.y + 1; y += 1) {
+        for(let x = spot.x - 1; x <= spot.x + 1; x += 1) {
+            if(([] as number[]).concat(art.data[y * art.width + x] || 0).some(id => high.has(id))) { return true; }
+        }
+    }
+    return false;
+}
+
+// Freier Platz im Wald: ringsum begehbar (ein Stamm sperrt so nie einen Weg), gut sichtbar und fern der anderen.
 function hide(world: CampWorld, others: Point[], apart: number): Point | null {
     const area = forest(world);
     if(!area) { return null; }
@@ -66,7 +87,7 @@ function hide(world: CampWorld, others: Point[], apart: number): Point | null {
         for(let dy = -1; dy <= 1 && open; dy += 1) {
             for(let dx = -1; dx <= 1; dx += 1) { open = open && world.isValidPosition(p.x + dx, p.y + dy); }
         }
-        if(!open) { continue; }
+        if(!open || covered(world, p)) { continue; }
         fallback = p;
         if(others.every(o => gap(o, p) > apart)) { return p; }
     }
@@ -197,6 +218,7 @@ function chop(world: CampWorld, player: Player, log: Log, now: number) {
 
 function drop(world: CampWorld, player: Player, spot: Point, now: number) {
     const piece = add(world, Types.Entities.WOOD, spot, {name: 'Holz', passable: 1}) as Piece;
+    piece.passable = true; // sonst sperrt der Server den Schritt auf das Stueck
     piece.owner = key(player);
     piece.at = now;
     world.camp!.pieces.push(piece);
