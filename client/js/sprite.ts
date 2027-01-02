@@ -51,7 +51,7 @@ export interface Sprite {
         loadJSON: function(this: Sprite, data: SpriteData) {
             this.id = data.id;
             this.custom=data.custom===true && /^custom_[a-f0-9]{32}$/.test(data.id);
-            this.filepath=this.custom?data.path!:"img/" + this.scale + "/" + this.id + ".png?v=20270102-saal3";
+            this.filepath=this.custom?data.path!:"img/" + this.scale + "/" + this.id + ".png?v=20270102-holzbg";
             this.animationData = data.animations;
             this.width = data.width;
             this.height = data.height;
